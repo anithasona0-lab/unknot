@@ -148,6 +148,91 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .today .fab { margin-top: 18px; }
 .companion { display: block; margin: 28px auto 0; width: 248px; max-width: 80%; }
 
+/* home (Figma 01/02 Home) */
+.mood-row { gap: 16px; }
+.mood-chip { width: 90px; height: 103px; gap: 14px; justify-content: center; border-radius: 20px; border: 1px solid #2d2b2c; background-color: rgba(151,151,151,0); background-image: linear-gradient(160deg, rgba(37,37,37,.10), rgba(121,121,121,.10)); transition: opacity .3s linear, background-color .3s linear; }
+.mood-chip span { font: 400 12px var(--font-body); color: #d8d8d8; }
+.mood-row.picked .mood-chip { opacity: .4; }
+.mood-row.picked .mood-chip[aria-checked="true"] { opacity: 1; background-color: rgba(151,151,151,.22); }
+.today { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; text-align: left; border-radius: 20px; border: 1px solid #2d2b2c; background-color: rgba(151,151,151,0); background-image: linear-gradient(160deg, rgba(37,37,37,.10), rgba(121,121,121,.10)); transition: background-color .3s linear; padding: 18px 18px 22px; }
+.today.on { background-color: rgba(151,151,151,.25); }
+.today .h3 { margin: 10px 0 0; }
+.today .fab { align-self: center; margin-top: 22px; }
+.avatar-btn { width: 50px; height: 52px; flex: none; }
+.avatar-btn img { width: 50px; height: 52px; display: block; }
+
+/* journal editor (Figma 03-06, 17-19) */
+.ed { overflow: hidden; }
+.ed-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 24px 0; height: 56px; }
+.ed-save { font: 500 14px var(--font-body); color: #fff; padding: 6px 4px; }
+.ed-date { flex: 1; text-align: center; font: 500 13px var(--font-body); color: #e6e6e6; }
+.round.on { background: #2b2b2b; }
+.ed-tabs { margin: 22px auto 10px; background: transparent; border: 0; gap: 4px; }
+.ed-tabs button { padding: 0 16px; }
+.ed-tabs button[aria-selected="true"] { background: #1c1c1c; color: #fff; }
+.ed-body { padding-bottom: 210px; position: relative; z-index: 1; }
+.ed-moods { margin-top: 14px; }
+.ed-q { font: 500 14px var(--font-body); color: #e6e6e6; }
+.ed-row { display: flex; justify-content: space-between; margin-top: 14px; }
+.ed-row button { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 60px; transition: opacity .3s linear; }
+.ed-row img { width: 26px; height: 26px; transition: transform .2s; }
+.ed-row span { font: 400 10px var(--font-body); color: #9b9b9b; white-space: nowrap; }
+.ed-moods.picked button { opacity: .35; }
+.ed-moods.picked button[aria-pressed="true"] { opacity: 1; }
+.ed-moods.picked button[aria-pressed="true"] img { transform: scale(1.2); }
+.ed-write { margin-top: 30px; min-height: 200px; font-size: 15px; line-height: 1.75; color: #f2f2f2; }
+.ed-moods + .ed-write { margin-top: 36px; }
+.ed-art { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 420 / 358; pointer-events: none; z-index: 2; }
+.ed-art img { width: 100%; height: 100%; display: block; }
+.ed-tools { position: absolute; left: 11.67%; width: 76.67%; bottom: 12%; aspect-ratio: 322 / 31; pointer-events: auto; }
+.ed-tools .tb { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: background .3s linear; }
+.ed-plus.on { background: #8b93b5; }
+.ed-stack { position: absolute; right: -6px; bottom: 54px; display: flex; flex-direction: column; gap: 10px; animation: enter .2s ease both; }
+.ed-stack button { width: 40px; height: 40px; border-radius: 50%; background: #1c1c1c; border: 1px solid #2c2c2c; display: grid; place-items: center; color: #fff; }
+.menu { position: absolute; top: 60px; right: 24px; width: 136px; border-radius: 14px; background: #161616; border: 1px solid #262626; padding: 4px; z-index: 15; animation: enter .15s ease both; }
+.menu button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 9px 8px; font: 500 13px var(--font-body); color: #e6e6e6; border-radius: 10px; }
+.menu button + button { border-top: 1px solid #222; border-radius: 0 0 10px 10px; }
+.menu .danger { color: #ff4b4b; }
+.scrim.center { align-items: center; }
+.modal { position: relative; margin: 0 24px; padding: 38px 20px 22px; border-radius: 26px; background: #121212; border: 1px solid #2a2a2a; text-align: center; }
+.modal .peek { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 66px; height: 66px; }
+.modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.modal .btn { height: 46px; font-size: 15px; }
+.modal .keep { background: #e9e9e9; }
+
+/* voice (Figma 07 Voice Entry — Recording) */
+.voice { text-align: center; padding-top: 50px; }
+.voice-text { font: 400 16px/1.6 var(--font-body); color: #6d6d6d; margin: 0; }
+.voice-text b { display: block; font-weight: 500; color: #fff; }
+.voice-dots { display: flex; justify-content: center; gap: 5px; margin: 26px 0 30px; }
+.voice-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: vdot 1s ease-in-out infinite; }
+.voice-dots i:nth-child(2) { animation-delay: .1s; } .voice-dots i:nth-child(3) { animation-delay: .2s; } .voice-dots i:nth-child(4) { animation-delay: .3s; } .voice-dots i:nth-child(5) { animation-delay: .4s; }
+@keyframes vdot { 0%, 100% { transform: translateY(0); opacity: .6; } 40% { transform: translateY(-6px); opacity: 1; } }
+.voice.paused .voice-dots i, .voice.paused .voice-stop::before { animation-play-state: paused; }
+.voice-time { display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14px var(--font-body); }
+.voice-time i { width: 6px; height: 6px; border-radius: 50%; background: #ff4b4b; }
+.voice-time span { font: 400 11px var(--font-body); color: #8a8a8a; }
+.voice-ctrl { display: flex; align-items: center; justify-content: space-between; margin: 40px 10px 0; }
+.voice-stop { position: relative; width: 74px; height: 74px; border-radius: 50%; background: #050505; border: 2px solid #3a3a3a; display: grid; place-items: center; }
+.voice-stop::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), rgba(255,255,255,0) 70%); animation: glow 1.2s ease-out infinite; z-index: -1; }
+@keyframes glow { 0% { transform: scale(.85); opacity: .9; } 50% { transform: scale(1.25); opacity: .5; } 100% { transform: scale(.85); opacity: .9; } }
+.voice-stop span { width: 18px; height: 18px; border-radius: 4px; background: #fff; }
+
+/* mood after sharing (Figma 15 · Mood Check) */
+.af { display: flex; flex-direction: column; }
+.af-stage { margin-top: auto; padding-top: 24px; }
+.af-big { text-align: center; margin-bottom: 40px; }
+.af-big img { width: 156px; height: 156px; }
+.af-big h2 { font: 700 26px/1.25 var(--font-head); margin: 16px 0 6px; }
+.af-big p { margin: 0; font: 400 14px/1.4 var(--font-body); color: #c4c4cf; }
+.af-row { position: relative; display: flex; justify-content: space-between; align-items: center; width: 331px; max-width: 100%; margin: 0 auto; height: 55px; }
+.af-line { position: absolute; left: 27px; right: 27px; top: 50%; height: 3px; transform: translateY(-50%); border-radius: 2px; background: linear-gradient(90deg, #7158dd, #4d6aff, #a6c1fb, #fad311, #fe7a3c); opacity: .75; }
+.af-row button { position: relative; width: 55px; height: 55px; display: grid; place-items: center; }
+.af-row img { width: 32px; height: 32px; transition: width .2s, height .2s; }
+.af-row button[aria-pressed="true"] img { width: 54px; height: 54px; }
+.af .scale-labels { width: 331px; max-width: 100%; margin: 8px auto 0; font-size: 12px; color: #8a8a93; }
+.screen.t-dissolve { animation: fadeIn .3s linear both; }
+
 /* bottom nav */
 .nav { flex: none; margin: 0 24px 22px; height: 72px; border-radius: 36px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; backdrop-filter: blur(10px); }
 .nav button { border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 11px var(--font-body); }
@@ -207,9 +292,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .art-wrap .art { margin: 0; }
 .caret { position: absolute; width: 2px; border-radius: 1px; background: #e6e6e6; animation: blink .8s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.ms-art { position: absolute; left: 0; right: 0; bottom: -60px; pointer-events: none; }
+.ms-art { position: absolute; left: 0; right: 0; bottom: -50px; pointer-events: none; }
 .ms-art > img { display: block; width: 100%; height: auto; }
-.prompt-live { position: absolute; left: 5.9%; top: 0; height: 7.1%; display: flex; align-items: center; gap: 12px; font: 600 14px var(--font-body); color: #fff; }
+.prompt-live { display: flex; margin-top: 28px; align-items: center; gap: 12px; font: 600 14px var(--font-body); color: #fff; }
 .prompt-live i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); transition: background-color .3s cubic-bezier(.42, 0, 1, 1); }
 .prompt-live span { display: inline-block; transition: opacity .3s cubic-bezier(.42, 0, 1, 1), transform .3s cubic-bezier(.42, 0, 1, 1); }
 .prompt-live span.out { opacity: 0; transform: translateY(-6px); }
@@ -218,7 +303,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .balloon { position: absolute; left: 5%; top: 67.98%; width: 25.71%; height: auto; animation: floatAway 2.8s cubic-bezier(.42, 0, 1, 1) .8s forwards; }
 @keyframes floatAway { to { transform: translateY(-646%); } }
 @media (prefers-reduced-motion: reduce) {
-  .screen.t-slide, .screen.t-fade-slow, .caret, .balloon, .spinner { animation: none !important; }
+  .screen.t-slide, .screen.t-fade-slow, .screen.t-dissolve, .caret, .balloon, .spinner, .voice-dots i, .voice-stop::before { animation: none !important; }
+  .mood-chip, .today, .ed-row button { transition: none !important; }
   .marquee-track.moving, .prompt-live span, .prompt-live i { transition: none !important; }
 }
 .complete-wrap { position: relative; width: 100%; max-width: 377px; margin: 18px auto 0; aspect-ratio: 377 / 436; }
@@ -288,19 +374,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 'use strict';
 const A = 'assets/';
 const MOODS = [
-  { id: 'excited',     label: 'Excited',     long: "I'm excited",     color: '#fa0986', light: true,  score: 5 },
-  { id: 'happy',       label: 'Happy',       long: "I'm happy",       color: '#fad311', light: true,  score: 4 },
-  { id: 'unsure',      label: 'Not sure',    long: "I'm not sure",    color: '#a6c1fb', light: false, score: 3 },
-  { id: 'sad',         label: 'Sad',         long: "I'm sad",         color: '#7158dd', light: false, score: 2 },
-  { id: 'overwhelmed', label: 'Overwhelmed', long: "I'm overwhelmed", color: '#4d6aff', light: false, score: 1 },
-  { id: 'angry',       label: 'Angry',       long: "I'm angry",       color: '#fe5800', light: false, score: 1 },
+  { id: 'excited',     label: 'Excited',     chip: 'Excited',      long: "I'm excited",     feel: "You're feeling excited!",            color: '#fa0986', light: true,  score: 5 },
+  { id: 'happy',       label: 'Happy',       chip: 'Happy',        long: "I'm happy",       feel: "You're feeling happy!",              color: '#fad311', light: true,  score: 4 },
+  { id: 'unsure',      label: 'Not sure',    chip: 'I don’t know', long: "I'm not sure",    feel: 'Not sure how you feel? That’s okay.', color: '#a6c1fb', light: false, score: 3 },
+  { id: 'sad',         label: 'Sad',         chip: 'Sad',          long: "I'm sad",         feel: "You're feeling sad.",                color: '#7158dd', light: false, score: 2 },
+  { id: 'overwhelmed', label: 'Overwhelmed', chip: 'Overwhelmed',  long: "I'm overwhelmed", feel: "You're feeling overwhelmed.",        color: '#4d6aff', light: false, score: 1 },
+  { id: 'angry',       label: 'Angry',       chip: 'Anger',        long: "I'm angry",       feel: "You're feeling angry.",              color: '#fe5800', light: false, score: 1 },
 ];
 const moodBy = id => MOODS.find(m => m.id === id) || MOODS[2];
 const face = id => `${A}face-${id}.svg`;
-const SHIFT = [ // heavier -> lighter (mood after sharing)
-  { label: 'Heavier', mood: 'sad' }, { label: 'A bit heavier', mood: 'overwhelmed' }, { label: 'About the same', mood: 'unsure' },
-  { label: 'A bit lighter', mood: 'happy' }, { label: 'Lighter', mood: 'excited' },
+const SHIFT = [ // heavier -> lighter (mood after sharing, Figma "Mood Change Selector")
+  { label: 'Much heavier', mood: 'sad', line: 'That is okay. Some days, writing stirs things up.' },
+  { label: 'A little heavier', mood: 'overwhelmed', line: 'That is okay. Some days, writing stirs things up.' },
+  { label: 'About the same', mood: 'unsure', line: 'That is okay. Putting it into words still counts.' },
+  { label: 'A little lighter', mood: 'happy', line: 'Good. Notice what helped, so you can come back to it.' },
+  { label: 'Much lighter', mood: 'excited', line: 'Good. Notice what helped, so you can come back to it.' },
 ];
+const HOME = { mood: null };
 
 /* ---------- icons ---------- */
 const I = {
@@ -317,6 +407,12 @@ const I = {
   lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   key: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>',
   eyeOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.6M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 3.4-.7"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>',
+  heart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  archive: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14h4l1 2h6l1-2h4M12 7v6M9.5 10.5 12 13l2.5-2.5"/></svg>',
+  image: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="m5 18 5-6 4 4 2-2 3 4"/></svg>',
+  camera: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  sticker: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7l8-8z"/><path d="M12 20v-6a2 2 0 0 1 2-2h6"/></svg>',
   mic: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
 };
 
@@ -379,9 +475,15 @@ const nav = tab => `<nav class="nav" aria-label="Main">${[['home', 'Home', I.hom
 
 /* ---------- check-in state ---------- */
 let CI = null;
-function startCheckIn(mood) { CI = { mood: mood || null, thought: '', answers: {}, friend: '', light: '', after: null }; go(mood ? 'write' : 'mood'); }
-function flowSteps() { const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['mood', 'write', 'savor', 'after'] : ['mood', 'write', 'feelTrue', 'notFit', 'perspective', 'friend', 'after']; }
-const stepOf = n => ({ step: flowSteps().indexOf(n) + 1, total: flowSteps().length });
+function startCheckIn(mood, fromHome = false) {
+  const keep = CI && !CI.saved && CI.thought.trim() ? CI : null; // reopen an unsaved draft
+  CI = keep || { mood: null, thought: '', answers: {}, friend: '', light: '', after: null };
+  if (mood) CI.mood = mood; CI.moodFromHome = !!(fromHome && mood);
+  go('editor', {}, { anim: 'dissolve' });
+}
+function flowSteps() { const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'feelTrue', 'notFit', 'perspective', 'friend', 'after']; }
+const stepOf = n => ({ step: flowSteps().indexOf(n), total: flowSteps().length - 1 });
+const edDate = () => { const d = new Date(); return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' }).toLowerCase()} ${d.getFullYear()}`; };
 function nextStep(from) { const s = flowSteps(); const i = s.indexOf(from); if (i < s.length - 1) go(s[i + 1], {}, { anim: 'slide' }); else finishCheckIn(); }
 function finishCheckIn() {
   const e = { id: 'e' + Date.now(), at: new Date().toISOString(), mood: CI.mood, thought: CI.thought.trim(), after: CI.after };
@@ -413,14 +515,13 @@ const REMINDERS = [
 const V = {
   splash: () => `<div class="screen splash" data-act="splashNext" role="button" tabindex="0" aria-label="Continue"><div class="brand">Unknot.</div></div>`,
 
-  makespace: () => `<div class="screen">
-    <div class="body" style="padding-bottom:0;overflow:hidden">
-      <div class="brand" style="font-size:26px;margin-top:14px">Unknot.</div>
-      <h1 class="h1" style="font-size:34px;margin-top:40px">Make space for your thoughts</h1>
-      <p class="lead">A journal that asks one gentle question at a time.</p>
+  makespace: () => `<div class="screen" data-act="toOnb" role="button" tabindex="0" aria-label="Make space for your thoughts. Tap to continue" style="cursor:pointer">
+    <div class="body" style="padding-bottom:0;overflow:hidden;position:relative;z-index:1">
+      <div class="brand" style="font-size:24px;margin-top:14px">Unknot.</div>
+      <h1 class="h1" style="font-size:30px;line-height:1.3;margin-top:92px">Make space<br>for your thoughts</h1>
+      <div class="prompt-live" style="--c:#fece2f" aria-hidden="true"><i></i><span>One thought</span></div>
     </div>
-    <div class="ms-art"><img src="${A}makespace.svg" width="423" height="646" alt="Two blob characters hugging, surrounded by feature tags: voice journaling, mood journaling, thought echo, private"><div class="prompt-live" style="--c:#fece2f" aria-hidden="true"><i></i><span>One thought</span></div></div>
-    <div class="foot" style="position:relative;z-index:2"><button class="btn" data-act="toOnb">Get started</button></div>
+    <div class="ms-art"><img src="${A}makespace.svg" width="423" height="646" alt="Two blob characters hugging, surrounded by tags: built for busy minds, mood journaling, voice journaling, private, thought echo, mood"></div>
   </div>`,
 
   onboarding: ({ i = 0 }) => { const s = ONB[i]; return `<div class="screen">
@@ -478,17 +579,18 @@ const V = {
     <div class="foot"><button class="btn" data-act="finishOnb">Continue</button></div>
   </div>`,
 
-  home: () => { const now = new Date(); const todayE = sorted().find(e => sameDay(new Date(e.at), now)); const m = todayE && moodBy(todayE.mood);
+  home: () => { const now = new Date(); const hm = HOME.mood ? moodBy(HOME.mood) : null;
     return `<div class="screen">
     <div class="body" style="padding-top:12px">
-      <div class="greet"><div><div class="small">${fmtDate(now)}</div><h1 class="h2" style="margin-top:4px">${greeting()}, ${esc(S.name || 'friend')}</h1></div><button class="avatar" data-tab="profile" aria-label="Profile">${esc((S.name || 'U')[0].toUpperCase())}</button></div>
-      <div class="section-label">How are you feeling today?</div>
-      <div class="mood-row" role="list">${MOODS.map(x => `<button class="mood-chip" role="listitem" data-start="${x.id}"><img src="${face(x.id)}" alt="" width="40" height="40"><span>${x.label}</span></button>`).join('')}</div>
-      <div class="today" style="--bar:${m ? m.color : '#fad311'}">
-        <span class="eyebrow">Today, in your words</span>
-        ${todayE ? `<h2 class="h3">You're feeling ${m.label.toLowerCase()}</h2><p class="small" style="font-size:13px;margin:0">“${esc(titleOf(todayE.thought))}”</p>` : `<h2 class="h3">Write the thought before it loops.</h2><p class="small" style="font-size:13px;margin:0">Put it into words, just as it feels right now.</p>`}
-        <button class="fab" data-start="" aria-label="Write a new thought">${I.plus}</button>
-      </div>
+      <div class="greet"><div><div class="small">${fmtDate(now)}</div><h1 class="h2" style="margin-top:4px">${greeting()}, ${esc(S.name || 'friend')}</h1></div><button class="avatar-btn" data-tab="profile" aria-label="Profile"><img src="${A}avatar.svg" alt="" width="50" height="52"></button></div>
+      <div class="section-label" style="font-weight:500;color:#d6d6d6;margin-top:40px">How are you feeling today ?</div>
+      <div class="mood-row ${hm ? 'picked' : ''}" role="radiogroup" aria-label="How are you feeling today">${MOODS.map(x => `<button class="mood-chip" role="radio" aria-checked="${HOME.mood === x.id}" data-hmood="${x.id}"><img src="${face(x.id)}" alt="" width="40" height="40"><span>${x.chip}</span></button>`).join('')}</div>
+      <button class="today ${hm ? 'on' : ''}" data-act="openEditor" style="--bar:#fad311;margin-top:72px" aria-label="Write today's entry">
+        <span class="eyebrow">Today, in Your Words</span>
+        <span class="h3 today-title">${hm ? hm.feel : 'Write the thought before it loops.'}</span>
+        <span class="small" style="font-size:12px">Put it into words, just as it feels right now.</span>
+        <span class="fab" aria-hidden="true">${I.plus}</span>
+      </button>
       <img class="companion" src="${A}companion.svg" width="248" height="169" alt="A group of colourful blob characters">
     </div>
     ${nav('home')}
@@ -549,15 +651,46 @@ const V = {
     <div class="foot"><button class="btn" data-act="friendNext" ${CI.friend.trim() ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
 
-  after: () => { const s = stepOf('after'); return `<div class="screen">
-    ${top({ ...s })}
-    <div class="body">
-      <h1 class="h1">How do you feel after sharing?</h1>
-      <p class="lead">After writing it out, notice what shifted.</p>
-      <div class="scale" role="radiogroup" aria-label="Mood after sharing">${SHIFT.map((x, k) => `<button role="radio" aria-checked="${CI.after === k + 1}" aria-pressed="${CI.after === k + 1}" style="--c:${moodBy(x.mood).color}" data-after="${k + 1}" aria-label="${x.label}"></button>`).join('')}</div>
-      <div class="scale-labels"><span>Heavier</span><span>${CI.after ? SHIFT[CI.after - 1].label : ''}</span><span>Lighter</span></div>
+  after: () => { const sel = CI.after; const o = sel ? SHIFT[sel - 1] : null; return `<div class="screen">
+    <div class="top"><button class="round" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
+    <div class="body af">
+      <h1 class="h1" style="font-size:22px;margin-top:40px">How do you feel after sharing?</h1>
+      <p class="lead" style="font-size:13px">After writing it out, notice what shifted.</p>
+      <div class="af-stage">
+        ${o ? `<div class="af-big"><img src="${face(o.mood)}" alt="" width="156" height="156"><h2>${o.label}</h2><p>${o.line}</p></div>` : ''}
+        <div class="af-row" role="radiogroup" aria-label="How you feel after sharing, heavier to lighter"><div class="af-line"></div>${SHIFT.map((x, k) => `<button role="radio" aria-checked="${sel === k + 1}" aria-pressed="${sel === k + 1}" data-after="${k + 1}" aria-label="${x.label}"><img src="${face(x.mood)}" alt="" width="32" height="32"></button>`).join('')}</div>
+        <div class="scale-labels"><span>Heavier</span><span>Lighter</span></div>
+      </div>
     </div>
     <div class="foot"><button class="btn" data-act="afterNext" ${CI.after ? '' : 'disabled'}>Continue</button></div>
+  </div>`; },
+
+  editor: ({ voice }) => { const showPicker = !CI.moodFromHome; const has = CI.thought.trim(); return `<div class="screen ed">
+    <div class="ed-top">
+      <button class="round" data-act="edBack" aria-label="Back to home">${I.back}</button>
+      <button class="ed-save" data-act="edSave">Save</button>
+      <span class="ed-date">${edDate()}</span>
+      <button class="round ${CI.locked ? 'on' : ''}" data-act="edLock" aria-pressed="${!!CI.locked}" aria-label="${CI.locked ? 'Entry locked' : 'Lock entry'}">${I.lock}</button>
+      <button class="round" data-act="edMenu" aria-label="More options" aria-haspopup="menu">${I.more}</button>
+    </div>
+    <div class="tabs-wrap"><div class="tabs ed-tabs" role="tablist"><button role="tab" aria-selected="${!voice}" data-act="tabText">Text</button><button role="tab" aria-selected="${!!voice}" data-act="tabVoice">Voice</button></div></div>
+    <div class="body ed-body">
+      ${showPicker && !voice ? `<div class="ed-moods ${CI.mood ? 'picked' : ''}"><div class="ed-q">How are you feeling today ?</div><div class="ed-row" role="radiogroup" aria-label="Mood">${MOODS.map(x => `<button role="radio" aria-checked="${CI.mood === x.id}" aria-pressed="${CI.mood === x.id}" data-emood="${x.id}"><img src="${face(x.id)}" alt="" width="26" height="26"><span>${x.chip}</span></button>`).join('')}</div></div>` : ''}
+      ${voice ? `<div class="voice" id="voice">
+        <p class="voice-text">I just felt overwhelmed, you know?<br>it's like everything piled up at once.<br>Maybe I'm just stressed<b>about exams<br>and assignments…</b></p>
+        <div class="voice-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="voice-time"><i></i><b id="vt">0:00</b><span>Recording</span></div>
+        <div class="voice-ctrl"><button class="round" data-act="vPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button class="voice-stop" data-act="vStop" aria-label="Stop recording"><span></span></button><button class="round" data-act="vStop" aria-label="Discard recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5h12v14H8l-5-7z"/><path d="m11 9 6 6m0-6-6 6"/></svg></button></div>
+        <p class="small" style="margin-top:28px">Preview: this web version can't use the microphone, so the words above are an example.</p>
+      </div>` : `<label for="thought" style="position:absolute;left:-9999px">Your entry</label><textarea id="thought" class="write ed-write" placeholder="Say as much or as little as you want...">${esc(CI.thought)}</textarea>`}
+    </div>
+    ${voice ? '' : `<div class="ed-art"><img src="${A}editor-art.svg" alt="" width="420" height="358">
+      <div class="ed-tools">
+        <button class="tb" style="left:3.7%" data-act="edTool" aria-label="Add image">${I.image}</button>
+        <button class="tb" style="left:34.8%" data-act="edTool" aria-label="Add sticker">${I.sticker}</button>
+        <button class="tb" style="left:65.5%" data-act="edTool" aria-label="Use a template"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M9 9v11.5"/></svg></button>
+        <button class="tb ed-plus ${has ? 'on' : ''}" style="left:95.6%" data-act="edPlus" aria-label="More tools" aria-expanded="false">${I.plus}</button>
+      </div></div>`}
   </div>`; },
 
   loading: () => `<div class="screen">
@@ -706,6 +839,9 @@ function startMotion() {
     track.classList.add('moving'); track.style.transform = `translateX(${-(first.offsetWidth + gap)}px)`;
     setTimeout(() => { track.classList.remove('moving'); track.appendChild(first); track.style.transform = ''; }, 420);
   }, 1200));
+  // Voice recording timer
+  const vt = $app.querySelector('#vt');
+  if (vt) { let sec = 0; motionTimers.push(setInterval(() => { if ($app.querySelector('#voice.paused')) return; sec++; vt.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }, 1000)); }
   // Thought prompt: One thought -> Write -> Reflect -> Understand, 400ms hold + 300ms ease-in
   const pr = $app.querySelector('.prompt-live');
   if (pr) { const words = [['One thought', '#fece2f'], ['Write', '#ff7b9a'], ['Reflect', '#3e70fc'], ['Understand', '#ff6d36']]; let k = 0; const label = pr.querySelector('span');
@@ -719,10 +855,19 @@ function bind(p) {
   const on = (sel, fn) => $app.querySelectorAll(sel).forEach(el => el.addEventListener('click', ev => fn(el, ev)));
   on('[data-tab]', el => go(el.dataset.tab, {}, { reset: true }));
   on('[data-start]', el => startCheckIn(el.dataset.start || null));
+  if (current.name === 'makespace') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'makespace') act('toOnb'); }, 6000); const ms = $app.querySelector('.screen'); ms.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') act('toOnb'); }); }
   on('[data-entry]', el => go('entry', { id: el.dataset.entry }));
   on('[data-int]', el => { const k = +el.dataset.int; S.intentions = S.intentions.includes(k) ? S.intentions.filter(x => x !== k) : [...S.intentions, k]; el.setAttribute('aria-checked', S.intentions.includes(k)); save(); });
   on('[data-rem]', el => { S.reminder = el.dataset.rem; save(); $app.querySelectorAll('[data-rem]').forEach(b => b.setAttribute('aria-checked', b.dataset.rem === S.reminder)); });
   on('[data-mood]', el => { CI.mood = el.dataset.mood; render(); });
+  on('[data-hmood]', el => { // Figma: 01 Home -> 02 Home (selected) Smart Animate 300ms linear, no navigation
+    HOME.mood = HOME.mood === el.dataset.hmood ? null : el.dataset.hmood;
+    const row = el.parentElement; row.classList.toggle('picked', !!HOME.mood);
+    row.querySelectorAll('[data-hmood]').forEach(b => b.setAttribute('aria-checked', b.dataset.hmood === HOME.mood));
+    const card = $app.querySelector('.today'); card.classList.toggle('on', !!HOME.mood);
+    card.querySelector('.today-title').textContent = HOME.mood ? moodBy(HOME.mood).feel : 'Write the thought before it loops.';
+  });
+  on('[data-emood]', el => { CI.mood = CI.mood === el.dataset.emood ? null : el.dataset.emood; const box = el.closest('.ed-moods'); box.classList.toggle('picked', !!CI.mood); box.querySelectorAll('[data-emood]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.emood === CI.mood); b.setAttribute('aria-checked', b.dataset.emood === CI.mood); }); });
   on('[data-after]', el => { CI.after = +el.dataset.after; render(); });
   on('[data-month]', el => { const now = new Date(); let y = p.y ?? now.getFullYear(), mo = (p.mo ?? now.getMonth()) + +el.dataset.month; if (mo < 0) { mo = 11; y--; } if (mo > 11) { mo = 0; y++; } current.params = { y, mo }; render(); });
   on('[data-day]', el => { const d = +el.dataset.day; current.params = { ...p, sel: p.sel === d ? undefined : d }; render(); });
@@ -732,7 +877,8 @@ function bind(p) {
   if (area) {
     area.addEventListener('input', () => {
       const v = area.value;
-      if (current.name === 'write') { CI.thought = v; btn.disabled = !v.trim(); }
+      if (current.name === 'editor') { CI.thought = v; const pl = $app.querySelector('.ed-plus'); if (pl) pl.classList.toggle('on', !!v.trim()); }
+      else if (current.name === 'write') { CI.thought = v; btn.disabled = !v.trim(); }
       else if (current.name === 'friend') { CI.friend = v; btn.disabled = !v.trim(); }
       else if (current.name === 'savor') CI.light = v;
       else if (area.id === 'qIn') CI.answers[current.name] = v;
@@ -747,7 +893,7 @@ function bind(p) {
   on('[data-act]', (el, ev) => { ev.stopPropagation(); act(el.dataset.act, el); });
   const sp = $app.querySelector('.splash'); if (sp) sp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') act('splashNext'); });
 
-  if (current.name === 'splash') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'splash') act('splashNext'); }, 1600); }
+  if (current.name === 'splash') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'splash') act('splashNext'); }, 2300); }
   if (current.name === 'loading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'loading') go('complete', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
 }
 
@@ -755,7 +901,37 @@ function act(a, el) {
   switch (a) {
     case 'back': return back();
     case 'splashNext': return go(S.onboarded ? 'home' : 'makespace', {}, { reset: true });
-    case 'toOnb': return go('onboarding', { i: 0 });
+    case 'openEditor': return startCheckIn(HOME.mood, true);
+    case 'edBack': return go('home', {}, { reset: true, anim: 'dissolve' });
+    case 'edSave': {
+      if (!CI.mood) { toast('Pick how you’re feeling first'); return; }
+      if (!CI.thought.trim()) { toast('Write a few words first'); return; }
+      return nextStep('editor'); }
+    case 'edLock': CI.locked = !CI.locked; el.classList.toggle('on', CI.locked); el.setAttribute('aria-pressed', CI.locked); return toast(CI.locked ? 'This entry will be locked' : 'Entry unlocked');
+    case 'edTool': return toast('Adding images and stickers isn’t in this preview yet');
+    case 'edPlus': { const tools = el.parentElement; const open = tools.querySelector('.ed-stack'); if (open) { open.remove(); el.setAttribute('aria-expanded', 'false'); return; }
+      const st = document.createElement('div'); st.className = 'ed-stack'; st.innerHTML = `<button data-x aria-label="Add image">${I.image}</button><button data-x aria-label="Add sticker">${I.sticker}</button><button data-x aria-label="Take a photo">${I.camera}</button>`;
+      st.querySelectorAll('[data-x]').forEach(b => b.onclick = () => toast('Adding images and stickers isn’t in this preview yet'));
+      el.insertAdjacentElement('beforebegin', st); st.style.left = 'auto'; el.setAttribute('aria-expanded', 'true'); return; }
+    case 'edMenu': { const scr = $app.querySelector('.screen'); const old = scr.querySelector('.menu'); if (old) { old.remove(); return; }
+      const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+      m.innerHTML = `<button role="menuitem" data-m="fav">${CI.fav ? 'Favourited' : 'Favourite'} ${I.heart}</button><button role="menuitem" data-m="arc">Archive ${I.archive}</button><button role="menuitem" class="danger" data-m="del">Delete ${I.trash.replace('<svg', '<svg width="18" height="18"')}</button>`;
+      scr.appendChild(m); m.querySelector('button').focus();
+      m.querySelector('[data-m=fav]').onclick = () => { CI.fav = !CI.fav; m.remove(); toast(CI.fav ? 'Added to favourites' : 'Removed from favourites'); };
+      m.querySelector('[data-m=arc]').onclick = () => { CI.archived = true; m.remove(); toast('This entry will be archived when saved'); };
+      m.querySelector('[data-m=del]').onclick = () => { m.remove(); act('edDelete'); };
+      setTimeout(() => document.addEventListener('click', function close(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', close); } }), 0);
+      return; }
+    case 'edDelete': { const d = document.createElement('div'); d.className = 'scrim center';
+      d.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delT"><svg class="peek" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="33" fill="#fad311"/><ellipse cx="24" cy="30" rx="3" ry="3.5" fill="#030303"/><ellipse cx="42" cy="30" rx="3" ry="3.5" fill="#030303"/><path d="M25 44q8-6 16 0" stroke="#030303" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><h2 class="h3" id="delT">Ready to let this one go?</h2><p class="small" style="font-size:13px;margin:8px auto 0;max-width:24ch">This will permanently remove it from your journal.</p><div class="row"><button class="btn keep" data-x="keep">Keep it</button><button class="btn danger" data-x="del">Delete</button></div></div>`;
+      d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); d.querySelector('[data-x=keep]').focus();
+      d.querySelector('[data-x=keep]').onclick = () => d.remove();
+      d.querySelector('[data-x=del]').onclick = () => { CI = null; d.remove(); go('home', {}, { reset: true }); toast('Entry deleted'); };
+      return; }
+    case 'vPause': { const v = $app.querySelector('#voice'); v.classList.toggle('paused'); el.setAttribute('aria-label', v.classList.contains('paused') ? 'Resume' : 'Pause'); return; }
+    case 'vStop': current.params = {}; render(); return toast('Voice recording works in the Unknot app');
+    case 'noop': return;
+    case 'toOnb': if (current.name === 'onboarding') return; return go('onboarding', { i: 0 });
     case 'onbNext': return go('onboarding', { i: (current.params.i || 0) + 1 });
     case 'onbSkip': return go('privacy');
     case 'toName': return go('name', {}, { anim: 'fade-slow' });
