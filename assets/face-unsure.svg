@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon Wrapper">
+<g id="Circle" filter="url(#filter0_i_0_4)">
+<circle cx="20" cy="20" r="20" fill="#A6C1FB"/>
+</g>
+<path id="Detail 01" d="M17.0154 25.1247C17.1269 25.0948 17.2394 25.0695 17.3528 25.0488C17.9307 24.9405 23.182 24.7222 23.5278 24.9674C23.6767 25.2708 23.6252 25.3904 23.5761 25.7259C22.7695 25.8757 17.8454 26.0818 17.1483 25.8887C16.9623 25.6393 17.0088 25.4432 17.0154 25.1247Z" fill="#030303"/>
+<path id="Detail 02" d="M25.2591 15.589C26.0674 15.5467 26.7608 16.1594 26.8182 16.9667C26.8755 17.7744 26.2758 18.4787 25.4696 18.5511C24.9345 18.5987 24.4153 18.3542 24.1116 17.9118C23.8079 17.4685 23.7673 16.8962 24.0052 16.4144C24.2431 15.9326 24.7226 15.6171 25.2591 15.589Z" fill="#030303"/>
+<path id="Detail 03" d="M14.7903 15.589C15.5986 15.5467 16.292 16.1594 16.3494 16.9667C16.4068 17.7744 15.807 18.4787 15.0009 18.5511C14.4658 18.5987 13.9465 18.3542 13.6428 17.9118C13.3392 17.4685 13.2985 16.8962 13.5365 16.4144C13.7743 15.9326 14.2538 15.6171 14.7903 15.589Z" fill="#030303"/>
+</g>
+<defs>
+<filter id="filter0_i_0_4" x="-1" y="-1" width="41" height="41" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-3" dy="-2"/>
+<feGaussianBlur stdDeviation="0.5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0038461 0 0 0 0 0.0038461 0 0 0 0 0.0038461 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/>
+</filter>
+</defs>
+</svg>

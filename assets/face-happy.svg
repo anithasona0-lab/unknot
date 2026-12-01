@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon Wrapper">
+<g id="Circle" filter="url(#filter0_i_0_4)">
+<circle cx="20" cy="20" r="20" fill="#FAD311"/>
+</g>
+<path id="Path" d="M14.291 22.181C14.6409 22.3513 15.2592 22.8958 15.4936 23.144C18.7837 26.6283 22.6023 26.1831 25.6405 22.6723C25.8723 22.4051 26.1736 22.2946 26.5391 22.3152C27.0465 22.6633 26.8065 23.0983 26.4978 23.4734C23.1345 26.9895 19.3626 28.0408 15.3837 24.65C14.9139 24.2495 13.8468 23.4363 13.7891 22.7971C13.888 22.4784 14.0355 22.3986 14.291 22.181Z" fill="#030303"/>
+<g id="Icon Wrapper_2">
+<path id="Detail 01" d="M14.6071 14.7607C15.938 14.7176 17.5656 15.3638 18.1958 16.7726C18.27 16.9372 18.1106 17.1444 18.0181 17.2786C17.2524 17.5684 16.4051 16.3231 15.4672 15.9676C13.6967 15.806 12.6543 17.8483 11.906 17.1615C11.514 15.9748 13.6976 15.0087 14.6071 14.7607Z" fill="#030303"/>
+<path id="Detail 02" d="M25.3536 14.8274C26.6588 14.7744 28.248 15.6544 28.8095 16.8447C28.7985 17.1654 28.8443 17.0166 28.6263 17.2921C27.7103 17.6237 27.0609 16.3066 25.8345 16.0091C24.2957 15.9756 23.1663 17.9864 22.4042 17.143C22.1972 15.987 24.4056 15.0027 25.3536 14.8274Z" fill="#030303"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_i_0_4" x="0" y="0" width="40" height="40" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="3" dy="-3"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/>
+</filter>
+</defs>
+</svg>
