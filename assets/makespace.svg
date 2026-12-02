@@ -1,4 +1,10 @@
 <svg width="420" height="596" viewBox="0 316 420 596" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<style data-motion="1">
+[id="Purple character / Eyes"] { animation: msClosed 4.8s steps(1, end) infinite; }
+[id="Purple character / Alternate eyes (hidden)"] { opacity: 0; animation: msOpen 4.8s steps(1, end) infinite; }
+@keyframes msClosed { 0% { opacity: 1; } 50% { opacity: 0; } 66.7% { opacity: 1; } 70.8% { opacity: 0; } 75% { opacity: 1; } }
+@keyframes msOpen { 0% { opacity: 0; } 50% { opacity: 1; } 66.7% { opacity: 0; } 70.8% { opacity: 1; } 75% { opacity: 0; } }
+ @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
 <g id="B2C">
 <g id="splash">
 <g id="Onboarding / Make space" clip-path="url(#clip0_4271_8091)">
@@ -12,6 +18,10 @@
 <g id="Yellow character / Eyes">
 <ellipse id="Eye / Left" cx="208.785" cy="726.466" rx="6.54957" ry="2.18319" transform="rotate(-29.0744 208.785 726.466)" fill="#161515" fill-opacity="0.51"><animate attributeName="ry" values="5.6;2.18;4.0" keyTimes="0;0.25;0.625" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="rx" values="5.4;6.55;6.55" keyTimes="0;0.25;0.625" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.95;0.51;0.7" keyTimes="0;0.25;0.625" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/></ellipse>
 <ellipse id="Eye / Right" cx="230.728" cy="714.265" rx="6.54957" ry="2.18319" transform="rotate(-29.0744 230.728 714.265)" fill="#161515" fill-opacity="0.51"><animate attributeName="ry" values="5.6;2.18;4.0" keyTimes="0;0.25;0.625" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="rx" values="5.4;6.55;6.55" keyTimes="0;0.25;0.625" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.95;0.51;0.7" keyTimes="0;0.25;0.625" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/></ellipse>
+</g>
+<g id="Purple character / Alternate eyes (hidden)">
+<path id="Alternate eye / Left" d="M105.175 637.187C112.777 646.926 119.959 648.681 130.703 645.921" stroke-width="3" stroke-linecap="round" stroke="black"/>
+<path id="Alternate eye / Right" d="M143.638 648.857C151.24 658.595 158.421 660.351 169.166 657.591" stroke-width="3" stroke-linecap="round" stroke="black"/>
 </g>
 <g id="Feature badge / Voice journaling">
 <rect x="189" y="533.114" width="149.854" height="34" rx="17" transform="rotate(-10.0355 189 533.114)" fill="#FAD311"/>

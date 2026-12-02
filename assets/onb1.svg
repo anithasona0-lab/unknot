@@ -1,4 +1,15 @@
 <svg width="339" height="276" viewBox="42 305 339 276" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<style data-motion="1">
+g, path { transform-box: fill-box; transform-origin: 50% 50%; }
+[id="Illustration / Smiling characters"] { animation: o1bob 3.579s linear infinite; }
+@keyframes o1bob { 0% { translate: 0 0; } 8.38% { translate: 0 4.67px; } 13.97% { translate: 0 5.83px; } 22.35% { translate: 0 6.02px; } 29.8% { translate: 0 6px; } 36.32% { translate: 0 4.33px; } 41.91% { translate: 0 2.44px; } 47.5% { translate: 0 1.16px; } 53.09% { translate: 0 .47px; } 58.68% { translate: 0 .15px; } 67.06% { translate: 0 0; } 88.41% { translate: 0 0; } 92.2% { translate: 0 2.05px; } 97.79% { translate: 0 5.02px; } 100% { translate: 0 5.53px; } }
+[id="Character / Purple companion"] { animation: o1slide 3.579s linear infinite; }
+@keyframes o1slide { 0% { animation-timing-function: linear(0, 0.0216, 0.0747, 0.1458, 0.2255, 0.3076, 0.3879, 0.4638, 0.5339, 0.5974, 0.6542, 0.7044, 0.7484, 0.7866, 0.8196, 0.8479, 0.8722, 0.8928, 0.9103, 0.9251, 0.9375, 0.948, 0.9568, 0.9642, 0.9703, 0.9754, 0.9797, 0.9832, 0.9862, 0.9886, 0.9906, 0.9923, 0.9936, 0.9948, 0.9957, 0.9965, 0.9971, 0.9976, 0.9981, 0.9984, 0.9987, 0.9989, 0.9991, 0.9993, 0.9994, 0.9995, 0.9996, 0.9997, 0.9997, 0.9998, 0.9998); translate: 0 0; } 71.673% { animation-timing-function: linear(0, 0.0315, 0.1132, 0.2272, 0.3583, 0.4943, 0.6257, 0.7459, 0.8505, 0.9371, 1.0053, 1.0557, 1.0897, 1.1096, 1.1178, 1.1168, 1.1091, 1.0968, 1.0818, 1.0658, 1.0499, 1.0351, 1.022, 1.0109, 1.0021, 0.9954, 0.9906, 0.9877, 0.9863, 0.986, 0.9867, 0.988, 0.9896, 0.9915, 0.9934, 0.9952, 0.9969, 0.9983, 0.9994, 1.0003, 1.0009, 1.0014, 1.0016, 1.0017, 1.0016, 1.0015, 1.0013, 1.0011, 1.0009, 1.0006, 1.0004); translate: 43px 0; } 99.946% { translate: -9px 0; } 100% { translate: -9px 0; } }
+[id^="Emotion tag / I don"] { animation: o1tagA 3.579s linear infinite; }
+@keyframes o1tagA { 0% { translate: 0 0; } 37.413% { translate: -1.26px 8.91px; } 67.784% { translate: -.7px 4.95px; } 100% { translate: -.7px 4.95px; } }
+[id="Emotion tag / Overwhelmed"] { animation: o1tagB 3.579s linear infinite; }
+@keyframes o1tagB { 0% { translate: 0 0; } 40.263% { translate: -.84px -5.94px; } 100% { translate: -.14px -.99px; } }
+ @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
 <g id="B2C">
 <g id="onboarding">
 <g id="Onboarding / 01 &#226;&#128;&#148; Welcome">

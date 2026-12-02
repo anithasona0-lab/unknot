@@ -233,6 +233,139 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .af .scale-labels { width: 331px; max-width: 100%; margin: 8px auto 0; font-size: 12px; color: #8a8a93; }
 .screen.t-dissolve { animation: fadeIn .3s linear both; }
 
+/* splash wordmark (Figma: character stagger, rotate -90deg + scale 0 + fade, springy overshoot) */
+.splash-word { font: 700 40px var(--font-head); letter-spacing: 0; display: flex; }
+.splash-word span { display: inline-block; opacity: 0; transform: rotate(-90deg) scale(0); animation: letterIn .29s cubic-bezier(0, 0, .4213, 2.0203) forwards; animation-delay: calc(143ms + var(--i) * 260.7ms); }
+@keyframes letterIn { to { opacity: 1; transform: none; } }
+
+/* back buttons: icon only */
+.round.backbtn { background: transparent; border-color: transparent; justify-content: flex-start; }
+.round.backbtn svg { width: 22px; height: 22px; }
+
+/* onboarding 01-03 (Figma positions; status bar is 44px) */
+.ob .abs { position: absolute; }
+.ob .ob-h { left: 24px; right: 24px; margin: 0; }
+.ob .ob-b { left: 24px; right: 24px; margin: 0; font: 400 16px/27px var(--font-body); color: #e6e6e6; max-width: 34ch; }
+.ob .ob-art { pointer-events: none; }
+.ob .marquee { position: absolute; left: 0; right: 0; bottom: 193px; margin: 0; height: 40px; display: flex; align-items: center; }
+.ob .marquee-track { padding-left: 29px; }
+.ob .dots { position: absolute; left: 0; right: 0; bottom: 111px; justify-content: center; }
+.ob .next { position: absolute; right: 24px; bottom: 25px; margin: 0; }
+.ob .ready { position: absolute; left: 50%; transform: translateX(-50%); bottom: 32px; width: 342px; max-width: calc(100% - 48px); height: 56px; }
+
+/* privacy (Figma positions) */
+.pv .abs { position: absolute; }
+.pv-h { left: 0; right: 0; top: 350px; margin: 0; text-align: center; font: 700 36px/1.4 var(--font-head); }
+.pv-b { left: 42px; right: 42px; top: 478px; margin: 0; text-align: center; font: 400 16px/26px var(--font-body); color: #bbb7b9; }
+.pv-ben { left: 24px; right: 24px; top: 595px; height: 34px; display: flex; justify-content: space-around; align-items: center; }
+.pv-ben span { display: inline-flex; align-items: center; gap: 7px; font: 600 14px var(--font-body); color: #e6e6e6; }
+.pv-btn { left: 30px; right: 30px; width: auto; bottom: 80px; }
+.pv-link { left: 0; right: 0; bottom: 45px; text-align: center; font: 400 14px var(--font-body); color: #bbb7b9; }
+
+/* plain option rows (Figma intentions / reminder preferences have no card) */
+.opt.plain { background: none; border: 0; padding: 14px 2px; gap: 18px; }
+.opt.plain[aria-checked="true"] { background: none; }
+.opts.plain { gap: 26px; margin-top: 40px; }
+.remind-opts .opt.plain b { font: 700 18px/1.3 var(--font-head); }
+.remind-opts .opt.plain small { font: 400 14px/1.6 var(--font-body); color: rgba(255,255,255,.57); }
+.time-pick { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.time-pick select { background: #151515; color: #fff; border: 1px solid #2c2c2c; border-radius: 10px; font: 600 22px var(--font-head); padding: 6px 10px; }
+.ampm { display: inline-flex; background: #151515; border: 1px solid #2c2c2c; border-radius: 12px; padding: 3px; }
+.ampm button { padding: 6px 12px; border-radius: 9px; font: 600 14px var(--font-body); color: #bbb; }
+.ampm button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* auth */
+.auth .h1 { margin-top: 28px; }
+.auth .lead { color: #bbb7b9; max-width: 32ch; }
+.fgroup { margin-top: 26px; }
+.fgroup + .fgroup { margin-top: 22px; }
+.flabel { display: block; font: 500 16px var(--font-body); color: #fff; }
+.frow { position: relative; display: flex; align-items: center; border-bottom: 1px solid #3a3a3a; }
+.frow input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 500 16px var(--font-body); padding: 12px 0 10px; }
+.frow input::placeholder { color: #41413f; }
+.frow:focus-within { border-color: #fff; }
+.frow.ok { border-color: #16a34a; } .frow.bad { border-color: #dc2626; }
+.frow.bad input { color: #dc2626; }
+.frow .ic { width: 34px; height: 34px; display: grid; place-items: center; color: #e6e6e6; }
+.fmsg { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: 500 12px var(--font-body); }
+.fmsg.bad { color: #dc2626; } .fmsg.ok { color: #16a34a; }
+.fmsg i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.okdot { width: 16px; height: 16px; border-radius: 50%; background: #16a34a; display: grid; place-items: center; }
+.frow-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font: 600 14px var(--font-body); }
+.chk { display: inline-flex; align-items: center; gap: 8px; color: #fff; }
+.chk .box { width: 16px; height: 16px; border-radius: 3px; }
+.chk[aria-checked="true"] .box { background: #fff; border-color: #fff; }
+.muted-link { color: #797979; }
+.or { display: flex; align-items: center; gap: 14px; margin: 30px 10px; font: 500 14px var(--font-body); color: rgba(162,161,161,.3); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: #232323; }
+.social { display: flex; flex-direction: column; gap: 22px; }
+.social button { height: 52px; border-radius: 12px; border: 1px solid #2a2a2a; background: #050505; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 16px var(--font-body); color: #fff; }
+.auth-foot { text-align: center; font: 500 14px var(--font-body); color: #bbb7b9; padding: 18px 0 6px; }
+.auth-foot button { color: #7ce4ea; font: inherit; margin-left: 6px; }
+.otp { display: flex; justify-content: center; gap: 14px; margin-top: 70px; }
+.otp input { width: 40px; height: 40px; border-radius: 6px; border: 1px solid #2b2b2b; background: #1d1d1d; color: #fff; text-align: center; font: 600 18px var(--font-head); outline: none; }
+.otp input:focus { border-color: #fff; }
+.resend { text-align: center; margin-top: 40px; font: 500 16px var(--font-body); color: #bbb7b9; }
+.resend button { color: #7ce4ea; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.nonet { text-align: center; padding-top: 220px; }
+.nonet img { width: 131px; height: auto; }
+
+/* reminders section (Figma Reminders 01-07) */
+.rm .title { text-align: center; font: 700 28px var(--font-head); color: #e6e6e6; margin: 10px 0 6px; }
+.rm .sub { text-align: center; font: 400 14px/1.5 var(--font-body); color: #bbb7b9; margin: 0 auto; max-width: 30ch; }
+.rm-art { display: block; margin: 6px auto 0; width: 290px; max-width: 100%; }
+.rm-art-btn { display: block; margin: 0 auto; }
+.rm-hint { text-align: center; font: 400 12px var(--font-body); color: #bbb7b9; margin: 4px 0 26px; }
+.rcard { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 22px 20px; border-radius: 18px; background: #0e0e0e; border: 1px solid #1d1d1d; transition: opacity .3s; }
+.rcard + .rcard { margin-top: 24px; }
+.rcard .ri { width: 22px; height: 22px; color: #e6e6e6; flex: none; }
+.rcard b { display: block; font: 600 18px var(--font-head); color: #f8f7f7; }
+.rcard small { display: block; font: 400 14px var(--font-body); color: #bbb7b9; margin-top: 4px; }
+.rcard .rv { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 400 14px var(--font-body); color: #fff; white-space: nowrap; }
+.rcard[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+.switch.amber[aria-checked="true"] { background: #ffc93c; }
+.switch.orange[aria-checked="true"] { background: #fe5c00; }
+.notif { position: absolute; left: 18px; right: 18px; top: 10px; z-index: 20; padding: 14px 16px; border-radius: 18px; background: #1b1b1b; border: 1px solid #2b2b2b; box-shadow: 0 12px 30px rgba(0,0,0,.5); animation: notifIn .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes notifIn { from { transform: translateY(-120%); } to { transform: none; } }
+.notif .nh { display: flex; align-items: center; gap: 8px; font: 500 14px var(--font-body); }
+.notif .nh i { width: 14px; height: 14px; border-radius: 4px; background: #ffc93c; }
+.notif .nh span { font-size: 12px; color: #aaa; }
+.notif p { margin: 12px 0; font: 600 16px var(--font-body); }
+.notif .na { display: flex; gap: 22px; font: 600 14px var(--font-body); color: #ffc93c; }
+.notif .na em { margin-left: auto; font-style: normal; font-size: 12px; color: #fff; }
+.notif.inline { position: static; animation: none; margin-top: 14px; box-shadow: none; }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 30px; }
+.stepper .round { width: 34px; height: 34px; }
+.stepper output { font: 600 56px/1 var(--font-head); min-width: 150px; text-align: center; }
+.seg2 { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.seg2 button { width: 68px; height: 41px; border-radius: 20px; border: 1px solid #2c2c2c; font: 600 16px var(--font-body); color: #fff; }
+.seg2 button[aria-pressed="true"] { background: #ff1f8e; border-color: #ff1f8e; }
+.rbox { margin-top: 24px; padding: 18px 22px; border-radius: 18px; border: 1px solid #222; background: #0c0c0c; }
+.rbox h3 { margin: 0 0 14px; font: 600 18px var(--font-body); color: #e6e6e6; }
+.days { display: flex; justify-content: space-between; }
+.days button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #333; font: 600 14px var(--font-body); color: #fff; }
+.days button[aria-pressed="true"] { background: #4a1735; border-color: #ff1f8e; }
+.styles { display: flex; gap: 10px; justify-content: center; }
+.styles button { padding: 9px 16px; border-radius: 20px; border: 1px solid #333; font: 600 14px var(--font-body); color: #fff; }
+.styles button[aria-pressed="true"] { background: #ff1f8e; border-color: #ff1f8e; }
+.hiw li { list-style: none; display: flex; gap: 12px; align-items: baseline; font: 400 16px/1.4 var(--font-body); color: #fff; margin-top: 14px; }
+.hiw li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fe5c00; flex: none; transform: translateY(-2px); }
+.hiw { padding: 0; margin: 0; }
+
+/* home (Figma 01 Home) */
+.avatar-btn { position: relative; }
+.avatar-btn .badge { position: absolute; right: -6px; top: -2px; width: 18px; height: 20px; }
+.today .fab { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, #2c2c2c, #151515); border: 1px solid #333; }
+.home-comp { position: absolute; left: 50%; bottom: 85px; width: 248px; max-width: 70%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
+.screen:has(> .nav) .body { padding-bottom: 130px; }
+
+/* bottom nav: Figma Glass effect over #101010 at 20% */
+.nav { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 5; margin: 0; background: rgba(16,16,16,.2); border: 1px solid rgba(255,255,255,.10); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.45); }
+.nav button[aria-current="page"] { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); }
+
+/* journal editor: 1px letter spacing while typing */
+.ed-write, .ed-write::placeholder { letter-spacing: 1px; }
+
 /* bottom nav */
 .nav { flex: none; margin: 0 24px 22px; height: 72px; border-radius: 36px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; backdrop-filter: blur(10px); }
 .nav button { border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 11px var(--font-body); }
@@ -290,7 +423,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .marquee-track svg, .marquee-track img { width: 16px; height: 16px; flex: none; }
 .art-wrap { position: relative; width: max-content; max-width: 100%; margin: 44px auto 0; }
 .art-wrap .art { margin: 0; }
-.caret { position: absolute; width: 2px; border-radius: 1px; background: #e6e6e6; animation: blink .8s steps(1) infinite; }
+.caret { display: none; position: absolute; width: 2px; border-radius: 1px; background: #e6e6e6; animation: blink .8s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .ms-art { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
 .ms-art > img { display: block; width: 100%; height: auto; }
@@ -305,6 +438,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 @media (prefers-reduced-motion: reduce) {
   .screen.t-slide, .screen.t-fade-slow, .screen.t-dissolve, .caret, .balloon, .spinner, .voice-dots i, .voice-stop::before { animation: none !important; }
   .mood-chip, .today, .ed-row button { transition: none !important; }
+  .splash-word span { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .notif { animation: none !important; }
   .marquee-track.moving, .prompt-live span, .prompt-live i { transition: none !important; }
 }
 .complete-wrap { position: relative; width: 100%; max-width: 377px; margin: 18px auto 0; aspect-ratio: 377 / 436; }
@@ -413,6 +548,11 @@ const I = {
   image: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="m5 18 5-6 4 4 2-2 3 4"/></svg>',
   camera: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   sticker: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7l8-8z"/><path d="M12 20v-6a2 2 0 0 1 2-2h6"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
   mic: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
 };
 
@@ -470,7 +610,7 @@ function render() {
 }
 
 /* shared pieces */
-const top = ({ back: b = true, step, total, skip } = {}) => `<div class="top">${b ? `<button class="round" data-act="back" aria-label="Back">${I.back}</button>` : '<span style="width:40px"></span>'}${total ? `<div class="track" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${step}"><i style="width:${(step / total) * 100}%"></i></div><span class="step">${step}/${total}</span>` : '<span style="flex:1"></span>'}${skip ? `<button class="link" data-act="${skip}">Skip</button>` : ''}</div>`;
+const top = ({ back: b = true, step, total, skip } = {}) => `<div class="top">${b ? `<button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button>` : '<span style="width:40px"></span>'}${total ? `<div class="track" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${step}"><i style="width:${(step / total) * 100}%"></i></div><span class="step">${step}/${total}</span>` : '<span style="flex:1"></span>'}${skip ? `<button class="link" data-act="${skip}">Skip</button>` : ''}</div>`;
 const nav = tab => `<nav class="nav" aria-label="Main">${[['home', 'Home', I.home], ['journal', 'My Journal', I.book], ['reflections', 'Reflection', I.orbit], ['profile', 'Profile', I.user]].map(([k, l, ic]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></button>`).join('')}</nav>`;
 
 /* ---------- check-in state ---------- */
@@ -481,13 +621,16 @@ function startCheckIn(mood, fromHome = false) {
   if (mood) CI.mood = mood; CI.moodFromHome = !!(fromHome && mood);
   go('editor', {}, { anim: 'dissolve' });
 }
-function flowSteps() { const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'feelTrue', 'notFit', 'perspective', 'friend', 'after']; }
-const stepOf = n => ({ step: flowSteps().indexOf(n), total: flowSteps().length - 1 });
+const OB_STEPS = ['intentions', 'mood', 'write', 'perspective', 'friend'];
+function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'feelTrue', 'notFit', 'perspective', 'friend', 'after']; }
+const stepOf = n => CI && CI.ob ? { step: OB_STEPS.indexOf(n) + 1, total: 7 } : { step: flowSteps().indexOf(n), total: flowSteps().length - 1 };
+const AUTH = { email: '', pass: null }; // kept in memory only, never stored
+const REM_DEFAULT = () => ({ on: true, smart: true, hour: 9, min: 0, pm: false, days: [0, 1, 2, 3, 4, 5, 6], style: 'soft' });
 const edDate = () => { const d = new Date(); return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' }).toLowerCase()} ${d.getFullYear()}`; };
 function nextStep(from) { const s = flowSteps(); const i = s.indexOf(from); if (i < s.length - 1) go(s[i + 1], {}, { anim: 'slide' }); else finishCheckIn(); }
 function finishCheckIn() {
   const e = { id: 'e' + Date.now(), at: new Date().toISOString(), mood: CI.mood, thought: CI.thought.trim(), after: CI.after };
-  if (moodBy(CI.mood).light) e.light = CI.light.trim(); else { e.answers = { feelTrue: (CI.answers.feelTrue || '').trim(), notFit: (CI.answers.notFit || '').trim() }; e.friend = CI.friend.trim(); }
+  if (CI.ob) { e.friend = CI.friend.trim(); } else if (moodBy(CI.mood).light) e.light = CI.light.trim(); else { e.answers = { feelTrue: (CI.answers.feelTrue || '').trim(), notFit: (CI.answers.notFit || '').trim() }; e.friend = CI.friend.trim(); }
   S.entries.push(e); save(); CI.saved = e.id;
   go('loading', {}, { replace: true });
 }
@@ -505,15 +648,29 @@ const CHIPS = [
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private lock`,
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Gentle questions`,
 ].map(c => `<span>${c}</span>`).join('');
+const OB_POS = [ // Figma y minus the 44px status bar
+  { h: 90, b: 191, art: [42, 261] },
+  { h: 98, b: 162, art: [40, 260] },
+  { h: 95, b: 189, art: [30, 241] },
+];
+const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const TICK = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const APPLE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.7-1.3z"/></svg>';
+const GOOGLE = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h6a5.1 5.1 0 0 1-2.2 3.4v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.2z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
+const STYLES = {
+  soft: { name: 'Soft', color: '#ff1f8e', text: 'Got a minute for what’s on your mind' },
+  playful: { name: 'Playful', color: '#ffc93c', text: 'Psst… your thoughts called. They’d like a word.' },
+  encouraging: { name: 'Encouraging', color: '#4d6aff', text: 'You showed up yesterday. Want to keep going?' },
+};
 const INTENTIONS = ['Get thoughts out of my head', 'Make sense of overthinking', 'Feel a little lighter', 'Build a journaling habit', 'Just exploring'];
 const REMINDERS = [
-  { id: 'learn', b: 'Let it learn on its own', s: "We'll gently notice your pattern over time. No setup needed." },
+  { id: 'learn', b: 'Let it learn on its own', s: "We'll gently notice your pattern over time — no setup needed." },
   { id: 'choose', b: "I'll choose a time", s: 'Pick whatever feels right for you.' },
   { id: 'none', b: 'Not now', s: "We won't check in. You're always welcome here, whenever you're ready." },
 ];
 
 const V = {
-  splash: () => `<div class="screen splash" data-act="splashNext" role="button" tabindex="0" aria-label="Continue"><div class="brand">Unknot.</div></div>`,
+  splash: () => `<div class="screen splash" data-act="splashNext" role="button" tabindex="0" aria-label="Unknot. Continue"><div class="splash-word" aria-hidden="true">${[...'Unknot.'].map((c, k) => `<span style="--i:${k}">${c}</span>`).join('')}</div></div>`,
 
   makespace: () => `<div class="screen" data-act="toOnb" role="button" tabindex="0" aria-label="Make space for your thoughts. Tap to continue" style="cursor:pointer">
     <div class="body" style="padding-bottom:0;overflow:hidden;position:relative;z-index:1">
@@ -524,65 +681,173 @@ const V = {
     <div class="ms-art"><img src="${A}makespace.svg" width="420" height="596" alt="Two blob characters hugging, surrounded by tags: built for busy minds, mood journaling, voice journaling, private, thought echo, mood"></div>
   </div>`,
 
-  onboarding: ({ i = 0 }) => { const s = ONB[i]; return `<div class="screen">
+  onboarding: ({ i = 0 }) => { const s = ONB[i], pos = OB_POS[i]; return `<div class="screen ob">
     ${top({ back: true, skip: 'onbSkip' })}
-    <div class="body">
-      <h1 class="h1" style="margin-top:28px">${s.head}</h1>
-      <p class="lead" style="color:#e6e6e6">${s.body}</p>
-      <div class="art-wrap"><img class="art" src="${A}${s.art}" width="${s.w}" height="${s.h}" alt="">${i === 1 ? '<span class="caret" style="left:85.1%;top:64%;height:4.7%" aria-hidden="true"></span>' : ''}</div>
-      <div class="marquee" aria-label="Mood check-in, write the thought, text or voice, private lock, gentle questions"><div class="marquee-track" aria-hidden="true">${CHIPS}</div></div>
-    </div>
-    <div class="foot" style="flex-direction:row;align-items:center">
-      <div class="dots" aria-label="Step ${i + 1} of 3" style="flex:1;justify-content:flex-start;padding-left:4px">${ONB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-      ${i < 2 ? `<button class="next" data-act="onbNext" aria-label="Next">${I.next}</button>` : `<button class="btn" style="width:auto;padding:0 28px" data-act="onbSkip">I'm ready ${I.next.replace('<svg', '<svg width="20" height="20"')}</button>`}
-    </div>
+    <h1 class="h1 abs ob-h" style="top:${pos.h}px">${s.head}</h1>
+    <p class="abs ob-b" style="top:${pos.b}px">${s.body}</p>
+    <img class="abs ob-art" src="${A}${s.art}" width="${s.w}" height="${s.h}" alt="" style="left:${pos.art[0]}px;top:${pos.art[1]}px;width:${s.w}px;max-width:calc(100% - ${pos.art[0]}px)">
+    <div class="marquee" aria-label="Mood check-in, write the thought, text or voice, private lock, gentle questions"><div class="marquee-track" aria-hidden="true">${CHIPS}</div></div>
+    <div class="dots" role="img" aria-label="Step ${i + 1} of 3">${ONB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+    ${i < 2 ? `<button class="next" data-act="onbNext" aria-label="Next">${I.next}</button>` : `<button class="btn ready" data-act="onbSkip">I’m ready ${I.next.replace('<svg', '<svg width="20" height="20"')}</button>`}
   </div>`; },
 
-  privacy: () => `<div class="screen">
-    <div class="body center">
-      <img class="art" src="${A}privacy.svg" width="141" height="228" alt="A keyhole" style="margin-top:56px;width:120px">
-      <h1 class="h1" style="font-size:32px;margin-top:36px">This space is<br>only yours.</h1>
-      <p class="lead" style="margin:0 auto;font-size:15px">Say anything here. It's locked behind your passcode or Face ID, and no one else will ever read it.</p>
-      <div class="chips" style="margin-top:30px;color:var(--muted)"><span>${I.lock} Locked</span><span>${I.key} Encrypted</span><span>${I.eyeOff} Only you</span></div>
-    </div>
-    <div class="foot"><button class="btn" data-act="toName">Continue</button><p class="small center" style="margin:0">In this preview, entries stay in this browser only.</p></div>
+  privacy: () => `<div class="screen pv">
+    <img class="abs" src="${A}privacy.svg" width="141" height="228" alt="A keyhole with a small character peeking in" style="left:140px;top:95px">
+    <h1 class="abs pv-h">This space is<br>only yours.</h1>
+    <p class="abs pv-b">Say anything here. It's locked behind your passcode or Face ID, and no one else will ever read it.</p>
+    <div class="abs pv-ben"><span>${I.lock} Locked</span><span>${I.key} Encrypted</span><span>${I.eyeOff} Only you</span></div>
+    <button class="btn abs pv-btn" data-act="toIntent">Continue</button>
+    <button class="abs pv-link" data-act="privacyNote">Read our privacy promise</button>
   </div>`,
 
   name: () => `<div class="screen">
-    ${top({ step: 1, total: 3 })}
+    ${top({ step: 7, total: 7, skip: 'obSkip' })}
     <div class="body">
-      <h1 class="h1">What should we call you?</h1>
-      <p class="lead">Just for us. You can change it anytime.</p>
-      <label for="nameInput" class="small" style="display:block;margin-top:56px">Your name</label>
-      <input id="nameInput" class="field" autocomplete="given-name" maxlength="24" placeholder="Type your name" value="${esc(S.name)}">
+      <h1 class="h1" style="font-size:24px">What should we call you ?</h1>
+      <p class="lead" style="color:#bbb7b9">Just for us — you can change it anytime.</p>
+      <label for="nameInput" style="position:absolute;left:-9999px">Your name</label>
+      <div class="frow" style="margin-top:90px"><input id="nameInput" autocomplete="given-name" maxlength="24" placeholder="Your Name" value="${esc(S.name)}"></div>
     </div>
     <div class="foot"><button class="btn" data-act="saveName" ${S.name ? '' : 'disabled'}>Continue</button></div>
   </div>`,
 
-  intentions: () => `<div class="screen">
-    ${top({ step: 2, total: 3 })}
+  intentions: () => { const s = stepOf('intentions'); return `<div class="screen">
+    ${top({ ...s, skip: 'obSkip' })}
     <div class="body">
       <h1 class="h1">What do you feel more true today?</h1>
-      <p class="lead">Whatever it is, you're in the right place. Pick what feels closest.</p>
-      <div class="opts" role="group" aria-label="Intentions">${INTENTIONS.map((t, k) => `<button class="opt" role="checkbox" aria-checked="${S.intentions.includes(k)}" data-int="${k}"><span class="box"></span><span>${t}</span></button>`).join('')}</div>
+      <p class="lead">Whatever it is, you're in the right place.<br>Pick what feels closest.</p>
+      <div class="opts plain" role="group" aria-label="Intentions">${INTENTIONS.map((t, k) => `<button class="opt plain" role="checkbox" aria-checked="${S.intentions.includes(k)}" data-int="${k}"><span class="box"></span><span>${t}</span></button>`).join('')}</div>
     </div>
-    <div class="foot"><button class="btn" data-act="toRemind">Continue</button></div>
+    <div class="foot"><button class="btn" data-act="intentNext">Continue</button></div>
+  </div>`; },
+
+  remind: () => { const r = S.rem || REM_DEFAULT(); return `<div class="screen">
+    ${top({ step: 6, total: 7, skip: 'obSkip' })}
+    <div class="body">
+      <h1 class="h1" style="font-size:24px;color:#f8f7f7">When should we check in?</h1>
+      <p class="lead" style="color:rgba(255,255,255,.57)">We can learn when it hits hardest or you choose.</p>
+      <div class="opts plain remind-opts" role="radiogroup" aria-label="Reminder preference">${REMINDERS.map(x => `<button class="opt plain" role="radio" aria-checked="${S.reminder === x.id}" data-rem="${x.id}"><span class="box radio"></span><span><b>${x.b}</b><small>${x.s}</small></span></button>${x.id === 'choose' && S.reminder === 'choose' ? `<div class="time-pick" style="margin:-14px 0 0 40px"><select id="rHour" aria-label="Hour">${Array.from({ length: 12 }, (_, k) => k + 1).map(h => `<option ${h === r.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('')}</select><b style="font:600 22px var(--font-head)">:</b><select id="rMin" aria-label="Minute">${[0, 15, 30, 45].map(m => `<option value="${m}" ${m === r.min ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select><span class="ampm"><button data-ampm="am" aria-pressed="${!r.pm}">AM</button><button data-ampm="pm" aria-pressed="${r.pm}">PM</button></span></div>` : ''}`).join('')}</div>
+    </div>
+    <div class="foot"><button class="btn" data-act="remindNext">Continue</button></div>
+  </div>`; },
+
+  signup: ({ err }) => `<div class="screen auth">
+    ${top({})}
+    <div class="body">
+      <h1 class="h1">Create an account</h1>
+      <p class="lead">Create an account so your writing stays with you, wherever you need it.</p>
+      <div class="fgroup"><label class="flabel" for="suEmail">Email</label><div class="frow ${err === 'email' ? 'bad' : ''}"><input id="suEmail" type="email" autocomplete="email" placeholder="example@gmail.com" value="${esc(AUTH.email)}"></div>${err === 'email' ? '<div class="fmsg bad"><i></i>Enter a valid email address.</div>' : ''}</div>
+      <div class="fgroup"><label class="flabel" for="suPass">Password</label><div class="frow ${err === 'pass' ? 'bad' : ''}"><input id="suPass" type="password" autocomplete="new-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="suPass" aria-label="Show password">${EYE}</button></div>${err === 'pass' ? '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>' : ''}</div>
+      <button class="btn" style="margin-top:34px" data-act="doSignup">Sign Up</button>
+      <div class="or">or</div>
+      <div class="social"><button data-act="social">${APPLE} Continue with apple</button><button data-act="social">${GOOGLE} Continue with Google</button></div>
+      <div class="auth-foot">Already have an account?<button data-act="toLogin">Log in</button></div>
+    </div>
   </div>`,
 
-  remind: () => `<div class="screen">
-    ${top({ step: 3, total: 3 })}
+  login: ({ state = 'default' }) => { const bad = state === 'bad', ok = state === 'ok'; return `<div class="screen auth">
+    ${top({})}
     <div class="body">
-      <h1 class="h1">When should we check in?</h1>
-      <p class="lead">We can learn when it hits hardest, or you choose.</p>
-      <div class="opts" role="radiogroup" aria-label="Reminder preference">${REMINDERS.map(r => `<button class="opt" role="radio" aria-checked="${S.reminder === r.id}" data-rem="${r.id}"><span class="box radio"></span><span><b>${r.b}</b><small>${r.s}</small></span></button>`).join('')}</div>
+      <h1 class="h1">Welcome Back !</h1>
+      <p class="lead">Your thoughts were exactly where you left them.</p>
+      <div class="fgroup"><label class="flabel" for="liEmail">Email</label><div class="frow ${bad || ok ? 'ok' : ''}"><input id="liEmail" type="email" autocomplete="email" placeholder="example@gmail.com" value="${esc(AUTH.email)}">${bad || ok ? `<span class="okdot" aria-label="Email recognised">${TICK}</span>` : ''}</div></div>
+      <div class="fgroup"><label class="flabel" for="liPass">Password</label><div class="frow ${bad ? 'bad' : ''}"><input id="liPass" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="liPass" aria-label="Show password">${EYE}</button></div>${bad ? '<div class="fmsg bad" role="alert"><i></i>Invalid password.</div>' : ''}${ok ? '<div class="fmsg ok" role="status"><i></i>Password is correct</div>' : ''}</div>
+      <div class="frow-meta"><button class="chk" role="checkbox" aria-checked="${!!AUTH.remember}" data-act="remember"><span class="box"></span>Remember me</button><button class="muted-link" data-act="toForgot">Forgot password?</button></div>
+      <button class="btn" style="margin-top:30px" data-act="doLogin">Login</button>
+      <div class="or">or</div>
+      <div class="social"><button data-act="social">${APPLE} Continue with apple</button><button data-act="social">${GOOGLE} Continue with Google</button></div>
+      <div class="auth-foot" style="color:#5b5b59">Don't have an account?<button data-act="toSignup">Sign up</button></div>
     </div>
-    <div class="foot"><button class="btn" data-act="finishOnb">Continue</button></div>
+  </div>`; },
+
+  nonet: () => `<div class="screen">
+    ${top({})}
+    <div class="body nonet">
+      <img src="${A}nonet.gif" width="150" height="129" alt="A sad wifi signal">
+      <h1 class="h2" style="margin-top:24px">No Internet connection</h1>
+      <p style="margin:10px 0 0;font:300 12px var(--font-body);color:#fff">Reconnect to the internet and try again</p>
+    </div>
+    <div class="foot" style="padding-bottom:150px"><button class="btn" data-act="retry">Retry</button></div>
   </div>`,
+
+  forgot: ({ err }) => `<div class="screen auth">
+    ${top({})}
+    <div class="body">
+      <h1 class="h1">Forgot password?</h1>
+      <p class="lead">Enter your email and we’ll send you a 5 digit verification code instantly.</p>
+      <div class="fgroup" style="margin-top:70px"><label class="flabel" for="fgEmail" style="color:#bbb7b9">Email</label><div class="frow ${err ? 'bad' : ''}"><input id="fgEmail" type="email" autocomplete="email" placeholder="example@gmail.com" value="${esc(AUTH.email)}"></div>${err ? '<div class="fmsg bad"><i></i>Enter a valid email address.</div>' : ''}</div>
+      <button class="btn" style="margin-top:80px" data-act="sendCode">Send Code</button>
+    </div>
+    <div class="auth-foot" style="padding-bottom:28px">Already have an account?<button data-act="toLogin">Log in</button></div>
+  </div>`,
+
+  reset: () => `<div class="screen auth">
+    ${top({})}
+    <div class="body">
+      <h1 class="h1">Create new password</h1>
+      <p class="lead">Create a strong password to keep your account secure.</p>
+      <div class="fgroup" style="margin-top:70px"><label class="flabel" for="rsNew" style="color:#bbb7b9">New password</label><div class="frow" id="rsNewRow"><input id="rsNew" type="password" autocomplete="new-password" placeholder="Enter new password"><button class="ic" data-act="peek" data-for="rsNew" aria-label="Show password">${EYE}</button></div><div id="rsNewMsg"></div></div>
+      <div class="fgroup"><label class="flabel" for="rsConf" style="color:#bbb7b9">Confirm New Password</label><div class="frow" id="rsConfRow"><input id="rsConf" type="password" autocomplete="new-password" placeholder="Confirm new password"><button class="ic" data-act="peek" data-for="rsConf" aria-label="Show password">${EYE}</button></div><div id="rsConfMsg"></div></div>
+      <button class="btn" style="margin-top:60px" data-act="saveReset">Save</button>
+    </div>
+  </div>`,
+
+  verify: () => `<div class="screen auth">
+    ${top({})}
+    <div class="body">
+      <h1 class="h1">Verify Code</h1>
+      <p class="small" style="font-size:14px;margin:8px 0 0">We sent a 5 digit code to ${esc(AUTH.email || 'your email')}.</p>
+      <div class="otp" role="group" aria-label="5 digit code">${[0, 1, 2, 3, 4].map(k => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${k + 1}" data-otp="${k}" placeholder="_">`).join('')}</div>
+      <p class="resend">Didn't get it? <button data-act="resend">Resend code</button></p>
+      <button class="btn" style="margin-top:80px" data-act="verifyNow">Verify Now</button>
+    </div>
+  </div>`,
+
+  reminders: ({ notif }) => { const r = S.rem || (S.rem = REM_DEFAULT()); return `<div class="screen rm">
+    ${notif ? `<div class="notif" role="status"><div class="nh"><i></i>Unknot <span>· now</span></div><p>Got a minute for what’s on your mind</p><div class="na">Write <span>Speak</span><em>Not now</em></div></div>` : ''}
+    ${top({})}
+    <div class="body">
+      <h1 class="title">Reminder</h1>
+      <p class="sub">A gentle nudge when you need one.</p>
+      ${r.on ? `<button class="rm-art-btn" data-act="ringBell" aria-label="Try a reminder"><img class="rm-art" src="${A}rem-bell-on.svg" width="290" height="209" alt="A ringing bell"></button><p class="rm-hint">Tap the bell to try it</p>`
+             : `<img class="rm-art" src="${A}rem-bell-off.svg" width="290" height="209" alt="A sleeping bell"><p class="rm-hint">Reminders are off. Turn on Remind me.</p>`}
+      <div class="rcard"><span class="ri">${I.bell}</span><span><b>Remind me</b><small>A gentle nudge to write</small></span><span class="rv"><button class="switch amber" role="switch" aria-checked="${r.on}" data-act="remToggle" aria-label="Remind me"></button></span></div>
+      <button class="rcard" data-act="toSmart" aria-disabled="${!r.on}"><span class="ri">${I.sparkle}</span><span><b>Smart reminder</b><small>Picks a good time for you</small></span><span class="rv">${r.smart ? 'On' : 'Off'} ${I.chevR.replace('<svg', '<svg width="18" height="18"')}</span></button>
+      <button class="rcard" data-act="toSetup" aria-disabled="${!r.on}"><span class="ri">${I.clock}</span><span><b>Reminder setup</b><small>Time, days and style</small></span><span class="rv">${r.days.length === 7 ? 'Every day' : r.days.length + ' days'} ${I.chevR.replace('<svg', '<svg width="18" height="18"')}</span></button>
+    </div>
+  </div>`; },
+
+  remSetup: () => { const r = S.rem; const st = STYLES[r.style]; return `<div class="screen rm">
+    ${top({})}
+    <div class="body">
+      <h1 class="title">Reminder Setup</h1>
+      <p class="sub">Choose a time that feels right for you</p>
+      <div class="stepper"><button class="round" data-act="timeDown" aria-label="Earlier">${I.minus}</button><output id="rmTime" aria-live="polite">${r.hour}:${String(r.min).padStart(2, '0')}</output><button class="round" data-act="timeUp" aria-label="Later">${I.plus}</button></div>
+      <div class="seg2"><button data-ampm="am" aria-pressed="${!r.pm}">AM</button><button data-ampm="pm" aria-pressed="${r.pm}">PM</button></div>
+      <div class="rbox"><h3>Days</h3><div class="days">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, k) => `<button data-day7="${k}" aria-pressed="${r.days.includes(k)}" aria-label="${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][k]}">${d}</button>`).join('')}</div></div>
+      <div class="rbox"><h3>Style</h3><div class="styles">${Object.entries(STYLES).map(([k, v]) => `<button data-style="${k}" aria-pressed="${r.style === k}">${v.name}</button>`).join('')}</div></div>
+      <p style="margin:22px 0 0;font:500 16px var(--font-body);color:#bbb7b9">What your reminder looks like</p>
+      <div class="notif inline"><div class="nh"><i style="background:${st.color}"></i>Unknot <span>· now</span></div><p>${st.text}</p><div class="na" style="color:${st.color}">Write <span>Speak</span><em>Not now</em></div></div>
+    </div>
+    <div class="foot"><button class="btn" data-act="setupDone">Done</button></div>
+  </div>`; },
+
+  remSmart: () => { const r = S.rem; return `<div class="screen rm">
+    ${top({})}
+    <div class="body">
+      <h1 class="title">Smart reminder</h1>
+      <p class="sub">I’ll learn when you usually write and remind you then.</p>
+      <img class="rm-art" src="${A}${r.smart ? 'rem-smart-on' : 'rem-smart-off'}.svg" width="288" height="208" alt="">
+      <div class="rcard" style="margin-top:8px"><span><b>Smart reminder</b><small>${r.smart ? 'On' : 'Off'}</small></span><span class="rv"><button class="switch orange" role="switch" aria-checked="${r.smart}" data-act="smartToggle" aria-label="Smart reminder"></button></span></div>
+      <div class="rbox" style="margin-top:16px"><h3 style="font-family:var(--font-head)">How it works</h3><ul class="hiw"><li><span><b>I notice</b> when you usually write.</span></li><li><span><b>I suggest</b> a gentle time to check in.</span></li><li><span><b>I adjust</b> if your routine changes.</span></li></ul></div>
+      <div class="rbox" style="margin-top:16px"><h3 style="font-family:var(--font-head);display:flex;gap:10px;align-items:center">${I.shield} Your privacy matters</h3><p style="margin:0;font:400 14px/1.5 var(--font-body);color:#8d8d8d">We learn when you like to write, not what you write.</p></div>
+    </div>
+  </div>`; },
 
   home: () => { const now = new Date(); const hm = HOME.mood ? moodBy(HOME.mood) : null;
     return `<div class="screen">
     <div class="body" style="padding-top:12px">
-      <div class="greet"><div><div class="small">${fmtDate(now)}</div><h1 class="h2" style="margin-top:4px">${greeting()}, ${esc(S.name || 'friend')}</h1></div><button class="avatar-btn" data-tab="profile" aria-label="Profile"><img src="${A}avatar.svg" alt="" width="50" height="52"></button></div>
+      <div class="greet"><div><div class="small">${fmtDate(now)}</div><h1 class="h2" style="margin-top:4px">${greeting()}, ${esc(S.name || 'friend')}</h1></div><button class="avatar-btn" data-act="toReminders" aria-label="Reminders"><img src="${A}avatar.svg" alt="" width="50" height="52"><img class="badge" src="${A}bell.svg" alt="" width="18" height="20"></button></div>
       <div class="section-label" style="font-weight:500;color:#d6d6d6;margin-top:40px">How are you feeling today ?</div>
       <div class="mood-row ${hm ? 'picked' : ''}" role="radiogroup" aria-label="How are you feeling today">${MOODS.map(x => `<button class="mood-chip" role="radio" aria-checked="${HOME.mood === x.id}" data-hmood="${x.id}"><img src="${face(x.id)}" alt="" width="40" height="40"><span>${x.chip}</span></button>`).join('')}</div>
       <button class="today ${hm ? 'on' : ''}" data-act="openEditor" style="--bar:#fad311;margin-top:72px" aria-label="Write today's entry">
@@ -591,13 +856,13 @@ const V = {
         <span class="small" style="font-size:12px">Put it into words, just as it feels right now.</span>
         <span class="fab" aria-hidden="true">${I.plus}</span>
       </button>
-      <img class="companion" src="${A}companion.svg" width="248" height="169" alt="A group of colourful blob characters">
     </div>
+    <img class="home-comp" src="${A}companion.svg" width="248" height="169" alt="A group of colourful blob characters">
     ${nav('home')}
   </div>`; },
 
   mood: () => { const s = stepOf('mood'); return `<div class="screen">
-    ${top({ ...s })}
+    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">How are you feeling right now?</h1>
       <div class="mood-grid ${CI.mood ? 'picked' : ''}" role="radiogroup" aria-label="Mood">${MOODS.map(x => `<button class="mood" role="radio" aria-pressed="${CI.mood === x.id}" aria-checked="${CI.mood === x.id}" data-mood="${x.id}"><img src="${face(x.id)}" alt="" width="76" height="76"><span>${x.long}</span></button>`).join('')}</div>
@@ -606,7 +871,7 @@ const V = {
   </div>`; },
 
   write: ({ voice }) => { const s = stepOf('write'); const m = moodBy(CI.mood); return `<div class="screen">
-    ${top({ ...s })}
+    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">${m.light ? 'What made today feel this way?' : "What's on your mind?"}</h1>
       <div class="tabs-wrap"><div class="tabs" role="tablist"><button role="tab" aria-selected="${!voice}" data-act="tabText">Text</button><button role="tab" aria-selected="${!!voice}" data-act="tabVoice">Voice</button></div></div>
@@ -619,7 +884,7 @@ const V = {
   feelTrue: () => qScreen('feelTrue', 'What makes it feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'),
   notFit: () => qScreen('notFit', "What doesn't quite fit?", 'Is there anything that tells a different story, even a small one?'),
   savor: () => { const s = stepOf('savor'); return `<div class="screen">
-    ${top({ ...s })}
+    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">What do you want to remember about it?</h1>
       <p class="lead">A small detail is enough.</p>
@@ -630,7 +895,7 @@ const V = {
   </div>`; },
 
   perspective: () => { const s = stepOf('perspective'); return `<div class="screen">
-    ${top({ ...s })}
+    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">Let's look at it differently.</h1>
       <p class="small" style="font-size:14px">↻ Same thought, new angle</p>
@@ -641,7 +906,7 @@ const V = {
   </div>`; },
 
   friend: () => { const s = stepOf('friend'); return `<div class="screen">
-    ${top({ ...s })}
+    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">What would you tell a friend?</h1>
       <p class="lead">If a friend told you this exact thought, what would you say back to them?</p>
@@ -652,7 +917,7 @@ const V = {
   </div>`; },
 
   after: () => { const sel = CI.after; const o = sel ? SHIFT[sel - 1] : null; return `<div class="screen">
-    <div class="top"><button class="round" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
     <div class="body af">
       <h1 class="h1" style="font-size:22px;margin-top:40px">How do you feel after sharing?</h1>
       <p class="lead" style="font-size:13px">After writing it out, notice what shifted.</p>
@@ -667,7 +932,7 @@ const V = {
 
   editor: ({ voice }) => { const showPicker = !CI.moodFromHome; const has = CI.thought.trim(); return `<div class="screen ed">
     <div class="ed-top">
-      <button class="round" data-act="edBack" aria-label="Back to home">${I.back}</button>
+      <button class="round backbtn" data-act="edBack" aria-label="Back to home">${I.back}</button>
       <button class="ed-save" data-act="edSave">Save</button>
       <span class="ed-date">${edDate()}</span>
       <button class="round ${CI.locked ? 'on' : ''}" data-act="edLock" aria-pressed="${!!CI.locked}" aria-label="${CI.locked ? 'Entry locked' : 'Lock entry'}">${I.lock}</button>
@@ -711,7 +976,7 @@ const V = {
       </div>
       <p class="small" style="font-size:14px;margin-top:10px">This is what it's like, every time you write here.</p>
     </div>
-    <div class="foot"><button class="btn" data-act="doneCheckIn">Continue</button><button class="btn ghost" data-act="viewSaved">See this entry</button></div>
+    <div class="foot"><button class="btn" data-act="doneCheckIn">Continue</button>${CI && CI.ob ? '' : '<button class="btn ghost" data-act="viewSaved">See this entry</button>'}</div>
   </div>`; },
 
   journal: () => { const list = sorted(); const now = new Date();
@@ -729,7 +994,7 @@ const V = {
 
   entry: ({ id }) => { const e = S.entries.find(x => x.id === id); if (!e) return V.journal(); const m = moodBy(e.mood); const d = new Date(e.at);
     return `<div class="screen">
-    <div class="top"><button class="round" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="askDelete" aria-label="Delete entry">${I.trash}</button></div>
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="askDelete" aria-label="Delete entry">${I.trash}</button></div>
     <div class="body">
       <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><img src="${face(e.mood)}" width="44" height="44" alt=""><div><div style="font:600 16px var(--font-head)">${m.long}</div><div class="small">${fmtDate(d)} · ${fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</div></div></div>
       <p class="quote" style="margin-top:24px;color:#fff">${esc(e.thought)}</p>
@@ -805,7 +1070,7 @@ const V = {
 };
 
 function qScreen(key, q, hint) { const s = stepOf(key); return `<div class="screen">
-    ${top({ ...s })}
+    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">${q}</h1>
       <p class="lead">${hint}</p>
@@ -858,7 +1123,25 @@ function bind(p) {
   if (current.name === 'makespace') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'makespace') act('toOnb'); }, 6000); const ms = $app.querySelector('.screen'); ms.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') act('toOnb'); }); }
   on('[data-entry]', el => go('entry', { id: el.dataset.entry }));
   on('[data-int]', el => { const k = +el.dataset.int; S.intentions = S.intentions.includes(k) ? S.intentions.filter(x => x !== k) : [...S.intentions, k]; el.setAttribute('aria-checked', S.intentions.includes(k)); save(); });
-  on('[data-rem]', el => { S.reminder = el.dataset.rem; save(); $app.querySelectorAll('[data-rem]').forEach(b => b.setAttribute('aria-checked', b.dataset.rem === S.reminder)); });
+  on('[data-ampm]', el => { S.rem = S.rem || REM_DEFAULT(); S.rem.pm = el.dataset.ampm === 'pm'; save(); el.parentElement.querySelectorAll('[data-ampm]').forEach(b => b.setAttribute('aria-pressed', b === el)); });
+  on('[data-day7]', el => { const d = +el.dataset.day7, r = S.rem; r.days = r.days.includes(d) ? r.days.filter(x => x !== d) : [...r.days, d].sort(); save(); el.setAttribute('aria-pressed', r.days.includes(d)); });
+  on('[data-style]', el => { S.rem.style = el.dataset.style; save(); render(); });
+  $app.querySelectorAll('[data-stop]').forEach(x => x.addEventListener('click', e => e.stopPropagation()));
+  const rh = $app.querySelector('#rHour'), rmn = $app.querySelector('#rMin');
+  if (rh) rh.addEventListener('change', () => { S.rem = S.rem || REM_DEFAULT(); S.rem.hour = +rh.value; save(); });
+  if (rmn) rmn.addEventListener('change', () => { S.rem = S.rem || REM_DEFAULT(); S.rem.min = +rmn.value; save(); });
+  // one-time code: auto-advance between boxes
+  const otps = [...$app.querySelectorAll('[data-otp]')];
+  otps.forEach((inp, k) => { inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && otps[k + 1]) otps[k + 1].focus(); }); inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !inp.value && otps[k - 1]) otps[k - 1].focus(); }); });
+  if (otps[0]) setTimeout(() => otps[0].focus(), 50);
+  // reset password: live validation (Figma: Validation Errors / Valid states)
+  const rsN = $app.querySelector('#rsNew'), rsC = $app.querySelector('#rsConf');
+  if (rsN) { const check = () => { const a = rsN.value, b = rsC.value; const okA = a.length >= 6, okB = b.length > 0 && a === b;
+    $app.querySelector('#rsNewRow').className = 'frow ' + (a ? (okA ? 'ok' : 'bad') : ''); $app.querySelector('#rsConfRow').className = 'frow ' + (b ? (okB ? 'ok' : 'bad') : '');
+    $app.querySelector('#rsNewMsg').innerHTML = a ? (okA ? '<div class="fmsg ok"><i></i>Password has at least 6 characters.</div>' : '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>') : '';
+    $app.querySelector('#rsConfMsg').innerHTML = b ? (okB ? '<div class="fmsg ok"><i></i>Passwords match.</div>' : '<div class="fmsg bad"><i></i>Passwords do not match.</div>') : ''; };
+    rsN.addEventListener('input', check); rsC.addEventListener('input', check); }
+  on('[data-rem]', el => { const was = S.reminder; S.reminder = el.dataset.rem; save(); if ((was === 'choose') !== (S.reminder === 'choose')) return render(); $app.querySelectorAll('[data-rem]').forEach(b => b.setAttribute('aria-checked', b.dataset.rem === S.reminder)); });
   on('[data-mood]', el => { CI.mood = el.dataset.mood; render(); });
   on('[data-hmood]', el => { // Figma: 01 Home -> 02 Home (selected) Smart Animate 300ms linear, no navigation
     HOME.mood = HOME.mood === el.dataset.hmood ? null : el.dataset.hmood;
@@ -934,10 +1217,46 @@ function act(a, el) {
     case 'toOnb': if (current.name === 'onboarding') return; return go('onboarding', { i: 0 });
     case 'onbNext': return go('onboarding', { i: (current.params.i || 0) + 1 });
     case 'onbSkip': return go('privacy');
+    case 'toIntent': CI = { ob: true, mood: null, thought: '', answers: {}, friend: '', light: '', after: null }; return go('intentions', {}, { anim: 'fade-slow' });
+    case 'privacyNote': return toast('Your entries stay on this device. Nobody else can read them.');
+    case 'intentNext': return nextStep('intentions');
+    case 'obSkip': { const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
+    case 'remindNext': S.reminderOn = S.reminder !== 'none'; save(); return go('name');
+    case 'toSignup': return go('signup', {}, { replace: current.name === 'login' });
+    case 'toLogin': return go('login', {}, { replace: current.name === 'signup' });
+    case 'doSignup': { const em = $app.querySelector('#suEmail').value.trim(), pw = $app.querySelector('#suPass').value;
+      if (!/^\S+@\S+\.\S+$/.test(em)) { AUTH.email = em; current.params = { err: 'email' }; return render(); }
+      if (pw.length < 6) { AUTH.email = em; current.params = { err: 'pass' }; return render(); }
+      AUTH.email = em; AUTH.pass = pw; return go('login'); }
+    case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em;
+      if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Enter the email you signed up with'); return; }
+      const good = AUTH.pass ? pw === AUTH.pass : pw.length >= 6;
+      current.params = { state: good ? 'ok' : 'bad' }; render();
+      if (good) setTimeout(() => { if (current.name === 'login') act('finishOnb'); }, 900);
+      return; }
+    case 'remember': AUTH.remember = !AUTH.remember; el.setAttribute('aria-checked', AUTH.remember); return;
+    case 'peek': { const inp = $app.querySelector('#' + el.dataset.for); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); return; }
+    case 'social': return go('nonet');
+    case 'retry': return back();
+    case 'toForgot': return go('forgot');
+    case 'sendCode': { const em = $app.querySelector('#fgEmail').value.trim(); AUTH.email = em; if (!/^\S+@\S+\.\S+$/.test(em)) { current.params = { err: true }; return render(); } return go('reset'); }
+    case 'saveReset': { const a = $app.querySelector('#rsNew').value, b = $app.querySelector('#rsConf').value;
+      if (a.length < 6 || a !== b) { $app.querySelector('#rsNew').dispatchEvent(new Event('input')); if (!a) toast('Enter a new password'); return; }
+      AUTH.pass = a; return go('verify'); }
+    case 'resend': return toast('We sent a new code');
+    case 'verifyNow': { const code = [...$app.querySelectorAll('[data-otp]')].map(i => i.value).join(''); if (code.length < 5) { toast('Enter all 5 digits'); return; } toast('Password updated'); return act('finishOnb'); }
+    case 'toReminders': S.rem = S.rem || REM_DEFAULT(); return go('reminders');
+    case 'remToggle': S.rem.on = !S.rem.on; save(); return render();
+    case 'ringBell': current.params = { notif: true }; render(); clearTimeout(bind.n); bind.n = setTimeout(() => { if (current.name === 'reminders') { current.params = {}; render(); } }, 3200); return;
+    case 'toSmart': return go('remSmart');
+    case 'toSetup': return go('remSetup');
+    case 'smartToggle': S.rem.smart = !S.rem.smart; save(); return render();
+    case 'timeUp': case 'timeDown': { const r = S.rem; let t = (r.hour % 12) * 60 + r.min + (r.pm ? 720 : 0) + (a === 'timeUp' ? 15 : -15); t = (t + 1440) % 1440; r.pm = t >= 720; r.hour = Math.floor(t / 60) % 12 || 12; r.min = t % 60; save(); return render(); }
+    case 'setupDone': toast('Reminder saved'); return back();
     case 'toName': return go('name', {}, { anim: 'fade-slow' });
-    case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('intentions'); }
+    case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('signup'); }
     case 'toRemind': return go('remind');
-    case 'finishOnb': S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return go('home', {}, { reset: true });
+    case 'finishOnb': S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return go('home', {}, { reset: true });
     case 'moodNext': return nextStep('mood');
     case 'tabText': current.params = {}; return render();
     case 'tabVoice': current.params = { voice: true }; return render();
@@ -948,7 +1267,7 @@ function act(a, el) {
     case 'perspNext': return nextStep('perspective');
     case 'friendNext': if (!CI.friend.trim()) return; return nextStep('friend');
     case 'afterNext': return nextStep('after');
-    case 'doneCheckIn': CI = null; return go('home', {}, { reset: true });
+    case 'doneCheckIn': if (CI && CI.ob) { CI = null; return go('remind'); } CI = null; return go('home', {}, { reset: true });
     case 'viewSaved': { const id = CI && CI.saved; CI = null; stack = [{ name: 'journal', params: {} }]; current = { name: 'entry', params: { id } }; return render(); }
     case 'toCal': return go('calendar', {});
     case 'toEcho': return go('echo');
