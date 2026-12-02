@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#020202">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fad311'/%3E%3Ccircle cx='24' cy='28' r='4' fill='%23020202'/%3E%3Ccircle cx='40' cy='28' r='4' fill='%23020202'/%3E%3Cpath d='M22 40q10 8 20 0' stroke='%23020202' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Unknot</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="cloud.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -796,8 +799,10 @@ const I = {
 
 /* ---------- storage (per viewer, may be unavailable) ---------- */
 const KEY = 'unknot.v1';
+const CL = window.Cloud || { on: false, user: null, ready: Promise.resolve(), schedulePush() {}, bind() {}, init() {} };
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return null; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { try { toast('This browser’s storage is full. Remove a photo or an old entry and try again.'); } catch (x) {} return false; } }
+function persistQuiet() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); CL.schedulePush(); return true; } catch (e) { try { toast('This browser’s storage is full. Remove a photo or an old entry and try again.'); } catch (x) {} return false; } }
 
 function daysAgo(n, h = 21, m = 10) { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, m, 0, 0); return d.toISOString(); }
 function samples() {
@@ -881,7 +886,9 @@ function startCheckIn(mood, fromHome = false) {
 const OB_STEPS = ['intentions', 'mood', 'write', 'perspective', 'friend'];
 function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'prompt', 'rloading', 'chat', 'after', 'affirm']; }
 const stepOf = n => CI && CI.ob ? { step: OB_STEPS.indexOf(n) + 1, total: 7 } : { step: flowSteps().indexOf(n), total: flowSteps().length - 1 };
-const AUTH = { email: '', pass: null }; // kept in memory only, never stored
+const AUTH = { email: '', pass: null, mode: 'reset', busy: false }; // kept in memory only, never stored
+const AUTH_MSG = { exists: 'That email already has an account. Try logging in.', weak: 'Choose a stronger password (at least 6 characters).', rate: 'Too many tries. Wait a minute and try again.', offline: 'No connection. Check your internet and try again.', bad_code: 'That code didn’t work. Check it or ask for a new one.', bad_credentials: 'Email or password is incorrect.', other: 'Something went wrong. Please try again.' };
+function setBusy(el, on) { if (!el) return; el.disabled = !!on; el.setAttribute('aria-busy', on ? 'true' : 'false'); el.style.opacity = on ? '.7' : ''; }
 const REM_DEFAULT = () => ({ on: true, smart: true, hour: 9, min: 0, pm: false, days: [0, 1, 2, 3, 4, 5, 6], style: 'soft' });
 const edDate = () => { const d = new Date(); return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' }).toLowerCase()} ${d.getFullYear()}`; };
 function nextStep(from) { const s = flowSteps(); const i = s.indexOf(from); if (i < s.length - 1) go(s[i + 1], {}, { anim: 'slide' }); else finishCheckIn(); }
@@ -1056,8 +1063,8 @@ const V = {
     ${top({})}
     <div class="body">
       <h1 class="h1">Verify Code</h1>
-      <p class="small" style="font-size:14px;margin:8px 0 0">We sent a 5 digit code to ${esc(AUTH.email || 'your email')}.</p>
-      <div class="otp" role="group" aria-label="5 digit code">${[0, 1, 2, 3, 4].map(k => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${k + 1}" data-otp="${k}" placeholder="_">`).join('')}</div>
+      <p class="small" style="font-size:14px;margin:8px 0 0">We sent a 6 digit code to ${esc(AUTH.email || 'your email')}.</p>
+      <div class="otp" role="group" aria-label="6 digit code">${[0, 1, 2, 3, 4, 5].map(k => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${k + 1}" data-otp="${k}" placeholder="_">`).join('')}</div>
       <p class="resend">Didn't get it? <button data-act="resend">Resend code</button></p>
       <button class="btn" style="margin-top:80px" data-act="verifyNow">Verify Now</button>
     </div>
@@ -1411,7 +1418,7 @@ const V = {
       <div class="st-card">${stRow('data-act="stGo" data-to="stPrivacy"', 'Privacy and security', 'App lock, hidden entries')}${stRow('data-act="stGo" data-to="stBackup"', 'Backup & sync', 'Auto backup, restore')}</div>
       <div class="st-sec">Support</div>
       <div class="st-card">${stRow('data-act="stGo" data-to="stHelp"', 'Help & support', 'FAQs, contact, report')}</div>
-      <div class="st-card" style="margin-top:12px">${stRow('data-act="askReset"', 'Start over', 'Back to onboarding. Clears this browser.', CHEV, 'danger')}</div>
+      <div class="st-card" style="margin-top:12px">${CL.user ? stRow('data-act="logout"', 'Log out', esc(CL.user.email || ''), CHEV) : ''}${stRow('data-act="askReset"', 'Start over', CL.user ? 'Back to onboarding. Clears this device.' : 'Back to onboarding. Clears this browser.', CHEV, 'danger')}</div>
     </div>
     ${nav('profile')}
   </div>`,
@@ -1593,8 +1600,8 @@ const V = {
       <div class="st-sec">Auto backup</div>
       <div class="st-card">${stTog('autoBackup', 'Backup automatically', '')}<div class="st-block"><span class="lbl">Backup frequency</span>${stSeg('freq', [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']])}</div>${stRow('data-act="stSync"', 'Backup now', 'Wi-Fi only')}</div>
       <div class="st-sec">Manage Backup data</div>
-      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
-      <p class="st-note">In this preview, your journal is saved in this browser only.</p>
+      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${CL.user ? stRow('data-act="stRestoreCloud"', 'Restore from backup', 'Pull your journals from your account') : stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
+      <p class="st-note">${CL.user ? 'Your journal is backed up to your account and syncs between your devices.' : CL.on ? 'Log in to back up your journal and use it on other devices.' : 'In this preview, your journal is saved in this browser only.'}</p>
     </div>
   </div>`; },
 };
@@ -1863,7 +1870,7 @@ function bind(p) {
 function act(a, el) {
   switch (a) {
     case 'back': return back();
-    case 'splashNext': return go(S.onboarded ? 'home' : 'makespace', {}, { reset: true });
+    case 'splashNext': if (current.name !== 'splash') return; return CL.ready.then(() => { if (current.name === 'splash') go(S.onboarded ? 'home' : 'makespace', {}, { reset: true }); });
     case 'openEditor': return startCheckIn(HOME.mood, true);
     case 'edBack': if (CI && CI.editId) { CI = null; return back(); } return go('home', {}, { reset: true, anim: 'dissolve' });
     case 'edSave': {
@@ -1910,30 +1917,57 @@ function act(a, el) {
     case 'doSignup': { const em = $app.querySelector('#suEmail').value.trim(), pw = $app.querySelector('#suPass').value;
       if (!/^\S+@\S+\.\S+$/.test(em)) { AUTH.email = em; current.params = { err: 'email' }; return render(); }
       if (pw.length < 6) { AUTH.email = em; current.params = { err: 'pass' }; return render(); }
-      AUTH.email = em; AUTH.pass = pw; S.email = em; save(); toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); }
+      AUTH.email = em; AUTH.pass = pw; S.email = em;
+      if (!CL.on) { save(); toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); }
+      if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
+      CL.signUp({ email: em, password: pw, name: S.name }).then((r) => { AUTH.busy = false; setBusy(el, false);
+        if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other);
+        if (r.needsConfirm) { AUTH.mode = 'signup'; save(); return go('verify'); }
+        toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); });
+      return; }
     case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em;
       if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Enter the email you signed up with'); return; }
+      if (CL.on) {
+        if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
+        CL.signIn({ email: em, password: pw }).then((r) => { AUTH.busy = false; setBusy(el, false);
+          if (!r.ok) { if (r.error !== 'bad_credentials') toast(AUTH_MSG[r.error] || AUTH_MSG.other); current.params = { state: 'bad' }; return render(); }
+          current.params = { state: 'ok' }; render();
+          setTimeout(() => { if (current.name === 'login') { HOME.mood = null; save(); go('home', {}, { reset: true }); } }, 700); });
+        return; }
       const good = AUTH.pass ? pw === AUTH.pass : pw.length >= 6;
       current.params = { state: good ? 'ok' : 'bad' }; render();
       if (good) setTimeout(() => { if (current.name === 'login') act('finishOnb'); }, 900);
       return; }
     case 'remember': AUTH.remember = !AUTH.remember; el.setAttribute('aria-checked', AUTH.remember); return;
     case 'peek': { const inp = $app.querySelector('#' + el.dataset.for); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); return; }
-    case 'social': return go('nonet');
+    case 'social': { if (!CL.on) return go('nonet'); const prov = /apple/i.test(el.textContent) ? 'apple' : 'google';
+      CL.oauth(prov).then((r) => { if (!r.ok) toast(AUTH_MSG[r.error] || AUTH_MSG.other); }); return; }
     case 'retry': return back();
     case 'toForgot': return go('forgot');
-    case 'sendCode': { const em = $app.querySelector('#fgEmail').value.trim(); AUTH.email = em; if (!/^\S+@\S+\.\S+$/.test(em)) { current.params = { err: true }; return render(); } return go('reset'); }
+    case 'sendCode': { const em = $app.querySelector('#fgEmail').value.trim(); AUTH.email = em; if (!/^\S+@\S+\.\S+$/.test(em)) { current.params = { err: true }; return render(); }
+      AUTH.mode = 'reset'; if (!CL.on) return go('reset');
+      if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
+      CL.sendResetCode(em).then((r) => { AUTH.busy = false; setBusy(el, false); if (!r.ok && (r.error === 'rate' || r.error === 'offline')) return toast(AUTH_MSG[r.error]); go('reset'); }); return; }
     case 'saveReset': { const a = $app.querySelector('#rsNew').value, b = $app.querySelector('#rsConf').value;
       if (a.length < 6 || a !== b) { $app.querySelector('#rsNew').dispatchEvent(new Event('input')); if (!a) toast('Enter a new password'); return; }
       AUTH.pass = a; return go('verify'); }
-    case 'resend': return toast('We sent a new code');
-    case 'verifyNow': { const code = [...$app.querySelectorAll('[data-otp]')].map(i => i.value).join(''); if (code.length < 5) { toast('Enter all 5 digits'); return; } toast('Password updated'); return act('finishOnb'); }
+    case 'resend': { if (!CL.on) return toast('We sent a new code'); CL.resend(AUTH.email, AUTH.mode === 'signup' ? 'signup' : 'reset').then((r) => toast(r.ok ? 'We sent a new code' : (AUTH_MSG[r.error] || AUTH_MSG.other))); return; }
+    case 'verifyNow': { const code = [...$app.querySelectorAll('[data-otp]')].map(i => i.value).join(''); if (code.length < 6) { toast('Enter all 6 digits'); return; }
+      if (!CL.on) { toast('Password updated'); return act('finishOnb'); }
+      if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
+      const job = AUTH.mode === 'signup' ? CL.confirmSignup({ email: AUTH.email, code }) : CL.confirmReset({ email: AUTH.email, code, password: AUTH.pass });
+      job.then((r) => { AUTH.busy = false; setBusy(el, false);
+        if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other);
+        toast(AUTH.mode === 'signup' ? 'You’re in. Welcome to Unknot' : 'Password updated'); HOME.mood = null; AUTH.pass = null; save(); go('home', {}, { reset: true }); });
+      return; }
     case 'stGo': return go(el.dataset.to);
     case 'stInfo': return toast(el.dataset.msg);
     case 'stPass': return toast('Passcodes are set on your phone, in the app');
     case 'stSaved': toast('Saved'); return back();
     case 'stLink': { const k = el.dataset.k; S.st[k] = !S.st[k]; save(); current.params = { draft: { name: $app.querySelector('#stName').value, email: $app.querySelector('#stEmail').value } }; render(); return toast(S.st[k] ? `${k === 'google' ? 'Google' : 'Apple'} connected` : `${k === 'google' ? 'Google' : 'Apple'} disconnected`); }
-    case 'stSaveAccount': { const nm = $app.querySelector('#stName').value.trim(), em = $app.querySelector('#stEmail').value.trim(); if (!nm) { toast('Your name can’t be empty'); return; } if (em && !/^\S+@\S+\.\S+$/.test(em)) { toast('That email doesn’t look right'); return; } S.name = nm; S.email = em; AUTH.email = em; save(); toast('Changes saved'); return back(); }
+    case 'stSaveAccount': { const nm = $app.querySelector('#stName').value.trim(), em = $app.querySelector('#stEmail').value.trim(); if (!nm) { toast('Your name can’t be empty'); return; } if (em && !/^\S+@\S+\.\S+$/.test(em)) { toast('That email doesn’t look right'); return; } S.name = nm; S.email = em; AUTH.email = em;
+      if (CL.user && em && em.toLowerCase() !== (CL.user.email || '').toLowerCase()) { S.email = CL.user.email; CL.client.auth.updateUser({ email: em }).then((r) => toast(r.error ? 'Couldn’t change the email. Try again.' : 'Check your new inbox to confirm the email change.')); save(); return back(); }
+      save(); toast('Changes saved'); return back(); }
     case 'stPick': current.params = { pick: el.dataset.v }; return render();
     case 'stSwitchPlan': { const pick = current.params.pick || S.st.plan; if (pick === S.st.plan) return toast('Pick a different plan first'); return go('checkout', { plan: pick }); }
     case 'toPremium': return go(S.st.plan ? 'stPremium' : 'paywall');
@@ -1962,7 +1996,11 @@ function act(a, el) {
       d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); go('entry', { id }); }; return; }
     case 'stDateFmt': { const ks = Object.keys(FMT); S.st.dateFmt = ks[(ks.indexOf(S.st.dateFmt) + 1) % ks.length]; save(); render(); return toast(`Dates now show as ${FMT[S.st.dateFmt](new Date())}`); }
     case 'stFaq': { const k = +el.dataset.k; current.params = { open: current.params.open === k ? undefined : k }; return render(); }
-    case 'stSync': { const b = $app.querySelector('.st-sync'); if (b) { b.classList.add('busy'); b.disabled = true; } setTimeout(() => { S.st.lastBackup = new Date().toISOString(); save(); if (current.name === 'stBackup') render(); toast('Backed up. All journals are safe.'); }, 1100); return; }
+    case 'stSync': { const b = $app.querySelector('.st-sync'); if (b) { b.classList.add('busy'); b.disabled = true; }
+      if (CL.user) { CL.backupNow().then((r) => { if (r.ok) { S.st.lastBackup = CL.lastSync; persistQuiet(); } if (current.name === 'stBackup') render(); toast(r.ok ? 'Backed up. All journals are safe.' : 'Couldn’t back up right now. We’ll retry when you’re online.'); }); return; }
+      if (CL.on) { if (b) { b.classList.remove('busy'); b.disabled = false; } return toast('Log in to back up your journal'); }
+      setTimeout(() => { S.st.lastBackup = new Date().toISOString(); save(); if (current.name === 'stBackup') render(); toast('Backed up. All journals are safe.'); }, 1100); return; }
+    case 'stRestoreCloud': { setBusy(el, true); CL.pull().then((r) => { setBusy(el, false); if (!r.ok) return toast('Couldn’t reach your account. Check your connection.'); render(); toast(`Restored ${S.entries.length} ${S.entries.length === 1 ? 'journal' : 'journals'} from your account`); }); return; }
     case 'stStorage': { const n = S.entries.filter(e => e.sample).length; const d = sheet(`<h2 class="h3">Storage used</h2><p class="small" style="font-size:14px;margin-top:6px">${S.entries.length} entries, ${n} of them samples that came with the app.</p><div class="row"><button class="btn ghost" data-x="no">Close</button><button class="btn" data-x="ok" ${n ? '' : 'disabled'}>Remove samples</button></div>`);
       d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); act('clearSamples'); }; return; }
     case 'toReminders': S.rem = S.rem || REM_DEFAULT(); return go('reminders');
@@ -1997,13 +2035,27 @@ function act(a, el) {
       return; }
     case 'toggleRem': S.reminderOn = !(S.reminderOn && S.reminder !== 'none'); if (S.reminderOn && S.reminder === 'none') S.reminder = 'learn'; save(); return render();
     case 'clearSamples': { const n = S.entries.filter(e => e.sample).length; if (!n) return toast('No sample entries left'); S.entries = S.entries.filter(e => !e.sample); save(); render(); return toast(`Removed ${n} sample entries`); }
-    case 'askReset': { const d = sheet(`<h2 class="h3">Start over?</h2><p class="small" style="font-size:14px;margin-top:6px">This clears your entries and name from this browser.</p><div class="row"><button class="btn" data-x="keep">Cancel</button><button class="btn danger" data-x="reset">Start over</button></div>`);
+    case 'logout': { setBusy(el, true); CL.signOut().then(() => { HOME.mood = null; CI = null; S = fresh(); ensureSettings(); persistQuiet(); go('splash', {}, { reset: true }); }); return; }
+    case 'askReset': { const signed = !!CL.user;
+      const d = sheet(`<h2 class="h3">Start over?</h2><p class="small" style="font-size:14px;margin-top:6px">${signed ? 'This signs you out and clears this device. Your journal stays safe in your account.' : 'This clears your entries and name from this browser.'}</p><div class="row"><button class="btn" data-x="keep">Cancel</button><button class="btn danger" data-x="reset">Start over</button></div>${signed ? '<button class="btn danger" data-x="delacct" style="margin-top:10px">Delete account and cloud data</button>' : ''}`);
       d.querySelector('[data-x="keep"]').onclick = () => d.remove();
-      d.querySelector('[data-x="reset"]').onclick = () => { HOME.mood = null; CI = null; S = fresh(); ensureSettings(); save(); d.remove(); go('splash', {}, { reset: true }); };
+      const wipe = () => { HOME.mood = null; CI = null; S = fresh(); ensureSettings(); persistQuiet(); d.remove(); go('splash', {}, { reset: true }); };
+      d.querySelector('[data-x="reset"]').onclick = () => { if (CL.user) CL.signOut().then(wipe); else wipe(); };
+      const da = d.querySelector('[data-x="delacct"]');
+      if (da) da.onclick = () => { const sh = d.querySelector('.sheet'); sh.innerHTML = '<h2 class="h3">Delete your account?</h2><p class="small" style="font-size:14px;margin-top:6px">All your journals, settings and photo are deleted for good. This can’t be undone.</p><div class="row"><button class="btn" data-x="keep2">Keep my account</button><button class="btn danger" data-x="del2">Delete forever</button></div>';
+        sh.querySelector('[data-x="keep2"]').onclick = () => d.remove();
+        sh.querySelector('[data-x="del2"]').onclick = (ev) => { setBusy(ev.currentTarget, true); CL.deleteAccount().then((r) => { if (!r.ok) { setBusy(ev.currentTarget, false); return toast(AUTH_MSG.other); } wipe(); toast('Your account was deleted'); }); }; };
       return; }
   }
 }
 
+CL.bind({
+  get: () => S, persist: persistQuiet, stDefault: ST_DEFAULT,
+  synced: (iso) => { if (S.st) { S.st.lastBackup = iso; persistQuiet(); } },
+  signedOut: () => { S = fresh(); ensureSettings(); persistQuiet(); go('splash', {}, { reset: true }); },
+  refresh: () => { if (['home', 'journal', 'reflections', 'calendar', 'profile', 'entry', 'stBackup', 'stHidden', 'stArchived'].includes(current.name)) render(); },
+});
+CL.init();
 go('splash', {}, { reset: true });
 })();
 </script>
