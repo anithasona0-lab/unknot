@@ -1,0 +1,467 @@
+import * as React from "react"
+import { addPropertyControls, ControlType } from "framer"
+
+// "How Unknot works": the real app flow, rebuilt 1:1 inside a phone. Type your own
+// thought or press "Watch an example". Steps follow a CBT thought record.
+const F = "Manrope, sans-serif"
+const H = "Poppins, sans-serif"
+const SUN = "#FDD319"
+const FACES: Record<string, string> = {"angry": "<g><circle cx=\"20\" cy=\"20\" r=\"20\" fill=\"#FE5800\"/><g><path d=\"M22.6781 24.5868C23.4155 25.0767 25.8153 26.9148 25.8785 27.7867C25.7182 28.1109 25.8354 27.9827 25.4901 28.1594C24.8288 28.1146 23.388 26.6968 22.7652 26.1657C22.146 26.1748 20.9424 27.9827 20.0375 28.1833C19.5035 28.0596 17.9418 26.5485 17.373 26.0805C16.784 26.6126 15.1032 28.4351 14.3503 28.0092C14.2844 27.8581 14.201 27.7427 14.234 27.6017C14.4025 26.8828 16.6613 25.172 17.2621 24.6664C17.7787 24.6921 19.519 26.3671 20.042 26.8324C20.9378 26.0924 21.7402 25.3057 22.6781 24.5868Z\" fill=\"#030303\"/><path d=\"M24.8682 16.7617C25.7484 16.4943 26.6772 16.9962 26.9355 17.8781C27.1947 18.7601 26.6836 19.6841 25.7988 19.9342C24.9259 20.1805 24.0173 19.6786 23.7627 18.8086C23.5071 17.9385 24.0008 17.0255 24.8682 16.7617Z\" fill=\"#030303\"/><path d=\"M14.6996 16.6931C15.5963 16.6602 16.3547 17.3498 16.4069 18.2455C16.46 19.1412 15.7877 19.9151 14.8928 19.9874C14.2965 20.0359 13.7213 19.7575 13.3879 19.2602C13.0554 18.7629 13.0179 18.1246 13.2899 17.5916C13.562 17.0595 14.1014 16.7151 14.6996 16.6931Z\" fill=\"#030303\"/></g><line x1=\"22.7616\" y1=\"15.6413\" x2=\"28.884\" y2=\"13.2403\" stroke-width=\"0.979684\" stroke-linecap=\"round\" stroke=\"#020202\"/><line x1=\"17.4962\" y1=\"15.5225\" x2=\"11.0858\" y2=\"13.7292\" stroke-width=\"0.979684\" stroke-linecap=\"round\" stroke=\"#020202\"/></g>", "excited": "<g><g><g><g><g><rect x=\"-24.5\" y=\"-14.5\" width=\"89\" height=\"102\" rx=\"19.5\" fill=\"url(#excited-paint0_linear_4271_8091)\" fill-opacity=\"0.2\"/><rect x=\"-24.5\" y=\"-14.5\" width=\"89\" height=\"102\" rx=\"19.5\" stroke=\"#2D2B2C\"/><g><g><g filter=\"url(#excited-filter0_i_4271_8091)\"><circle cx=\"20\" cy=\"20\" r=\"20\" fill=\"#FA0986\"/></g><g filter=\"url(#excited-filter1_i_4271_8091)\"><path d=\"M15.3092 23.0766C18.2382 23.0644 23.6147 22.7641 26.579 23.4428C26.6976 23.47 26.7137 23.8683 26.6887 23.9443C26.2509 25.2753 24.8353 26.4966 23.7695 27.357C21.9966 28.4938 20.3222 28.8715 18.2931 28.1307C16.7851 27.5801 13.3978 25.1214 14.0928 23.3587C14.5012 23.0304 14.7771 23.0885 15.3092 23.0766Z\" fill=\"#030303\"/></g></g><g><g filter=\"url(#excited-filter2_i_4271_8091)\"><path d=\"M14.7477 14.002C16.0786 13.9589 17.7063 14.6051 18.3364 16.0138C18.4106 16.1785 18.2512 16.3857 18.1587 16.5198C17.393 16.8097 16.5458 15.5643 15.6078 15.2089C13.8373 15.0473 12.7949 17.0896 12.0466 16.4028C11.6546 15.2161 13.8382 14.25 14.7477 14.002Z\" fill=\"#030303\" stroke=\"#030303\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></g><g filter=\"url(#excited-filter3_i_4271_8091)\"><path d=\"M25.4942 14.0687C26.7994 14.0157 28.3886 14.8957 28.9501 16.0859C28.9391 16.4066 28.9849 16.2578 28.7669 16.5334C27.851 16.8649 27.2015 15.5478 25.9751 15.2503C24.4363 15.2169 23.3069 17.2277 22.5449 16.3842C22.3379 15.2282 24.5462 14.244 25.4942 14.0687Z\" fill=\"#030303\" stroke=\"#030303\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></g></g></g></g></g></g></g></g><defs><filter id=\"excited-filter0_i_4271_8091\" x=\"-1\" y=\"-1\" width=\"41\" height=\"41\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"-3\" dy=\"-3\"/><feGaussianBlur stdDeviation=\"0.5\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_4271_8091\"/></filter><filter id=\"excited-filter1_i_4271_8091\" x=\"14\" y=\"23\" width=\"13.6987\" height=\"6.5127\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"4\" dy=\"4\"/><feGaussianBlur stdDeviation=\"0.5\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_4271_8091\"/></filter><filter id=\"excited-filter2_i_4271_8091\" x=\"12\" y=\"14\" width=\"6.35547\" height=\"2.56299\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"4\" dy=\"4\"/><feGaussianBlur stdDeviation=\"0.5\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_4271_8091\"/></filter><filter id=\"excited-filter3_i_4271_8091\" x=\"22.5312\" y=\"14.0664\" width=\"6.41895\" height=\"2.52441\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"4\" dy=\"4\"/><feGaussianBlur stdDeviation=\"0.5\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_4271_8091\"/></filter><linearGradient id=\"excited-paint0_linear_4271_8091\" x1=\"20\" y1=\"-15\" x2=\"20\" y2=\"88\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#0F0E0E\"/><stop offset=\"1\" stop-color=\"#111111\"/></linearGradient></defs>", "happy": "<g><g filter=\"url(#happy-filter0_i_0_4)\"><circle cx=\"20\" cy=\"20\" r=\"20\" fill=\"#FAD311\"/></g><path d=\"M14.291 22.181C14.6409 22.3513 15.2592 22.8958 15.4936 23.144C18.7837 26.6283 22.6023 26.1831 25.6405 22.6723C25.8723 22.4051 26.1736 22.2946 26.5391 22.3152C27.0465 22.6633 26.8065 23.0983 26.4978 23.4734C23.1345 26.9895 19.3626 28.0408 15.3837 24.65C14.9139 24.2495 13.8468 23.4363 13.7891 22.7971C13.888 22.4784 14.0355 22.3986 14.291 22.181Z\" fill=\"#030303\"/><g><path d=\"M14.6071 14.7607C15.938 14.7176 17.5656 15.3638 18.1958 16.7726C18.27 16.9372 18.1106 17.1444 18.0181 17.2786C17.2524 17.5684 16.4051 16.3231 15.4672 15.9676C13.6967 15.806 12.6543 17.8483 11.906 17.1615C11.514 15.9748 13.6976 15.0087 14.6071 14.7607Z\" fill=\"#030303\"/><path d=\"M25.3536 14.8274C26.6588 14.7744 28.248 15.6544 28.8095 16.8447C28.7985 17.1654 28.8443 17.0166 28.6263 17.2921C27.7103 17.6237 27.0609 16.3066 25.8345 16.0091C24.2957 15.9756 23.1663 17.9864 22.4042 17.143C22.1972 15.987 24.4056 15.0027 25.3536 14.8274Z\" fill=\"#030303\"/></g></g><defs><filter id=\"happy-filter0_i_0_4\" x=\"0\" y=\"0\" width=\"40\" height=\"40\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"3\" dy=\"-3\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_0_4\"/></filter></defs>", "overwhelmed": "<g><circle cx=\"20\" cy=\"20\" r=\"20\" fill=\"#4D6AFF\"/><g><path d=\"M16.2037 22.0003C18.0395 21.8428 17.7861 23.4281 18.7534 24.1425C19.366 24.5949 19.8383 22.1661 20.8937 22.004C22.633 21.7375 22.4091 23.484 23.4124 24.148C23.7978 24.4026 24.1173 23.2624 24.7225 23.0242C25.0615 23.1305 24.9051 23.0407 25.1578 23.3778C25.3296 24.0875 24.4021 24.9466 23.8399 25.2406C21.9852 25.2378 22.2569 23.5692 21.3171 23.0224C20.6383 23.0398 20.3363 24.5088 19.6352 24.9796C17.8382 26.1875 17.4082 23.136 16.4907 22.9693C16.0621 23.1964 16.0038 23.8686 15.6047 24.0967C15.3052 24.2679 14.9797 23.9355 14.9062 23.6452C15.1885 22.8035 15.4755 22.472 16.2037 22.0003Z\" fill=\"#090808\"/><path d=\"M14.9462 14.8373C15.7267 14.5745 16.5726 14.993 16.8364 15.7733C17.1002 16.5536 16.6822 17.3998 15.9024 17.6645C15.1212 17.9292 14.273 17.5106 14.0087 16.7294C13.7445 15.9482 14.1644 15.1001 14.9462 14.8373Z\" fill=\"#090808\"/><path d=\"M24.2172 14.9068C24.7272 14.741 25.2871 14.8628 25.6827 15.2255C26.0782 15.5873 26.2485 16.134 26.1282 16.657C26.008 17.1799 25.6161 17.5975 25.102 17.7505C24.3206 17.9831 23.4974 17.5444 23.2551 16.766C23.0129 15.9875 23.4417 15.1587 24.2172 14.9068Z\" fill=\"#090808\"/></g></g>", "sad": "<g><g filter=\"url(#sad-filter0_i_0_4)\"><circle cx=\"20\" cy=\"20\" r=\"20\" fill=\"#7158DD\"/></g><g><path d=\"M19.8898 21.8521C20.4238 21.8641 21.0219 21.9163 21.511 22.1452C22.1962 22.4667 24.4302 23.6005 23.7881 24.5365C23.6818 24.5768 23.5747 24.618 23.4684 24.6583C22.7366 24.3799 21.9315 23.6518 21.2207 23.3184C20.8974 23.1673 20.5612 23.1059 20.3029 23.0583L20.1848 23.0372C18.1138 23.0995 17.6311 24.7773 16.3103 24.5813C16.0621 24.4046 16.1189 24.5181 16.0703 24.2672C16.4065 23.0372 18.7055 21.9877 19.8898 21.8521Z\" fill=\"#090808\"/><path d=\"M14.9857 15.3741C15.7606 15.1396 16.5804 15.5692 16.8304 16.3385C17.0796 17.1087 16.6674 17.9366 15.9026 18.2013C15.3942 18.378 14.83 18.2654 14.4279 17.9073C14.0258 17.5501 13.849 17.0025 13.9644 16.4777C14.0798 15.952 14.4709 15.5298 14.9857 15.3741Z\" fill=\"#090808\"/><path d=\"M24.2824 15.3703C25.0554 15.1606 25.8551 15.602 26.0904 16.3677C26.3249 17.1333 25.91 17.9466 25.1525 18.2067C24.6405 18.3816 24.0726 18.2644 23.6723 17.8999C23.2721 17.5354 23.1017 16.9813 23.229 16.4547C23.3563 15.9281 23.7594 15.5132 24.2824 15.3703Z\" fill=\"#090808\"/></g></g><defs><filter id=\"sad-filter0_i_0_4\" x=\"0\" y=\"-1\" width=\"41\" height=\"41\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"3\" dy=\"-3\"/><feGaussianBlur stdDeviation=\"0.5\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_0_4\"/></filter></defs>", "unsure": "<g><g filter=\"url(#unsure-filter0_i_0_4)\"><circle cx=\"20\" cy=\"20\" r=\"20\" fill=\"#A6C1FB\"/></g><path d=\"M17.0154 25.1247C17.1269 25.0948 17.2394 25.0695 17.3528 25.0488C17.9307 24.9405 23.182 24.7222 23.5278 24.9674C23.6767 25.2708 23.6252 25.3904 23.5761 25.7259C22.7695 25.8757 17.8454 26.0818 17.1483 25.8887C16.9623 25.6393 17.0088 25.4432 17.0154 25.1247Z\" fill=\"#030303\"/><path d=\"M25.2591 15.589C26.0674 15.5467 26.7608 16.1594 26.8182 16.9667C26.8755 17.7744 26.2758 18.4787 25.4696 18.5511C24.9345 18.5987 24.4153 18.3542 24.1116 17.9118C23.8079 17.4685 23.7673 16.8962 24.0052 16.4144C24.2431 15.9326 24.7226 15.6171 25.2591 15.589Z\" fill=\"#030303\"/><path d=\"M14.7903 15.589C15.5986 15.5467 16.292 16.1594 16.3494 16.9667C16.4068 17.7744 15.807 18.4787 15.0009 18.5511C14.4658 18.5987 13.9465 18.3542 13.6428 17.9118C13.3392 17.4685 13.2985 16.8962 13.5365 16.4144C13.7743 15.9326 14.2538 15.6171 14.7903 15.589Z\" fill=\"#030303\"/></g><defs><filter id=\"unsure-filter0_i_0_4\" x=\"-1\" y=\"-1\" width=\"41\" height=\"41\" filterUnits=\"userSpaceOnUse\" color-interpolation-filters=\"sRGB\"><feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/><feBlend mode=\"normal\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/><feColorMatrix in=\"SourceAlpha\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0\" result=\"hardAlpha\"/><feOffset dx=\"-3\" dy=\"-2\"/><feGaussianBlur stdDeviation=\"0.5\"/><feComposite in2=\"hardAlpha\" operator=\"arithmetic\" k2=\"-1\" k3=\"1\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0.0038461 0 0 0 0 0.0038461 0 0 0 0 0.0038461 0 0 0 0.25 0\"/><feBlend mode=\"normal\" in2=\"shape\" result=\"effect1_innerShadow_0_4\"/></filter></defs>"}
+
+const MOODS = [
+    { id: "excited", long: "I'm excited", color: "#fa0986", light: true },
+    { id: "happy", long: "I'm happy", color: "#fad311", light: true },
+    { id: "unsure", long: "I'm not sure", color: "#a6c1fb", light: false },
+    { id: "sad", long: "I'm sad", color: "#7158dd", light: false },
+    { id: "overwhelmed", long: "I'm overwhelmed", color: "#4d6aff", light: false },
+    { id: "angry", long: "I'm angry", color: "#fe5800", light: false },
+]
+const SHIFT = [
+    { mood: "sad", label: "Much heavier", line: "That is okay. Some days, writing stirs things up." },
+    { mood: "overwhelmed", label: "A little heavier", line: "That is okay. Some days, writing stirs things up." },
+    { mood: "unsure", label: "About the same", line: "That is okay. Putting it into words still counts." },
+    { mood: "happy", label: "A little lighter", line: "Good. Notice what helped, so you can come back to it." },
+    { mood: "excited", label: "Much lighter", line: "Good. Notice what helped, so you can come back to it." },
+]
+const RAIL = [
+    { t: "Name the feeling", cbt: "Emotion", d: "Pick the mood that fits. Naming a feeling takes some of its weight.", steps: [0] },
+    { t: "Catch the thought", cbt: "Situation", d: "Write what is on your mind, exactly as it comes.", steps: [1] },
+    { t: "Spot the sentence", cbt: "Automatic thought", d: "Find the one sentence that bothers you most.", steps: [2] },
+    { t: "Weigh the evidence", cbt: "Evidence for and against", d: "Gently ask what makes it feel true, and whether another side exists.", steps: [3, 4] },
+    { t: "Find a kinder view", cbt: "Balanced thought", d: "Say it the way you would to a friend, then see the reframe.", steps: [5, 6] },
+    { t: "Notice the shift", cbt: "Re-rate", d: "Check how heavy it feels now, compared with when you began.", steps: [7] },
+]
+const EX = {
+    text: "Everything piled up today. I started the report very late and I think I'm just lazy.",
+    mood: "overwhelmed",
+    sentence: "I'm just lazy.",
+    feelTrue: "I started very late again, and it keeps happening.",
+    notFit: "I still finished the hard part after a full day of work.",
+    friend: "You're not lazy, you're tired. Start small, and be kind to yourself.",
+    after: 4,
+}
+
+const Face = ({ mood, size }: { mood: string; size: number }) => (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" style={{ display: "block", overflow: "visible" }} dangerouslySetInnerHTML={{ __html: FACES[mood] || FACES.unsure }} />
+)
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const firstSentence = (t: string) => { const m = t.match(/[^.!?]+[.!?]?/g); const last = m ? m[m.length - 1] : t; return (last || t).trim() }
+
+const CSS =
+    "@keyframes cbtIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}" +
+    "@keyframes cbtSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}" +
+    "@keyframes cbtPop{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot))}}" +
+    "@keyframes cbtHop{0%{transform:translateY(0)}35%{transform:translateY(-16px) scaleY(1.06)}70%{transform:translateY(0) scaleY(.94)}100%{transform:none}}" +
+    "@keyframes cbtBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}" +
+    "@keyframes cbtPulse{0%,100%{box-shadow:0 0 0 0 rgba(253,211,25,.5)}50%{box-shadow:0 0 0 7px rgba(253,211,25,0)}}" +
+    ".cbt-mood img,.cbt-mood svg{transition:transform .2s}.cbt-mood:hover svg{transform:scale(1.1) rotate(-5deg)}" +
+    ".cbt-btn{transition:transform .1s,opacity .2s}.cbt-btn:active{transform:scale(.98)}" +
+    ".cbt-node:hover .cbt-t{color:#fff}.cbt-af svg{transition:transform .22s cubic-bezier(.2,1.4,.4,1)}.cbt-af:hover svg{transform:scale(1.18)}" +
+    ".cbt-ta::placeholder{color:#6f6b6d;font-weight:300;opacity:1}.cbt-rp::placeholder{color:#bbb7b9;opacity:1}" +
+    "@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}"
+
+interface Props {
+    phoneWidth: number
+    style?: React.CSSProperties
+}
+
+/**
+ * @framerSupportedLayoutWidth any
+ * @framerSupportedLayoutHeight auto
+ */
+export default function CbtDemo(props: Props) {
+    const { style, phoneWidth = 340 } = props
+    const wrapRef = React.useRef<HTMLDivElement>(null)
+    const phoneRef = React.useRef<HTMLDivElement>(null)
+    const eyesRef = React.useRef<Array<SVGGElement | null>>([])
+    const [w, setW] = React.useState(1100)
+    const [step, setStep] = React.useState(0)
+    const [text, setText] = React.useState("")
+    const [mood, setMood] = React.useState("")
+    const [sentence, setSentence] = React.useState("")
+    const [feelTrue, setFeelTrue] = React.useState("")
+    const [notFit, setNotFit] = React.useState("")
+    const [friend, setFriend] = React.useState("")
+    const [after, setAfter] = React.useState(0)
+    const [voice, setVoice] = React.useState(false)
+    const [playing, setPlaying] = React.useState(false)
+    const [bursts, setBursts] = React.useState<Array<{ id: number; x: number; y: number; mood: string; dx: number; dy: number; rot: number }>>([])
+    const [hop, setHop] = React.useState(0)
+    const run = React.useRef(0)
+    const bid = React.useRef(0)
+
+    React.useLayoutEffect(() => {
+        const el = wrapRef.current
+        if (!el) return
+        const fit = () => { const r = el.getBoundingClientRect(); if (r.width) setW(r.width) }
+        fit()
+        const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null
+        if (ro) ro.observe(el)
+        return () => { if (ro) ro.disconnect() }
+    }, [])
+    React.useEffect(() => () => { run.current += 1 }, [])
+    React.useEffect(() => { setHop((h) => h + 1) }, [step])
+
+    // eyes of the mascots follow the pointer, the phone tilts a little towards it
+    React.useEffect(() => {
+        const onMove = (e: PointerEvent) => {
+            eyesRef.current.forEach((g) => {
+                if (!g) return
+                const r = g.getBoundingClientRect()
+                const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2)
+                const d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 160) * 3.2
+                g.style.transform = "translate(" + (dx / d) * k + "px," + (dy / d) * k + "px)"
+            })
+            const p = phoneRef.current, wr = wrapRef.current
+            if (p && wr) {
+                const r = wr.getBoundingClientRect()
+                const nx = ((e.clientX - r.left) / r.width - 0.5) * 2, ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2
+                p.style.transform = "perspective(1400px) rotateY(" + Math.max(-1, Math.min(1, nx)) * 4 + "deg) rotateX(" + Math.max(-1, Math.min(1, ny)) * -3 + "deg)"
+            }
+        }
+        window.addEventListener("pointermove", onMove)
+        return () => window.removeEventListener("pointermove", onMove)
+    }, [])
+
+    const stack = w < 900
+    const PW = Math.min(phoneWidth, Math.max(240, w - 32))
+    const NATIVE_W = 414, NATIVE_H = 868
+    const sc = PW / NATIVE_W
+    const railIdx = RAIL.findIndex((r) => r.steps.indexOf(step) >= 0)
+    const reducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+    const mc = (MOODS.find((m) => m.id === mood) || { color: "#7158dd" }).color
+    const light = !!(MOODS.find((m) => m.id === mood) || { light: false }).light
+
+    const burst = (e: React.MouseEvent | null, m: string) => {
+        const wr = wrapRef.current
+        if (!wr || reducedMotion) return
+        const r = wr.getBoundingClientRect()
+        const x = e ? e.clientX - r.left : r.width / 2, y = e ? e.clientY - r.top : r.height / 2
+        const items = [0, 1, 2, 3, 4].map((i) => { const a = (-90 + (i - 2) * 34) * (Math.PI / 180), d = 70 + Math.random() * 50; return { id: ++bid.current, x, y, mood: m, dx: Math.cos(a) * d, dy: Math.sin(a) * d - 20, rot: (Math.random() - 0.5) * 80 } })
+        setBursts((b) => b.concat(items))
+        setTimeout(() => setBursts((b) => b.filter((q) => items.every((it) => it.id !== q.id))), 1100)
+    }
+
+    const reset = () => {
+        run.current += 1
+        setPlaying(false); setStep(0); setText(""); setMood(""); setSentence(""); setFeelTrue(""); setNotFit(""); setFriend(""); setAfter(0); setVoice(false)
+    }
+    const goto = (n: number) => {
+        const f = { text: text || EX.text, mood: mood || EX.mood, sentence: sentence || firstSentence(text || EX.text), feelTrue: feelTrue || EX.feelTrue, notFit: notFit || EX.notFit, friend: friend || EX.friend }
+        if (n > 0) setMood(f.mood)
+        if (n > 1) setText(f.text)
+        if (n > 2) setSentence(f.sentence)
+        if (n > 3) setFeelTrue(f.feelTrue)
+        if (n > 4) setNotFit(f.notFit)
+        if (n > 5) setFriend(f.friend)
+        setStep(n)
+    }
+    const typeInto = async (set: (s: string) => void, full: string, id: number) => {
+        const speed = reducedMotion ? 0 : 22
+        for (let i = 1; i <= full.length; i++) { if (run.current !== id) return false; set(full.slice(0, i)); if (speed) await sleep(speed) }
+        return true
+    }
+    const watch = async () => {
+        reset()
+        const id = run.current + 1
+        run.current = id
+        setPlaying(true)
+        const live = () => run.current === id
+        await sleep(400); if (!live()) return
+        setMood(EX.mood); burst(null, EX.mood); await sleep(1000); if (!live()) return
+        setStep(1); await sleep(500); if (!live()) return
+        if (!(await typeInto(setText, EX.text, id))) return
+        await sleep(700); if (!live()) return
+        setStep(2); await sleep(400); if (!live()) return
+        if (!(await typeInto(setSentence, EX.sentence, id))) return
+        await sleep(800); if (!live()) return
+        setStep(3); await sleep(400); if (!live()) return
+        if (!(await typeInto(setFeelTrue, EX.feelTrue, id))) return
+        await sleep(700); if (!live()) return
+        setStep(4); await sleep(400); if (!live()) return
+        if (!(await typeInto(setNotFit, EX.notFit, id))) return
+        await sleep(800); if (!live()) return
+        setStep(5); await sleep(400); if (!live()) return
+        if (!(await typeInto(setFriend, EX.friend, id))) return
+        await sleep(900); if (!live()) return
+        setStep(6); await sleep(3000); if (!live()) return
+        setStep(7); await sleep(1000); if (!live()) return
+        setAfter(EX.after); burst(null, SHIFT[EX.after - 1].mood)
+        setPlaying(false)
+    }
+
+    /* ---------- the app's own styles, at native size ---------- */
+    const h1: React.CSSProperties = { font: "700 28px/1.3 " + H, margin: "24px 0 10px", letterSpacing: 0, color: "#fff" }
+    const lead: React.CSSProperties = { font: "400 16px/1.45 " + F, color: "#9b9b9b", margin: 0, maxWidth: "36ch", letterSpacing: "1px" }
+    const bodyS: React.CSSProperties = { flex: 1, minHeight: 0, overflow: "hidden", padding: "0 24px 24px", position: "relative" }
+    const write: React.CSSProperties = { width: "100%", minHeight: 160, resize: "none", background: "transparent", border: 0, outline: "none", color: "#fff", font: "400 17px/1.6 " + F, padding: 0, letterSpacing: "1px", boxSizing: "border-box" }
+    const Btn = (label: string, onClick: () => void, on: boolean) => (
+        <div style={{ flex: "none", padding: "12px 24px 32px" }}>
+            <button className="cbt-btn" onClick={onClick} disabled={!on || playing} style={{ height: 54, borderRadius: 32, border: 0, width: "100%", background: "#fff", color: "#050505", font: "600 18px " + H, opacity: on ? 1 : 0.3, cursor: on && !playing ? "pointer" : "default" }}>{label}</button>
+        </div>
+    )
+    const back = () => { if (!playing && step > 0) setStep(step - 1) }
+    const Top = (n: number | null) => (
+        <div style={{ flex: "none", display: "flex", alignItems: "center", gap: 12, padding: "8px 24px 0", height: 56, boxSizing: "border-box" }}>
+            <button onClick={back} aria-label="Back" style={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid transparent", background: "transparent", color: "#fff", display: "flex", alignItems: "center", cursor: "pointer", padding: 0 }}>
+                <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+            </button>
+            {n === null ? (
+                <>
+                    <span style={{ flex: 1 }} />
+                    <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: "50%", background: "#1a1a1a", border: "1px solid #232323", display: "grid", placeItems: "center", color: "#fff" }}>
+                        <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="18.5" r="1.7" /></svg>
+                    </span>
+                </>
+            ) : (
+                <>
+                    <div role="progressbar" aria-valuemin={1} aria-valuemax={7} aria-valuenow={n} style={{ flex: 1, height: 3, borderRadius: 3, background: "#2a2a2a", overflow: "hidden" }}><i style={{ display: "block", height: "100%", width: (n / 7) * 100 + "%", background: "#fff", borderRadius: 3, transition: "width .3s ease" }} /></div>
+                    <span style={{ font: "500 12px " + F, color: "#9b9b9b", minWidth: 26, textAlign: "right", letterSpacing: "1px" }}>{n}/7</span>
+                </>
+            )}
+        </div>
+    )
+    const persp = (
+        <div style={{ marginTop: 22, padding: "14px 16px", borderRadius: 24, background: "#0c0a0d", border: "1px solid #3a2a3c" }}>
+            <div style={{ font: "400 14px/1.4 " + F, color: "#bbb7b9", letterSpacing: "1px" }}>Your thought</div>
+            <p style={{ margin: "6px 0 0", font: "400 14px/1.5 " + F, color: "#e3c4e3", letterSpacing: "1px" }}>{sentence || firstSentence(text || EX.text)}</p>
+        </div>
+    )
+    const qScreen = (q: string, hint: string, val: string, set: (s: string) => void, ph: string, nextStep: number, n: number) => (
+        <>
+            {Top(n)}
+            <div style={bodyS}>
+                <h1 style={h1}>{q}</h1>
+                <p style={lead}>{hint}</p>
+                {persp}
+                <textarea className="cbt-ta" aria-label={q} placeholder={ph} value={val} onChange={(e) => set(e.target.value)} readOnly={playing} style={{ ...write, marginTop: 24 }} />
+            </div>
+            {Btn("Continue", () => setStep(nextStep), val.trim().length > 1)}
+        </>
+    )
+
+    const screen = () => {
+        if (step === 0)
+            return (
+                <>
+                    {Top(1)}
+                    <div style={bodyS}>
+                        <h1 style={h1}>How are you feeling right now?</h1>
+                        <div role="radiogroup" aria-label="Mood" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "18px 12px", marginTop: 28 }}>
+                            {MOODS.map((m) => {
+                                const on = mood === m.id
+                                return (
+                                    <button key={m.id} className="cbt-mood" role="radio" aria-checked={on} onClick={(e) => { if (playing) return; setMood(m.id); burst(e, m.id) }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "14px 8px", borderRadius: 20, border: "1px solid " + (on ? "#2d2d2d" : "transparent"), background: on ? "#121212" : "transparent", color: "#e6e6e6", cursor: "pointer", opacity: mood && !on ? 0.35 : 1, transition: "opacity .2s,border-color .2s,background .2s" }}>
+                                        <span style={{ display: "block", transform: on ? "scale(1.06)" : "none", transition: "transform .2s" }}><Face mood={m.id} size={76} /></span>
+                                        <span style={{ font: "500 14px " + F, letterSpacing: "1px" }}>{m.long}</span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </div>
+                    {Btn("Continue", () => setStep(1), !!mood)}
+                </>
+            )
+        if (step === 1)
+            return (
+                <>
+                    {Top(2)}
+                    <div style={bodyS}>
+                        <h1 style={h1}>{light ? "What made today feel this way?" : "What's on your mind?"}</h1>
+                        <div style={{ display: "flex", justifyContent: "center" }}>
+                            <div role="tablist" style={{ display: "inline-flex", padding: 4, borderRadius: 22, background: "#101010", border: "1px solid #1d1d1d", margin: "20px auto 24px" }}>
+                                {["Text", "Voice"].map((t) => {
+                                    const sel = (t === "Voice") === voice
+                                    return <button key={t} role="tab" aria-selected={sel} onClick={() => !playing && setVoice(t === "Voice")} style={{ height: 34, padding: "0 20px", borderRadius: 17, border: 0, font: "500 14px " + F, letterSpacing: "1px", background: sel ? "#fff" : "transparent", color: sel ? "#000" : "#9b9b9b", cursor: "pointer" }}>{t}</button>
+                                })}
+                            </div>
+                        </div>
+                        {voice ? (
+                            <div style={{ textAlign: "center", paddingTop: 30 }}>
+                                <div style={{ width: 84, height: 84, borderRadius: "50%", background: "#fe5800", margin: "0 auto", display: "grid", placeItems: "center", color: "#fff", animation: "cbtBob 2s ease-in-out infinite" }}>
+                                    <svg width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+                                </div>
+                                <p style={{ ...lead, margin: "22px auto 0", fontSize: 15 }}>Voice entry needs the microphone, which this preview can't use. Switch to Text to keep going.</p>
+                            </div>
+                        ) : (
+                            <textarea className="cbt-ta" aria-label="Your thought" placeholder="Say as much or as little as you want…" value={text} onChange={(e) => setText(e.target.value)} readOnly={playing} style={{ ...write, minHeight: 220 }} />
+                        )}
+                    </div>
+                    {Btn("Continue", () => { setSentence(firstSentence(text)); setStep(2) }, text.trim().length > 2)}
+                </>
+            )
+        if (step === 2)
+            return (
+                <>
+                    {Top(null)}
+                    <div style={bodyS}>
+                        <h1 style={{ ...h1, fontSize: 24, marginTop: 40 }}>What's that one sentence bothering you the most?</h1>
+                        <textarea className="cbt-rp" aria-label="The sentence bothering you most" placeholder="Type here..." rows={3} value={sentence} onChange={(e) => setSentence(e.target.value)} readOnly={playing} style={{ width: "100%", marginTop: 26, background: "none", border: 0, outline: "none", color: "#fff", font: "400 14px/1.6 " + F, resize: "none", minHeight: 160, padding: 0, letterSpacing: "1px", boxSizing: "border-box" }} />
+                    </div>
+                    <img src="https://unknot-olive.vercel.app/assets/prompt-blobs.svg" alt="" width={262} height={213} onError={(e) => { e.currentTarget.style.display = "none" }} style={{ position: "absolute", right: -29, bottom: 0, pointerEvents: "none" }} />
+                    <button onClick={() => !playing && sentence.trim().length > 1 && setStep(3)} aria-label="Continue" style={{ position: "absolute", right: 24, bottom: 28, zIndex: 8, width: 58, height: 58, borderRadius: "50%", border: 0, background: "#fff", color: "#050505", display: "grid", placeItems: "center", boxShadow: "0 10px 26px rgba(0,0,0,.5)", opacity: sentence.trim().length > 1 ? 1 : 0.3, cursor: "pointer" }}>
+                        <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                    </button>
+                </>
+            )
+        if (step === 3) return qScreen("What makes it feel true?", "Think about what happened, or what you noticed, that made this thought show up.", feelTrue, setFeelTrue, "Type here…", 4, 3)
+        if (step === 4) return qScreen("What doesn't quite fit?", "Is there anything that tells a different story, even a small one?", notFit, setNotFit, "Type here…", 5, 4)
+        if (step === 5)
+            return (
+                <>
+                    {Top(5)}
+                    <div style={bodyS}>
+                        <h1 style={h1}>What would you tell a friend?</h1>
+                        <p style={lead}>If a friend told you this exact thought, what would you say back to them?</p>
+                        <textarea className="cbt-ta" aria-label="What you would say" placeholder="I would tell them that…" value={friend} onChange={(e) => setFriend(e.target.value)} readOnly={playing} style={{ ...write, marginTop: 28 }} />
+                    </div>
+                    {Btn("Continue", () => setStep(6), friend.trim().length > 1)}
+                </>
+            )
+        if (step === 6)
+            return (
+                <>
+                    {Top(null)}
+                    <div style={bodyS}>
+                        <div style={{ position: "relative", height: 470, marginTop: 20 }}>
+                            <div style={{ position: "absolute", left: 14, right: 2, top: 165, height: 274, borderRadius: 26, background: "#0b5a62", transform: "rotate(-3deg)" }} />
+                            <div style={{ position: "absolute", left: 11, right: 14, top: 120, padding: "26px 24px 28px", borderRadius: 26, background: "#2cc3cc", color: "#031f23", transform: "rotate(2deg)", animation: "cbtIn .5s ease both" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8, font: "500 12px " + F, color: "#0b4a50", letterSpacing: "1px" }}><i style={{ width: 7, height: 7, borderRadius: "50%", background: "#04282c", display: "block" }} />A kinder thought</div>
+                                <h2 style={{ margin: "12px 0 0", font: "700 24px/1.3 " + H, color: "#031f23", letterSpacing: 0 }}>{friend || "Be kind to yourself."}</h2>
+                                <p style={{ margin: "10px 0 0", font: "500 14px/1.6 " + F, color: "#0a3a40", letterSpacing: "1px" }}>The other side: {notFit || "there is more to the story."}</p>
+                                <button className="cbt-btn" onClick={() => !playing && setStep(7)} style={{ margin: "22px auto 0", display: "block", width: 223, height: 49, borderRadius: 31, border: 0, background: "#04282c", color: "#fff", font: "600 16px " + F, letterSpacing: "1px", cursor: "pointer" }}>Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )
+        const o = after ? SHIFT[after - 1] : null
+        return (
+            <>
+                {Top(null)}
+                <div style={{ ...bodyS, display: "flex", flexDirection: "column", textAlign: "center" }}>
+                    <h1 style={{ ...h1, fontSize: 22, marginTop: 40, textAlign: "center" }}>How do you feel after sharing?</h1>
+                    <p style={{ ...lead, fontSize: 13, margin: "0 auto", textAlign: "center" }}>After writing it out, notice what shifted.</p>
+                    <div style={{ marginTop: "auto", paddingTop: 24 }}>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", marginBottom: 40, minHeight: 250 }}>
+                            {o ? (
+                                <div key={after} style={{ animation: "cbtIn .35s ease both", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                    <Face mood={o.mood} size={156} />
+                                    <h2 style={{ font: "700 26px/1.25 " + H, margin: "16px 0 6px", letterSpacing: 0, maxWidth: 320 }}>{o.label}</h2>
+                                    <p style={{ margin: 0, font: "400 14px/1.4 " + F, color: "#c4c4cf", letterSpacing: "1px", maxWidth: 320 }}>{o.line}</p>
+                                </div>
+                            ) : null}
+                        </div>
+                        <div role="radiogroup" aria-label="How you feel after sharing, heavier to lighter" style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", width: 331, maxWidth: "100%", margin: "0 auto", height: 55 }}>
+                            <div style={{ position: "absolute", left: 27, right: 27, top: "50%", height: 3, transform: "translateY(-50%)", borderRadius: 2, background: "linear-gradient(90deg,#7158dd,#4d6aff,#a6c1fb,#fad311,#fe7a3c)", opacity: 0.75 }} />
+                            {SHIFT.map((x, k) => (
+                                <button key={k} className="cbt-af" role="radio" aria-checked={after === k + 1} aria-label={x.label} onClick={(e) => { if (playing) return; setAfter(k + 1); burst(e, x.mood) }} style={{ position: "relative", width: 55, height: 55, display: "grid", placeItems: "center", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
+                                    <span style={{ display: "block", lineHeight: 0, transform: after === k + 1 ? "scale(1.69)" : "none", transition: "transform .22s cubic-bezier(.2,1.4,.4,1)" }}><Face mood={x.mood} size={32} /></span>
+                                </button>
+                            ))}
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: 331, maxWidth: "100%", margin: "8px auto 0", font: "400 12px " + F, color: "#8a8a93", letterSpacing: "1px" }}><span>Heavier</span><span>Lighter</span></div>
+                    </div>
+                </div>
+                {Btn(after ? "Start again" : "Continue", () => reset(), !!after)}
+            </>
+        )
+    }
+
+    /* ---------- phone mockup ---------- */
+    const Side = (side: "l" | "r", top: number, h: number) => (
+        <i aria-hidden="true" style={{ position: "absolute", [side === "l" ? "left" : "right"]: -3, top, width: 4, height: h, borderRadius: 2, background: "linear-gradient(90deg,#55565c,#2a2b30)" }} />
+    )
+    const phone = (
+        <div style={{ position: "relative", width: PW, height: NATIVE_H * sc, flex: "none" }}>
+            <div aria-hidden="true" style={{ position: "absolute", left: "50%", top: "52%", width: PW * 1.5, height: PW * 1.5, transform: "translate(-50%,-50%)", borderRadius: "50%", background: "radial-gradient(closest-side," + mc + "33,transparent)", transition: "background .6s", pointerEvents: "none" }} />
+            {/* mascots peeking from behind the phone */}
+            {[{ l: PW * 0.62, t: -52, c: mc, ey: 0, flip: 1 }, { l: -46, t: NATIVE_H * sc * 0.55, c: "#fad311", ey: 2, flip: -1 }].map((b, i) => (
+                <div key={i + "-" + (i === 0 ? hop : 0)} aria-hidden="true" style={{ position: "absolute", left: b.l, top: b.t, width: 96, height: 120, animation: (i === 0 ? "cbtHop .6s ease" : "cbtBob 3.2s ease-in-out infinite"), pointerEvents: "none" }}>
+                    <svg width={96} height={120} viewBox="0 0 96 120">
+                        <path d="M0 120V48a48 48 0 0 1 96 0v72z" style={{ fill: b.c, transition: "fill .5s" }} />
+                        <g ref={(el) => { eyesRef.current[i] = el }} style={{ transition: "transform .12s" }}>
+                            <ellipse cx={34} cy={46} rx={4.5} ry={6} fill="#13171A" />
+                            <ellipse cx={62} cy={46} rx={4.5} ry={6} fill="#13171A" />
+                        </g>
+                        <path d="M40 66q8 8 16 0" stroke="#13171A" strokeWidth={3} strokeLinecap="round" fill="none" />
+                    </svg>
+                </div>
+            ))}
+            <div ref={phoneRef} style={{ position: "absolute", left: 0, top: 0, width: NATIVE_W, height: NATIVE_H, transform: "none", transformOrigin: "0 0", transition: "transform .25s ease-out" }}>
+                <div style={{ width: NATIVE_W, height: NATIVE_H, transform: "scale(" + sc + ")", transformOrigin: "0 0", position: "relative" }}>
+                    {Side("l", 118, 30)}{Side("l", 176, 56)}{Side("l", 246, 56)}{Side("r", 200, 90)}
+                    <div style={{ position: "absolute", inset: 0, borderRadius: 64, background: "linear-gradient(145deg,#5a5b62 0%,#1b1c20 38%,#2d2e34 70%,#4a4b52 100%)", boxShadow: "0 40px 90px rgba(0,0,0,.75), inset 0 0 0 1.5px rgba(255,255,255,.18)" }} />
+                    <div style={{ position: "absolute", inset: 6, borderRadius: 58, background: "#000" }} />
+                    <div style={{ position: "absolute", left: 12, top: 12, width: 390, height: 844, borderRadius: 52, overflow: "hidden", background: "#020202", display: "flex", flexDirection: "column", color: "#fff", boxSizing: "border-box" }}>
+                        <div style={{ height: 44, flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 28px 0 38px", font: "600 16px/1 " + H, letterSpacing: 0 }}>
+                            <span>9:41</span>
+                            <span style={{ display: "flex", gap: 6, alignItems: "center" }} aria-hidden="true">
+                                <svg width={18} height={12} viewBox="0 0 18 12" fill="#fff"><rect x={0} y={8} width={3} height={4} rx={1} /><rect x={5} y={5} width={3} height={7} rx={1} /><rect x={10} y={2.5} width={3} height={9.5} rx={1} /><rect x={15} y={0} width={3} height={12} rx={1} /></svg>
+                                <svg width={16} height={12} viewBox="0 0 16 12" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.4 6.8a6.6 6.6 0 0 1 9.2 0M5.8 9.3a3.2 3.2 0 0 1 4.4 0" /></svg>
+                                <svg width={27} height={13} viewBox="0 0 27 13" fill="none"><rect x={0.5} y={0.5} width={22} height={12} rx={3.5} stroke="#fff" opacity={0.5} /><rect x={2} y={2} width={19} height={9} rx={2.2} fill="#fff" /><rect x={24} y={4.2} width={2} height={4.6} rx={1} fill="#fff" opacity={0.5} /></svg>
+                            </span>
+                        </div>
+                        <div key={step} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", animation: "cbtSlide .32s ease both" }}>{screen()}</div>
+                        <div aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: 8, width: 134, height: 5, marginLeft: -67, borderRadius: 3, background: "rgba(255,255,255,.85)" }} />
+                    </div>
+                    <div aria-hidden="true" style={{ position: "absolute", left: "50%", top: 24, width: 118, height: 34, marginLeft: -59, borderRadius: 20, background: "#000" }} />
+                    <div aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: 64, pointerEvents: "none", background: "linear-gradient(115deg,rgba(255,255,255,.07),transparent 30%)" }} />
+                </div>
+            </div>
+        </div>
+    )
+
+    /* ---------- side progress bar ---------- */
+    const rail = (
+        <div style={{ flex: 1, minWidth: 0, maxWidth: 440, display: "flex", flexDirection: "column" }}>
+            <div role="list" aria-label="Steps" style={{ display: "flex", flexDirection: "column" }}>
+                {RAIL.map((r, i) => {
+                    const on = i === railIdx, done = i < railIdx
+                    const last = i === RAIL.length - 1
+                    return (
+                        <div role="listitem" key={r.t} style={{ display: "flex", gap: 18 }}>
+                            <div style={{ position: "relative", width: 20, flex: "none", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                <span style={{ width: on ? 20 : 12, height: on ? 20 : 12, marginTop: on ? 2 : 6, borderRadius: "50%", background: on ? SUN : done ? "#fff" : "#2a2a2a", boxSizing: "border-box", animation: on ? "cbtPulse 2s infinite" : "none", transition: "all .3s", flex: "none" }} />
+                                {!last && (
+                                    <span style={{ flex: 1, width: 3, marginTop: 4, marginBottom: 4, borderRadius: 2, background: "#2a2a2a", overflow: "hidden", minHeight: 24 }}>
+                                        <i style={{ display: "block", width: "100%", height: done ? "100%" : "0%", background: "#fff", transition: "height .5s ease" }} />
+                                    </span>
+                                )}
+                            </div>
+                            <button className="cbt-node" onClick={() => { if (!playing) goto(r.steps[0]) }} aria-current={on ? "step" : undefined} style={{ flex: 1, textAlign: "left", background: "none", border: 0, padding: "0 0 22px", cursor: "pointer", color: "#fff" }}>
+                                <span style={{ display: "block", font: "600 11px " + F, letterSpacing: "1px", textTransform: "uppercase", color: on ? SUN : "#6f6f6f" }}>{r.cbt}</span>
+                                <span className="cbt-t" style={{ display: "block", font: "600 20px/1.3 " + H, marginTop: 2, color: on ? "#fff" : "#8a8a8a", transition: "color .3s" }}>{r.t}</span>
+                                <span style={{ display: "block", overflow: "hidden", maxHeight: on ? 90 : 0, opacity: on ? 1 : 0, transition: "max-height .4s ease, opacity .3s", font: "400 14px/1.55 " + F, letterSpacing: "1px", color: "#bbb7b9", marginTop: 6 }}>{r.d}</span>
+                            </button>
+                        </div>
+                    )
+                })}
+            </div>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 6 }}>
+                <button className="cbt-btn" onClick={playing ? reset : watch} style={{ height: 50, padding: "0 28px", borderRadius: 25, border: 0, background: SUN, color: "#141719", font: "600 16px " + H, cursor: "pointer" }}>{playing ? "Stop" : "Watch an example"}</button>
+                <button className="cbt-btn" onClick={reset} style={{ height: 50, padding: "0 24px", borderRadius: 25, border: 0, background: "transparent", color: "#bbb7b9", font: "600 16px " + H, cursor: "pointer" }}>Start over</button>
+            </div>
+        </div>
+    )
+
+    return (
+        <div ref={wrapRef} style={{ width: "100%", color: "#fff", position: "relative", padding: "60px 0 20px", boxSizing: "border-box", ...style }}>
+            <style>{CSS}</style>
+            <div style={{ display: "flex", flexDirection: stack ? "column-reverse" : "row", alignItems: "center", justifyContent: "center", gap: stack ? 48 : 96 }}>
+                {rail}
+                {phone}
+            </div>
+            {bursts.map((b) => (
+                <span key={b.id} aria-hidden="true" style={{ position: "absolute", left: b.x - 16, top: b.y - 16, width: 32, height: 32, pointerEvents: "none", zIndex: 5, animation: "cbtPop 1s ease-out both", ["--dx" as any]: b.dx + "px", ["--dy" as any]: b.dy + "px", ["--rot" as any]: b.rot + "deg" }}>
+                    <Face mood={b.mood} size={32} />
+                </span>
+            ))}
+        </div>
+    )
+}
+
+addPropertyControls(CbtDemo, {
+    phoneWidth: { type: ControlType.Number, title: "Phone width", defaultValue: 340, min: 260, max: 460, step: 10 },
+})
