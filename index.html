@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="description" content="Unknot is a journaling app for people who overthink. It asks one gentle question at a time, adapting to how you feel.">
 <meta name="theme-color" content="#020202">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fad311'/%3E%3Ccircle cx='24' cy='28' r='4' fill='%23020202'/%3E%3Ccircle cx='40' cy='28' r='4' fill='%23020202'/%3E%3Cpath d='M22 40q10 8 20 0' stroke='%23020202' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -33,23 +33,25 @@ img { max-width: 100%; }
   --font-brand: "Righteous", "Poppins", sans-serif;
   color-scheme: dark;
 }
-html, body { height: 100%; }
+html, body { height: 100%; overscroll-behavior: none; }
 body { background: #000; color: var(--fg); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--unsure); outline-offset: 2px; }
 
 .stage { min-height: 100%; display: grid; place-items: center; padding-block: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.device { position: relative; width: 420px; max-width: 100%; height: min(912px, calc(100vh - 48px)); background: var(--bg); border-radius: 48px; border: 1px solid #1d1d1d; box-shadow: 0 0 0 10px #0c0c0c, 0 30px 80px rgba(0,0,0,.6); overflow: hidden; }
+.device { position: relative; width: 420px; max-width: 100%; height: min(912px, calc(100vh - 48px)); height: min(912px, calc(100dvh - 48px)); background: var(--bg); border-radius: 48px; border: 1px solid #1d1d1d; box-shadow: 0 0 0 10px #0c0c0c, 0 30px 80px rgba(0,0,0,.6); overflow: hidden; }
 .statusbar { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px 0 32px; font: 600 16px/1 var(--font-head); flex: none; }
 .statusbar svg { display: block; }
 @media (max-width: 520px) {
   .stage { padding: 0; place-items: stretch; }
   .device { width: 100%; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
   .statusbar { display: none; }
+  #app { --sab: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--sab); }
+  #app.kb-open { --sab: 0px; padding-top: 0; }
 }
 
-#app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+#app { position: absolute; left: 0; right: 0; top: var(--vvt, 0px); bottom: var(--kb, 0px); display: flex; flex-direction: column; }
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; animation: enter .28s ease both; }
 @keyframes enter { from { opacity: .4; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .screen, .fade { animation: none !important; } }
@@ -182,13 +184,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .ed-moods.picked button[aria-pressed="true"] img { transform: scale(1.2); }
 .ed-write { margin-top: 30px; min-height: 200px; font-size: 15px; line-height: 1.75; color: #f2f2f2; }
 .ed-moods + .ed-write { margin-top: 36px; }
-.ed-art { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 420 / 358; pointer-events: none; z-index: 2; }
+.ed-art { position: absolute; left: 0; right: 0; bottom: calc(-1 * (var(--kb, 0px) + var(--sab, 0px))); aspect-ratio: 420 / 358; pointer-events: none; z-index: 2; }
 .ed-art img { width: 100%; height: 100%; display: block; }
-.ed-tools { position: absolute; left: 11.67%; width: 76.67%; bottom: 12%; aspect-ratio: 322 / 31; pointer-events: auto; }
-.ed-tools .tb { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: background .3s linear; }
 .ed-plus.on { background: #8b93b5; }
-.ed-stack { position: absolute; right: -6px; bottom: 54px; display: flex; flex-direction: column; gap: 10px; animation: enter .2s ease both; }
-.ed-stack button { width: 40px; height: 40px; border-radius: 50%; background: #1c1c1c; border: 1px solid #2c2c2c; display: grid; place-items: center; color: #fff; }
 .menu { position: absolute; top: 60px; right: 24px; width: 136px; border-radius: 14px; background: #161616; border: 1px solid #262626; padding: 4px; z-index: 15; animation: enter .15s ease both; }
 .menu button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 9px 8px; font: 500 13px var(--font-body); color: #e6e6e6; border-radius: 10px; }
 .menu button + button { border-top: 1px solid #222; border-radius: 0 0 10px 10px; }
@@ -219,7 +217,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .voice-stop span { width: 18px; height: 18px; border-radius: 4px; background: #fff; }
 
 /* mood after sharing (Figma 15 · Mood Check) */
-.af { display: flex; flex-direction: column; }
+.af { display: flex; flex-direction: column; text-align: center; }
+.af > .h1, .af > .lead { text-align: center; margin-left: auto; margin-right: auto; }
+.af-big { display: flex; flex-direction: column; align-items: center; }
+.af-big h2, .af-big p { max-width: 320px; }
 .af-stage { margin-top: auto; padding-top: 24px; }
 .af-big { text-align: center; margin-bottom: 40px; }
 .af-big img { width: 156px; height: 156px; }
@@ -356,15 +357,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .avatar-btn { position: relative; }
 .avatar-btn .badge { position: absolute; right: -6px; top: -2px; width: 18px; height: 20px; }
 .today .fab { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, #2c2c2c, #151515); border: 1px solid #333; }
-.home-comp { position: absolute; left: 50%; bottom: 85px; width: 248px; max-width: 70%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
+.home-body { display: flex; flex-direction: column; }
+.home-body > * { flex-shrink: 0; }
+.screen:has(> .nav) .body.home-body { padding-bottom: 85px; }
+.home-comp { position: relative; align-self: center; margin-top: auto; padding-top: 16px; width: 248px; max-width: 70%; height: auto; z-index: 4; pointer-events: none; }
 .screen:has(> .nav) .body { padding-bottom: 130px; }
 
 /* bottom nav: Figma Glass effect over #101010 at 20% */
 .nav { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 5; margin: 0; background: rgba(16,16,16,.2); border: 1px solid rgba(255,255,255,.10); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.45); }
 .nav button[aria-current="page"] { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); }
 
-/* journal editor: 1px letter spacing while typing */
-.ed-write, .ed-write::placeholder { letter-spacing: 1px; }
+/* 1px letter spacing on everything you type */
+.ed-write, .ed-write::placeholder, textarea, textarea::placeholder, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([data-otp]), input::placeholder { letter-spacing: 1px; }
+.rich h3 { letter-spacing: .5px; }
 
 /* settings (Figma Settings 01-10) */
 .st-top { flex: none; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; padding: 8px 24px 0; height: 56px; }
@@ -418,15 +423,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 
 /* editor: floating save check + formatting toolbar above the keyboard */
 .ed-top { gap: 12px; }
-.ed-check { position: absolute; right: 24px; bottom: calc(28px + var(--kb, 0px)); z-index: 8; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #050505; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,0,0,.5); transition: bottom .2s ease; }
+.ed-check { position: absolute; right: 24px; bottom: 28px; z-index: 8; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #050505; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,0,0,.5); transition: bottom .2s ease; }
 .ed-check svg { width: 26px; height: 26px; }
-.ed.typing .ed-check { bottom: calc(var(--kb, 0px) + 64px); }
-.ed-fmt { position: absolute; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 7; height: 52px; display: none; align-items: center; justify-content: space-around; padding: 0 8px; background: #111; border-top: 1px solid #262626; }
+.ed.typing .ed-check { bottom: 64px; }
+.ed.typing.panel-open .ed-check { bottom: 116px; }
+.ed-fmt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; height: 52px; display: none; align-items: center; gap: 6px; padding: 0 12px; background: #111; border-top: 1px solid #262626; }
 .ed.typing .ed-fmt { display: flex; animation: fmtIn .18s ease both; }
 @keyframes fmtIn { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
 .ed-fmt button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #e6e6e6; font: 700 16px var(--font-head); }
 .ed-fmt button[aria-pressed="true"] { background: #2a2a2a; color: #fff; }
 .ed-fmt svg { width: 20px; height: 20px; }
+.ed-fmt button[aria-expanded="true"] { background: #2a2a2a; }
+.tt { font: 600 18px/1 var(--font-head); letter-spacing: -1px; } .tt small { font-size: 12px; }
+.ed-panel { position: absolute; left: 0; right: 0; bottom: 52px; z-index: 7; height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: #161616; border-top: 1px solid #262626; overflow-x: auto; scrollbar-width: none; animation: fmtIn .16s ease both; }
+.ed-panel[hidden] { display: none; }
+.ed-panel button { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #e6e6e6; font: 700 16px var(--font-head); }
+.ed-panel button[aria-pressed="true"] { background: #2a2a2a; color: #fff; }
+.ed-panel svg { width: 20px; height: 20px; }
+.ed-panel .stk-btn img { width: 30px; height: 30px; }
+.rich img.ph { display: block; max-width: 100%; max-height: 320px; border-radius: 14px; margin: 10px 0; object-fit: cover; }
+.rich img.stk { display: inline-block; width: 56px; height: 56px; vertical-align: middle; margin: 4px 2px; }
 .ed.typing .ed-art { opacity: .25; }
 .ed-art { transition: opacity .2s; }
 .ed-write[contenteditable] { min-height: 200px; outline: none; white-space: pre-wrap; word-break: break-word; }
@@ -480,9 +496,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .add-fab svg { width: 22px; height: 22px; }
 
 /* reflection flow (Figma 08-16) */
-.rp-input { width: 100%; margin-top: 26px; background: none; border: 0; outline: none; color: #fff; font: 400 14px/1.6 var(--font-body); resize: none; min-height: 200px; padding: 0 0 12px; border-bottom: 1px solid #2a2a2a; }
-.rp-input::placeholder { color: #fff; }
-.rp-blobs { position: absolute; right: -29px; bottom: 0; width: 262px; pointer-events: none; }
+.rp-input { width: 100%; margin-top: 26px; background: none; border: 0; outline: none; color: #fff; font: 400 14px/1.6 var(--font-body); resize: none; min-height: 160px; padding: 0; border: 0; caret-color: #fff; }
+.rp-input::placeholder { color: #bbb7b9; opacity: 1; }
+.rp-blobs { position: absolute; right: -29px; bottom: calc(-1 * (var(--kb, 0px) + var(--sab, 0px))); width: 262px; pointer-events: none; }
 .chat { display: flex; flex-direction: column; gap: 22px; padding-top: 40px; }
 .bot { max-width: 300px; }
 .bot .who { font: 400 12px var(--font-body); color: #fff; margin-bottom: 6px; display: block; }
@@ -492,10 +508,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .me { align-self: flex-end; max-width: 230px; text-align: left; }
 .me .who { display: block; text-align: right; font: 400 12px var(--font-body); color: #fff; margin-bottom: 6px; }
 .me .bubble { font: 500 15px/1.45 var(--font-body); color: #e6e6e6; }
+.bot .typing-dots { display: flex; width: max-content; }
 .typing-dots { display: inline-flex; gap: 4px; padding: 14px 16px; border-radius: 16px; border: 1px solid #2f2f2f; }
 .typing-dots i { width: 6px; height: 6px; border-radius: 50%; background: #bbb; animation: vdot 1s ease-in-out infinite; }
 .typing-dots i:nth-child(2) { animation-delay: .15s; } .typing-dots i:nth-child(3) { animation-delay: .3s; }
-.composer { flex: none; margin: 8px 24px 26px; height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
+#chatBody { padding-bottom: 48px; }
+.chat-peek { position: absolute; left: 40px; bottom: 82px; width: 90px; height: 34px; z-index: 1; pointer-events: none; }
+.composer { position: relative; z-index: 2; flex: none; margin: 8px 24px 26px; height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
 .composer input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 500 16px var(--font-body); }
 .composer input::placeholder { color: #fff; }
 .composer button { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border-radius: 50%; }
@@ -586,9 +605,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .balloon { position: absolute; left: 5%; top: 67.98%; width: 25.71%; height: auto; animation: floatAway 2.8s cubic-bezier(.42, 0, 1, 1) .8s forwards; }
 @keyframes floatAway { to { transform: translateY(-646%); } }
 @media (prefers-reduced-motion: reduce) {
-  .screen.t-slide, .screen.t-fade-slow, .screen.t-dissolve, .caret, .balloon, .spinner, .voice-dots i, .voice-stop::before { animation: none !important; }
+  .screen.t-slide, .screen.t-fade-slow, .screen.t-dissolve { animation-duration: .01s !important; }
   .mood-chip, .today, .ed-row button { transition: none !important; }
-  .splash-word span { animation: none !important; opacity: 1 !important; transform: none !important; }
   .notif { animation: none !important; }
   .marquee-track.moving, .prompt-live span, .prompt-live i { transition: none !important; }
 }
@@ -719,7 +737,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 (() => {
 'use strict';
 const A = 'assets/';
-const ASSET_V = '9';
+const ASSET_V = '10';
 const MOODS = [
   { id: 'excited',     label: 'Excited',     chip: 'Excited',      long: "I'm excited",     feel: "You're feeling excited!",            color: '#fa0986', light: true,  score: 5 },
   { id: 'happy',       label: 'Happy',       chip: 'Happy',        long: "I'm happy",       feel: "You're feeling happy!",              color: '#fad311', light: true,  score: 4 },
@@ -779,7 +797,7 @@ const I = {
 /* ---------- storage (per viewer, may be unavailable) ---------- */
 const KEY = 'unknot.v1';
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return null; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { try { toast('This browser’s storage is full. Remove a photo or an old entry and try again.'); } catch (x) {} return false; } }
 
 function daysAgo(n, h = 21, m = 10) { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, m, 0, 0); return d.toISOString(); }
 function samples() {
@@ -805,7 +823,7 @@ const fmtDate = d => d.toLocaleDateString(undefined, { weekday: 'long', month: '
 const fmtTime = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-function titleOf(t) { const first = (t || '').split(/(?<=[?.!])\s/)[0].trim(); return first.length > 44 ? first.slice(0, 42).trim() + '…' : first; }
+function titleOf(t) { const m = (t || '').match(/^[\s\S]*?[?.!](?=\s|$)/); const first = (m ? m[0] : (t || '')).trim(); return first.length > 44 ? first.slice(0, 42).trim() + '…' : first; }
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 const sorted = () => [...S.entries].filter(e => !e.hidden && !e.archived).sort((a, b) => new Date(b.at) - new Date(a.at));
 const ST_DEFAULT = () => ({ plan: '', appLock: true, notifPrivacy: true, bio: true, lockAfter: '1m', reqHidden: true, reqExport: false, hiddenUnlock: true, theme: 'dark', weekStart: 'mon', dateFmt: 'DD/MM/YYYY', autoBackup: true, freq: 'weekly', lastBackup: daysAgo(1, 22, 0), google: true, apple: false, photo: null });
@@ -832,6 +850,7 @@ function toast(msg) { document.querySelectorAll('.toast').forEach(t => t.remove(
 let stack = [];
 let current = null;
 function go(name, params = {}, { replace = false, reset = false, anim = null } = {}) {
+  go.at = Date.now();
   if (reset) stack = []; else if (current && !replace) stack.push(current);
   current = { name, params, anim };
   render();
@@ -855,6 +874,7 @@ let CI = null;
 function startCheckIn(mood, fromHome = false) {
   const keep = CI && !CI.saved && CI.thought.trim() ? CI : null; // reopen an unsaved draft
   CI = keep || { mood: null, thought: '', answers: {}, friend: '', light: '', after: null };
+  if (keep) Object.assign(CI, { answers: {}, sentence: '', after: null, q1Shown: false, chatDone: false }); // a reopened draft starts its reflection fresh
   if (mood) CI.mood = mood; CI.moodFromHome = !!(fromHome && mood);
   go('editor', {}, { anim: 'dissolve' });
 }
@@ -1086,18 +1106,18 @@ const V = {
 
   home: () => { const now = new Date(); const hm = HOME.mood ? moodBy(HOME.mood) : null;
     return `<div class="screen">
-    <div class="body" style="padding-top:12px">
+    <div class="body home-body" style="padding-top:12px">
       <div class="greet"><div><div class="small">${fmtDate(now)}</div><h1 class="h2" style="margin-top:4px">${greeting()}, ${esc(S.name || 'friend')}</h1></div><button class="avatar-btn" data-act="toReminders" aria-label="Reminders"><img src="${A}avatar.svg" alt="" width="50" height="52"><img class="badge" src="${A}bell.svg" alt="" width="18" height="20"></button></div>
       <div class="section-label" style="font-weight:500;color:#d6d6d6;margin-top:40px">How are you feeling today ?</div>
       <div class="mood-row ${hm ? 'picked' : ''}" role="radiogroup" aria-label="How are you feeling today">${MOODS.map(x => `<button class="mood-chip" role="radio" aria-checked="${HOME.mood === x.id}" data-hmood="${x.id}"><img src="${face(x.id)}" alt="" width="40" height="40"><span>${x.chip}</span></button>`).join('')}</div>
-      <button class="today ${hm ? 'on' : ''}" data-act="openEditor" style="--bar:#fad311;margin-top:72px" aria-label="Write today's entry">
+      <button class="today ${hm ? 'on' : ''}" data-act="openEditor" style="--bar:#fad311;margin-top:clamp(28px, 8dvh, 72px)" aria-label="Write today's entry">
         <span class="eyebrow">Today, in Your Words</span>
         <span class="h3 today-title">${hm ? hm.feel : 'Write the thought before it loops.'}</span>
         <span class="small" style="font-size:12px">Put it into words, just as it feels right now.</span>
         <span class="fab" aria-hidden="true">${I.plus}</span>
       </button>
+      <img class="home-comp" src="${A}companion.svg" width="248" height="169" alt="A group of colourful blob characters">
     </div>
-    <img class="home-comp" src="${A}companion.svg" width="248" height="169" alt="A group of colourful blob characters">
     ${nav('home')}
   </div>`; },
 
@@ -1189,15 +1209,16 @@ const V = {
       </div>` : `<div id="thought" class="write ed-write rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your entry" data-ph="Say as much or as little as you want...">${CI.html ? cleanHtml(CI.html) : esc(CI.thought).replace(/\n/g, '<br>')}</div>`}
     </div>
     ${voice ? '' : `<div class="ed-art" aria-hidden="true"><img src="${A}editor-art.svg" alt="" width="420" height="358"></div>
-    <div class="ed-fmt" role="toolbar" aria-label="Formatting">
-      <button data-fmt="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
-      <button data-fmt="italic" aria-label="Italic" aria-pressed="false"><i style="font-family:var(--font-accent)">I</i></button>
-      <button data-fmt="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
-      <button data-fmt="h3" aria-label="Heading">H</button>
-      <button data-fmt="insertUnorderedList" aria-label="Bulleted list">${I.list}</button>
-      <button data-fmt="insertOrderedList" aria-label="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><text x="2" y="8.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="2" y="14.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="2" y="20.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">3</text></svg></button>
-      <button data-fmt="blockquote" aria-label="Quote"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17h4l2-4V7H5v6h3zm8 0h4l2-4V7h-6v6h3z"/></svg></button>
+    <div class="ed-panel" id="edPanel" hidden></div>
+    <div class="ed-fmt" role="toolbar" aria-label="Editor tools">
+      <button data-tool="text" aria-label="Text formatting" aria-expanded="false"><span class="tt">T<small>T</small></span></button>
+      <button data-tool="camera" aria-label="Take a photo">${I.camera}</button>
+      <button data-tool="photos" aria-label="Add photos from your album">${I.image}</button>
+      <button data-tool="sticker" aria-label="Add a sticker" aria-expanded="false">${I.sticker}</button>
+      <span style="flex:1"></span>
       <button data-fmt="done" aria-label="Hide keyboard">${I.kbdown}</button>
+      <input type="file" id="edCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="edPhotos" accept="image/*" multiple hidden>
     </div>`}
     <button class="ed-check" data-act="edSave" aria-label="Save entry">${I.check}</button>
   </div>`; },
@@ -1207,7 +1228,7 @@ const V = {
     <div class="body" style="position:relative">
       <h1 class="h1" style="font-size:24px;margin-top:40px">What's that one sentence bothering you the most?</h1>
       <label for="promptIn" style="position:absolute;left:-9999px">The sentence bothering you most</label>
-      <textarea id="promptIn" class="rp-input" placeholder="Type here...">${esc(CI.sentence ?? titleOf(CI.thought))}</textarea>
+      <textarea id="promptIn" class="rp-input" placeholder="Type here..." rows="3">${esc(CI.sentence || '')}</textarea>
     </div>
     <img class="rp-blobs" src="${A}prompt-blobs.svg" width="262" height="213" alt="">
     <button class="ed-check" data-act="promptNext" aria-label="Continue">${I.check}</button>
@@ -1225,13 +1246,16 @@ const V = {
   chat: ({ typing }) => { const a = CI.answers || {}; const q1 = ['Why does this feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'], q2 = ['Could there be another side to this?', 'Think of a way this thought might not be entirely true, or what someone who cares about you might say.'];
     const msg = (q) => `<div class="bot"><span class="who">unknot</span><div class="bubble"><b>${q[0]}</b><span>${q[1]}</span></div></div>`;
     const me = t => `<div class="me"><span class="who">You</span><div class="bubble">${esc(t)}</div></div>`;
+    const dots = '<div class="bot"><span class="who">unknot</span><div class="typing-dots" role="status" aria-label="unknot is typing"><i></i><i></i><i></i></div></div>';
+    const busy = typing || !CI.q1Shown || (a.notFit && !CI.chatDone);
     return `<div class="screen">
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
     <div class="body" id="chatBody">
       <h1 class="h2" style="margin-top:24px;color:#f5f2ed">Sitting with this thought</h1>
-      <div class="chat" aria-live="polite">${msg(q1)}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && !typing ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${typing ? '<div class="typing-dots" aria-label="unknot is typing"><i></i><i></i><i></i></div>' : ''}</div>
+      <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? msg(['Thank you for staying with it.', 'Let’s notice how you feel now.']) : ''}${typing || !CI.q1Shown ? dots : ''}</div>
     </div>
-    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit ? 'disabled' : ''}><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" aria-label="Send">${I.send}</button></form>
+    <img class="chat-peek" src="${A}chat-peek.svg" width="90" height="34" alt="">
+    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" aria-label="Send">${I.send}</button></form>
   </div>`; },
 
   affirm: () => `<div class="screen">
@@ -1575,9 +1599,21 @@ const V = {
   </div>`; },
 };
 
-const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'DIV', 'P', 'H3', 'BLOCKQUOTE']);
-function cleanHtml(html) { const t = document.createElement('template'); t.innerHTML = html || ''; t.content.querySelectorAll('script,style,iframe,object,embed,img,svg,video,audio').forEach(n => n.remove());
-  [...t.content.querySelectorAll('*')].reverse().forEach(n => { if (!ALLOWED_TAGS.has(n.tagName)) n.replaceWith(...n.childNodes); else [...n.attributes].forEach(a => n.removeAttribute(a.name)); }); return t.innerHTML; }
+const FMT_BTNS = `<button data-fmt="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
+      <button data-fmt="italic" aria-label="Italic" aria-pressed="false"><i style="font-family:var(--font-accent)">I</i></button>
+      <button data-fmt="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+      <button data-fmt="h3" aria-label="Heading">H</button>
+      <button data-fmt="insertUnorderedList" aria-label="Bulleted list">${I.list}</button>
+      <button data-fmt="insertOrderedList" aria-label="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><text x="2" y="8.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="2" y="14.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="2" y="20.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">3</text></svg></button>
+      <button data-fmt="blockquote" aria-label="Quote"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17h4l2-4V7H5v6h3zm8 0h4l2-4V7h-6v6h3z"/></svg></button>`;
+const STICKERS = ['excited', 'happy', 'unsure', 'sad', 'overwhelmed', 'angry'];
+// downscale a picked photo so entries stay small enough for this browser's storage
+function shrinkImage(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = () => { const img = new Image(); img.onerror = rej; img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; img.src = r.result; }; r.readAsDataURL(file); }); }
+const SAFE_IMG = /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|assets\/face-[a-z]+\.svg(\?v=\d+)?)$/;
+const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'DIV', 'P', 'H3', 'BLOCKQUOTE', 'IMG']);
+function cleanHtml(html) { const t = document.createElement('template'); t.innerHTML = html || ''; t.content.querySelectorAll('script,style,iframe,object,embed,svg,video,audio').forEach(n => n.remove());
+  t.content.querySelectorAll('img').forEach(n => { const src = n.getAttribute('src') || '', cls = n.classList.contains('stk') ? 'stk' : 'ph'; if (!SAFE_IMG.test(src)) return n.remove(); [...n.attributes].forEach(a => n.removeAttribute(a.name)); n.setAttribute('src', src); n.setAttribute('class', cls); n.setAttribute('alt', cls === 'stk' ? 'Sticker' : 'Photo'); });
+  [...t.content.querySelectorAll('*')].reverse().forEach(n => { if (!ALLOWED_TAGS.has(n.tagName)) n.replaceWith(...n.childNodes); else if (n.tagName !== 'IMG') [...n.attributes].forEach(a => n.removeAttribute(a.name)); }); return t.innerHTML; }
 const richOf = e => e.html ? cleanHtml(e.html) : esc(e.thought).replace(/\n/g, '<br>');
 const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const longOrd = d => `${d.toLocaleDateString('en-GB', { month: 'long' })} ${ordinal(d.getDate())}, ${d.getFullYear()}`;
@@ -1647,7 +1683,6 @@ const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 let motionTimers = [];
 function startMotion() {
   motionTimers.forEach(clearInterval); motionTimers = [];
-  if (reduceMotion()) return;
   // Feature chips: hold 800ms, slide one chip left over 400ms ease-in, loop
   const track = $app.querySelector('.marquee-track');
   if (track) motionTimers.push(setInterval(() => {
@@ -1689,7 +1724,10 @@ function entryMenu(card) {
 }
 
 /* keyboard height for the formatting toolbar (iOS visual viewport; Android resizes the layout) */
-(function () { const vv = window.visualViewport; if (!vv) return; const kb = () => { const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); $app.style.setProperty('--kb', (h > 80 ? h : 0) + 'px'); }; vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); })();
+(function () { const vv = window.visualViewport; if (!vv) return; const phone = matchMedia('(max-width: 520px)');
+  const kb = () => { const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); const on = phone.matches && h > 80 && vv.scale < 1.05;
+    $app.style.setProperty('--kb', (on ? h : 0) + 'px'); $app.style.setProperty('--vvt', (on ? vv.offsetTop : 0) + 'px'); $app.classList.toggle('kb-open', on); };
+  vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); kb(); })();
 
 /* ---------- interactions ---------- */
 function sheet(html) { const d = document.createElement('div'); d.className = 'scrim'; d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); const f = d.querySelector('button'); if (f) f.focus(); return d; }
@@ -1725,17 +1763,36 @@ function bind(p) {
   const ed = $app.querySelector('#thought[contenteditable]');
   if (ed) {
     const scr = $app.querySelector('.ed');
-    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li')) ed.innerHTML = ''; CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); });
+    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li,img')) ed.innerHTML = ''; CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); });
+    ed.addEventListener('paste', e => { const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (t == null) return; e.preventDefault(); document.execCommand('insertText', false, t); });
     ed.addEventListener('focus', () => scr.classList.add('typing'));
-    ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed) scr.classList.remove('typing'); }, 120));
+    ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed && !scr.contains(document.activeElement)) { scr.classList.remove('typing'); scr.classList.remove('panel-open'); const pn = $app.querySelector('#edPanel'); if (pn) { pn.hidden = true; pn.innerHTML = ''; } } }, 120));
     const syncFmt = () => $app.querySelectorAll('[data-fmt]').forEach(b => { const f = b.dataset.fmt; if (['bold', 'italic', 'underline'].includes(f)) { try { b.setAttribute('aria-pressed', document.queryCommandState(f)); } catch (e) {} } });
     document.removeEventListener('selectionchange', bind.sync || (() => {})); bind.sync = syncFmt; document.addEventListener('selectionchange', syncFmt);
-    $app.querySelectorAll('[data-fmt]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const f = b.dataset.fmt;
-      if (f === 'done') { ed.blur(); return; }
+    const panel = $app.querySelector('#edPanel');
+    let savedRange = null; const keepRange = () => { const sel = getSelection(); if (sel.rangeCount && ed.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange(); };
+    ed.addEventListener('keyup', keepRange); ed.addEventListener('mouseup', keepRange); ed.addEventListener('touchend', keepRange);
+    const insert = html => { ed.focus(); const sel = getSelection(); if (savedRange) { sel.removeAllRanges(); sel.addRange(savedRange); } else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+      if (!document.execCommand('insertHTML', false, html)) ed.insertAdjacentHTML('beforeend', html); keepRange(); ed.dispatchEvent(new Event('input')); };
+    const wireFmt = root => root.querySelectorAll('[data-fmt]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const f = b.dataset.fmt;
+      if (f === 'done') { closePanel(); ed.blur(); return; }
       ed.focus();
       if (f === 'h3' || f === 'blockquote') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); document.execCommand('formatBlock', false, cur === f ? 'div' : f); }
       else document.execCommand(f, false, null);
       ed.dispatchEvent(new Event('input')); syncFmt(); }); });
+    const closePanel = () => { panel.hidden = true; panel.innerHTML = ''; scr.classList.remove('panel-open'); $app.querySelectorAll('[data-tool][aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'false')); };
+    const openPanel = (kind, btn) => { const was = btn.getAttribute('aria-expanded') === 'true'; closePanel(); if (was) return;
+      panel.innerHTML = kind === 'text' ? FMT_BTNS : STICKERS.map(m => `<button class="stk-btn" data-stk="${m}" aria-label="${moodBy(m).label} sticker"><img src="${face(m)}?v=${ASSET_V}" alt=""></button>`).join('');
+      panel.setAttribute('aria-label', kind === 'text' ? 'Text formatting' : 'Stickers'); panel.setAttribute('role', 'toolbar'); panel.hidden = false; scr.classList.add('panel-open'); btn.setAttribute('aria-expanded', 'true');
+      if (kind === 'text') { wireFmt(panel); syncFmt(); }
+      panel.querySelectorAll('[data-stk]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => insert(`<img class="stk" src="${face(b.dataset.stk)}" alt="Sticker">`)); }); };
+    wireFmt($app.querySelector('.ed-fmt'));
+    const pick = async inpEl => { const files = [...(inpEl.files || [])].slice(0, 4); inpEl.value = ''; for (const f of files) { try { insert(`<img class="ph" src="${await shrinkImage(f)}" alt="Photo">`); } catch (e) { toast('That photo couldn’t be added'); } } };
+    const cam = $app.querySelector('#edCam'), pho = $app.querySelector('#edPhotos');
+    cam.addEventListener('change', () => pick(cam)); pho.addEventListener('change', () => pick(pho));
+    $app.querySelectorAll('[data-tool]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const t = b.dataset.tool; keepRange();
+      if (t === 'text' || t === 'sticker') return openPanel(t, b);
+      closePanel(); (t === 'camera' ? cam : pho).click(); }); });
     if (!matchMedia('(hover: none)').matches) setTimeout(() => { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }, 60);
   }
   // reflection prompt + chat
@@ -1743,9 +1800,12 @@ function bind(p) {
   const cf = $app.querySelector('#chatForm');
   if (cf) { const inp = cf.querySelector('#chatIn'); const cb = $app.querySelector('#chatBody'); cb.scrollTop = cb.scrollHeight;
     if (!inp.disabled && !matchMedia('(hover: none)').matches) setTimeout(() => inp.focus(), 60);
-    cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (!v) return; CI.answers = CI.answers || {};
-      if (!CI.answers.feelTrue) { CI.answers.feelTrue = v; current.params = { typing: true }; render(); setTimeout(() => { if (current.name === 'chat') { current.params = {}; render(); } }, 900); }
-      else { CI.answers.notFit = v; current.params = {}; render(); setTimeout(() => { if (current.name === 'chat') nextStep('chat'); }, 900); } }); }
+    const here = current, later = (ms, fn) => setTimeout(() => { if (current === here) fn(); }, reduceMotion() ? Math.min(ms, 600) : ms);
+    if (!CI.q1Shown) later(1300, () => { CI.q1Shown = true; render(); });
+    else if (CI.answers && CI.answers.notFit && !CI.chatDone) later(1500, () => { CI.chatDone = true; render(); later(2200, () => nextStep('chat')); });
+    cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (!v || current.params.typing || !CI.q1Shown || (CI.answers && CI.answers.notFit)) return; CI.answers = CI.answers || {};
+      if (!CI.answers.feelTrue) { CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
+      else { CI.answers.notFit = v; current.params = {}; render(); } }); }
   if (current.name === 'rloading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'rloading') go('chat', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
   // my journal: search box, long-press / right-click actions
   const jq = $app.querySelector('#jrQ'); if (jq) { jq.addEventListener('input', () => { const pos = jq.selectionStart; current.params = { ...current.params, q: jq.value }; render(); const n = $app.querySelector('#jrQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }
@@ -1793,7 +1853,7 @@ function bind(p) {
   const prof = $app.querySelector('#profName');
   if (prof) prof.addEventListener('change', () => { const v = prof.value.trim(); if (v) { S.name = v; save(); toast('Name updated'); render(); } else prof.value = S.name; });
 
-  on('[data-act]', (el, ev) => { ev.stopPropagation(); act(el.dataset.act, el); });
+  on('[data-act]', (el, ev) => { ev.stopPropagation(); if (Date.now() - (go.at || 0) < 350) return; act(el.dataset.act, el); }); // ignore the second tap of a quick double tap that lands on the next screen
   const sp = $app.querySelector('.splash'); if (sp) sp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') act('splashNext'); });
 
   if (current.name === 'splash') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'splash') act('splashNext'); }, 2300); }
@@ -1811,7 +1871,7 @@ function act(a, el) {
       if (!CI.thought.trim()) { toast('Write a few words first'); return; }
       if (CI.editId) { const e = S.entries.find(x => x.id === CI.editId); if (e) { e.thought = CI.thought.trim(); e.html = cleanHtml(CI.html || ''); e.mood = CI.mood; if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav !== undefined) e.fav = CI.fav; save(); } CI = null; toast('Changes saved'); return back(); }
       return nextStep('editor'); }
-    case 'promptNext': CI.sentence = ($app.querySelector('#promptIn').value || '').trim(); return nextStep('prompt');
+    case 'promptNext': CI.sentence = ($app.querySelector('#promptIn').value || '').trim() || titleOf(CI.thought); return nextStep('prompt');
     case 'finishReflect': return finishCheckIn();
     case 'jrView': current.params = { view: el.dataset.v }; return render();
     case 'jrSearch': current.params = { ...current.params, search: !current.params.search, q: '' }; render(); { const n = $app.querySelector('#jrQ'); if (n) n.focus(); } return;
@@ -1819,11 +1879,6 @@ function act(a, el) {
     case 'jrDay': current.params = { ...current.params, sel: el.dataset.d }; return render();
     case 'jrWeek': { const d = current.params.sel ? new Date(current.params.sel) : new Date(); d.setDate(d.getDate() + +el.dataset.d); current.params = { ...current.params, sel: d.toISOString() }; return render(); }
     case 'edLock': CI.locked = !CI.locked; el.classList.toggle('on', CI.locked); el.setAttribute('aria-pressed', CI.locked); return toast(CI.locked ? 'This entry will go to Hidden journals' : 'Entry won’t be hidden');
-    case 'edTool': return toast('Adding images and stickers isn’t in this preview yet');
-    case 'edPlus': { const tools = el.parentElement; const open = tools.querySelector('.ed-stack'); if (open) { open.remove(); el.setAttribute('aria-expanded', 'false'); return; }
-      const st = document.createElement('div'); st.className = 'ed-stack'; st.innerHTML = `<button data-x aria-label="Add image">${I.image}</button><button data-x aria-label="Add sticker">${I.sticker}</button><button data-x aria-label="Take a photo">${I.camera}</button>`;
-      st.querySelectorAll('[data-x]').forEach(b => b.onclick = () => toast('Adding images and stickers isn’t in this preview yet'));
-      el.insertAdjacentElement('beforebegin', st); st.style.left = 'auto'; el.setAttribute('aria-expanded', 'true'); return; }
     case 'edMenu': { const scr = $app.querySelector('.screen'); const old = scr.querySelector('.menu'); if (old) { old.remove(); return; }
       const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
       m.innerHTML = `<button role="menuitem" data-m="fav">${CI.fav ? 'Favourited' : 'Favourite'} ${I.heart}</button><button role="menuitem" data-m="arc">Archive ${I.archive}</button><button role="menuitem" class="danger" data-m="del">Delete ${I.trash.replace('<svg', '<svg width="18" height="18"')}</button>`;
@@ -1944,7 +1999,7 @@ function act(a, el) {
     case 'clearSamples': { const n = S.entries.filter(e => e.sample).length; if (!n) return toast('No sample entries left'); S.entries = S.entries.filter(e => !e.sample); save(); render(); return toast(`Removed ${n} sample entries`); }
     case 'askReset': { const d = sheet(`<h2 class="h3">Start over?</h2><p class="small" style="font-size:14px;margin-top:6px">This clears your entries and name from this browser.</p><div class="row"><button class="btn" data-x="keep">Cancel</button><button class="btn danger" data-x="reset">Start over</button></div>`);
       d.querySelector('[data-x="keep"]').onclick = () => d.remove();
-      d.querySelector('[data-x="reset"]').onclick = () => { S = fresh(); ensureSettings(); save(); d.remove(); go('splash', {}, { reset: true }); };
+      d.querySelector('[data-x="reset"]').onclick = () => { HOME.mood = null; CI = null; S = fresh(); ensureSettings(); save(); d.remove(); go('splash', {}, { reset: true }); };
       return; }
   }
 }

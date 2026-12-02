@@ -9,7 +9,7 @@ g, path { transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes o1tagA { 0% { translate: 0 0; } 37.413% { translate: -1.26px 8.91px; } 67.784% { translate: -.7px 4.95px; } 100% { translate: -.7px 4.95px; } }
 [id="Emotion tag / Overwhelmed"] { animation: o1tagB 3.579s linear infinite; }
 @keyframes o1tagB { 0% { translate: 0 0; } 40.263% { translate: -.84px -5.94px; } 100% { translate: -.14px -.99px; } }
- @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+</style>
 <g id="B2C">
 <g id="onboarding">
 <g id="Onboarding / 01 &#226;&#128;&#148; Welcome">

@@ -4,7 +4,7 @@
 [id="Purple character / Alternate eyes (hidden)"] { opacity: 0; animation: msOpen 4.8s steps(1, end) infinite; }
 @keyframes msClosed { 0% { opacity: 1; } 50% { opacity: 0; } 66.7% { opacity: 1; } 70.8% { opacity: 0; } 75% { opacity: 1; } }
 @keyframes msOpen { 0% { opacity: 0; } 50% { opacity: 1; } 66.7% { opacity: 0; } 70.8% { opacity: 1; } 75% { opacity: 0; } }
- @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+</style>
 <g id="B2C">
 <g id="splash">
 <g id="Onboarding / Make space" clip-path="url(#clip0_4271_8091)">
