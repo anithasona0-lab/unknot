@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="Unknot is a journaling app for people who overthink. It asks one gentle question at a time, adapting to how you feel.">
 <meta name="theme-color" content="#020202">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fad311'/%3E%3Ccircle cx='24' cy='28' r='4' fill='%23020202'/%3E%3Ccircle cx='40' cy='28' r='4' fill='%23020202'/%3E%3Cpath d='M22 40q10 8 20 0' stroke='%23020202' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -416,6 +416,106 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .st-body { padding-bottom: 28px; }
 .screen:has(> .nav) .body.st-body { padding-bottom: 130px; }
 
+/* editor: floating save check + formatting toolbar above the keyboard */
+.ed-top { gap: 12px; }
+.ed-check { position: absolute; right: 24px; bottom: calc(28px + var(--kb, 0px)); z-index: 8; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #050505; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,0,0,.5); transition: bottom .2s ease; }
+.ed-check svg { width: 26px; height: 26px; }
+.ed.typing .ed-check { bottom: calc(var(--kb, 0px) + 64px); }
+.ed-fmt { position: absolute; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 7; height: 52px; display: none; align-items: center; justify-content: space-around; padding: 0 8px; background: #111; border-top: 1px solid #262626; }
+.ed.typing .ed-fmt { display: flex; animation: fmtIn .18s ease both; }
+@keyframes fmtIn { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.ed-fmt button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #e6e6e6; font: 700 16px var(--font-head); }
+.ed-fmt button[aria-pressed="true"] { background: #2a2a2a; color: #fff; }
+.ed-fmt svg { width: 20px; height: 20px; }
+.ed.typing .ed-art { opacity: .25; }
+.ed-art { transition: opacity .2s; }
+.ed-write[contenteditable] { min-height: 200px; outline: none; white-space: pre-wrap; word-break: break-word; }
+.ed-write[contenteditable]:empty::before { content: attr(data-ph); color: #6f6b6d; font-weight: 300; }
+.rich h3 { font: 600 18px/1.4 var(--font-head); margin: 10px 0 4px; letter-spacing: 0; }
+.rich ul, .rich ol { margin: 6px 0; padding-left: 22px; }
+.rich blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #7158dd; color: #e3c4e3; }
+.rich p, .rich div { margin: 0; }
+
+/* my journal (Figma 20-22) */
+.jr-head { position: relative; text-align: center; }
+.jr-tools { position: absolute; right: 0; top: -44px; display: flex; gap: 8px; }
+.jr-switch { display: flex; justify-content: flex-end; margin-top: 18px; }
+.jr-switch div { display: inline-flex; gap: 2px; padding: 3px; border-radius: 18px; background: #151515; }
+.jr-switch button { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #9b9b9b; }
+.jr-switch button[aria-pressed="true"] { background: #fff; color: #000; }
+.jr-switch svg { width: 16px; height: 16px; }
+.jr-search { margin-top: 14px; display: flex; align-items: center; gap: 8px; border-radius: 14px; background: #121212; border: 1px solid #222; padding: 0 12px; }
+.jr-search input { flex: 1; background: none; border: 0; outline: none; color: #fff; font: 500 15px var(--font-body); padding: 12px 0; }
+.lcard { position: relative; width: 100%; text-align: left; padding: 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #1e1e1e; display: flex; flex-direction: column; gap: 4px; transition: opacity .2s, background .2s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lcard b { font: 600 16px/1.35 var(--font-head); color: #fff; padding-right: 22px; }
+.lcard .pv { font: 400 12px/1.5 var(--font-body); color: #a3a3a3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.lcard time { font: 400 12px var(--font-body); color: #8c8c8c; margin-top: 6px; }
+.lcard .fav { position: absolute; right: 16px; top: 18px; color: #fa0986; }
+.lcard .fav svg { width: 16px; height: 16px; }
+.lcard.mood { background: #0f0f0f; border: 0; border-left: 2px solid var(--c); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); padding: 18px 18px 16px 20px; }
+.lcard.mood b { display: flex; align-items: center; gap: 10px; }
+.lcard.mood b::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); flex: none; }
+.lcard.mood .pv { font-size: 14px; color: #e6e6e6; -webkit-line-clamp: 2; margin-top: 6px; }
+.lcard.mood time { align-self: flex-end; }
+.lcard .shiftmini { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; color: #8c8c8c; }
+.lcard .shiftmini img { width: 22px; height: 22px; }
+.jr-list .entries { gap: 14px; }
+.lifted { background: #2c2c2c !important; z-index: 12; }
+.jr-dim { position: absolute; inset: 0; background: rgba(0,0,0,.6); z-index: 11; }
+.jr-menu { position: absolute; z-index: 13; width: 136px; border-radius: 12px; background: #161616; border: 1px solid #262626; padding: 4px; animation: enter .15s ease both; }
+.jr-menu button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px; font: 500 14px var(--font-body); color: #e6e6e6; }
+.jr-menu button + button { border-top: 1px solid #222; }
+.jr-menu .danger { color: #dc2626; }
+.jr-menu svg { width: 16px; height: 16px; }
+.wk-date { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; font: 400 16px var(--font-body); color: #e6e6e6; }
+.wk-date button { width: 28px; height: 28px; display: grid; place-items: center; color: #8c8c8c; }
+.wk-date svg { width: 16px; height: 16px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 12px; padding-bottom: 14px; border-bottom: 1px solid #3a3a3a; }
+.week .wd { font: 400 14px var(--font-body); color: #fff; padding-bottom: 12px; }
+.week button { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto; font: 400 14px var(--font-body); color: #fff; position: relative; }
+.week button[aria-pressed="true"] { background: #3d3d3d; }
+.week button.has::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--c); transform: translateX(-50%); }
+.add-fab { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 26px auto 0; font: 400 10px var(--font-body); color: #888; }
+.add-fab span { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, #2c2c2c, #151515); border: 1px solid #333; display: grid; place-items: center; color: #fff; }
+.add-fab svg { width: 22px; height: 22px; }
+
+/* reflection flow (Figma 08-16) */
+.rp-input { width: 100%; margin-top: 26px; background: none; border: 0; outline: none; color: #fff; font: 400 14px/1.6 var(--font-body); resize: none; min-height: 200px; padding: 0 0 12px; border-bottom: 1px solid #2a2a2a; }
+.rp-input::placeholder { color: #fff; }
+.rp-blobs { position: absolute; right: -29px; bottom: 0; width: 262px; pointer-events: none; }
+.chat { display: flex; flex-direction: column; gap: 22px; padding-top: 40px; }
+.bot { max-width: 300px; }
+.bot .who { font: 400 12px var(--font-body); color: #fff; margin-bottom: 6px; display: block; }
+.bubble { border-radius: 16px; border: 1px solid #2f2f2f; background: linear-gradient(160deg, #161616, #0b0b0b); padding: 14px 16px; }
+.bubble b { display: block; font: 500 16px/1.4 var(--font-head); color: #f8f7f7; }
+.bubble span { display: block; margin-top: 6px; font: 400 13px/1.45 var(--font-body); color: #bbb7b9; }
+.me { align-self: flex-end; max-width: 230px; text-align: left; }
+.me .who { display: block; text-align: right; font: 400 12px var(--font-body); color: #fff; margin-bottom: 6px; }
+.me .bubble { font: 500 15px/1.45 var(--font-body); color: #e6e6e6; }
+.typing-dots { display: inline-flex; gap: 4px; padding: 14px 16px; border-radius: 16px; border: 1px solid #2f2f2f; }
+.typing-dots i { width: 6px; height: 6px; border-radius: 50%; background: #bbb; animation: vdot 1s ease-in-out infinite; }
+.typing-dots i:nth-child(2) { animation-delay: .15s; } .typing-dots i:nth-child(3) { animation-delay: .3s; }
+.composer { flex: none; margin: 8px 24px 26px; height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
+.composer input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 500 16px var(--font-body); }
+.composer input::placeholder { color: #fff; }
+.composer button { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border-radius: 50%; }
+.composer svg { width: 22px; height: 22px; }
+.af-wrap { position: relative; height: 470px; margin-top: 20px; }
+.af-glow { position: absolute; left: 50%; top: 0; width: 276px; transform: translateX(-50%); opacity: .9; }
+.af-sun { position: absolute; right: 10px; top: 18px; width: 209px; transform: rotate(1.8deg); }
+.af-back { position: absolute; left: 14px; right: 2px; top: 165px; height: 274px; border-radius: 26px; background: #0b5a62; transform: rotate(-3deg); }
+.af-card { position: absolute; left: 11px; right: 14px; top: 142px; padding: 26px 24px 28px; border-radius: 26px; background: #2cc3cc; color: #031f23; transform: rotate(2deg); }
+.af-card .eb { display: flex; align-items: center; gap: 8px; font: 500 12px var(--font-body); color: #0b4a50; }
+.af-card .eb::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #04282c; }
+.af-card h2 { margin: 12px 0 0; font: 700 24px/1.3 var(--font-head); color: #031f23; }
+.af-card p { margin: 10px 0 0; font: 500 14px/1.6 var(--font-body); color: #0a3a40; }
+.af-card .save { margin: 22px auto 0; display: block; width: 223px; height: 49px; border-radius: 31px; background: #04282c; color: #fff; font: 600 16px var(--font-body); }
+.af-card .x { position: absolute; right: 18px; top: 16px; width: 28px; height: 28px; display: grid; place-items: center; color: #0b4a50; }
+.cal-card-wrap { margin-top: 22px; }
+.rp-input:focus-visible { outline: none; border-bottom-color: #fff; }
+.lcard.mood:has(.shiftmini) .pv, .lcard.mood:has(.shiftmini) b { padding-right: 70px; }
+.screen:has(> .nav) .body:has(.add-fab) { padding-bottom: 150px; }
+
 /* bottom nav */
 .nav { flex: none; margin: 0 24px 22px; height: 72px; border-radius: 36px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; backdrop-filter: blur(10px); }
 .nav button { border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 11px var(--font-body); }
@@ -603,6 +703,14 @@ const I = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
   shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 20.5 21 12 3.5 3.5 6 12z"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  kbdown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M8 11.5h8M9 19l3 2 3-2"/></svg>',
   mic: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
 };
 
@@ -689,7 +797,7 @@ function startCheckIn(mood, fromHome = false) {
   go('editor', {}, { anim: 'dissolve' });
 }
 const OB_STEPS = ['intentions', 'mood', 'write', 'perspective', 'friend'];
-function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'feelTrue', 'notFit', 'perspective', 'friend', 'after']; }
+function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'prompt', 'rloading', 'chat', 'after', 'affirm']; }
 const stepOf = n => CI && CI.ob ? { step: OB_STEPS.indexOf(n) + 1, total: 7 } : { step: flowSteps().indexOf(n), total: flowSteps().length - 1 };
 const AUTH = { email: '', pass: null }; // kept in memory only, never stored
 const REM_DEFAULT = () => ({ on: true, smart: true, hour: 9, min: 0, pm: false, days: [0, 1, 2, 3, 4, 5, 6], style: 'soft' });
@@ -697,9 +805,11 @@ const edDate = () => { const d = new Date(); return `${d.getDate()} ${d.toLocale
 function nextStep(from) { const s = flowSteps(); const i = s.indexOf(from); if (i < s.length - 1) go(s[i + 1], {}, { anim: 'slide' }); else finishCheckIn(); }
 function finishCheckIn() {
   const e = { id: 'e' + Date.now(), at: new Date().toISOString(), mood: CI.mood, thought: CI.thought.trim(), after: CI.after };
+  if (CI.html) e.html = cleanHtml(CI.html); if (CI.sentence) e.sentence = CI.sentence.trim();
   if (CI.ob) { e.friend = CI.friend.trim(); } else if (moodBy(CI.mood).light) e.light = CI.light.trim(); else { e.answers = { feelTrue: (CI.answers.feelTrue || '').trim(), notFit: (CI.answers.notFit || '').trim() }; e.friend = CI.friend.trim(); }
   if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav) e.fav = true;
   S.entries.push(e); save(); CI.saved = e.id;
+  if (!CI.ob && !moodBy(CI.mood).light) { CI = null; go('home', {}, { reset: true }); return toast('Saved to your journal'); }
   go('loading', {}, { replace: true });
 }
 
@@ -998,11 +1108,10 @@ const V = {
     <div class="foot"><button class="btn" data-act="afterNext" ${CI.after ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
 
-  editor: ({ voice }) => { const showPicker = !CI.moodFromHome; const has = CI.thought.trim(); return `<div class="screen ed">
+  editor: ({ voice }) => { const showPicker = !CI.moodFromHome; return `<div class="screen ed">
     <div class="ed-top">
-      <button class="round backbtn" data-act="edBack" aria-label="Back to home">${I.back}</button>
-      <button class="ed-save" data-act="edSave">Save</button>
-      <span class="ed-date">${edDate()}</span>
+      <button class="round backbtn" data-act="edBack" aria-label="Back">${I.back}</button>
+      <span class="ed-date">${CI.editId ? 'Editing · ' : ''}${edDate()}</span>
       <button class="round ${CI.locked ? 'on' : ''}" data-act="edLock" aria-pressed="${!!CI.locked}" aria-label="${CI.locked ? 'Entry locked' : 'Lock entry'}">${I.lock}</button>
       <button class="round" data-act="edMenu" aria-label="More options" aria-haspopup="menu">${I.more}</button>
     </div>
@@ -1015,16 +1124,71 @@ const V = {
         <div class="voice-time"><i></i><b id="vt">0:00</b><span>Recording</span></div>
         <div class="voice-ctrl"><button class="round" data-act="vPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button class="voice-stop" data-act="vStop" aria-label="Stop recording"><span></span></button><button class="round" data-act="vStop" aria-label="Discard recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5h12v14H8l-5-7z"/><path d="m11 9 6 6m0-6-6 6"/></svg></button></div>
         <p class="small" style="margin-top:28px">Preview: this web version can't use the microphone, so the words above are an example.</p>
-      </div>` : `<label for="thought" style="position:absolute;left:-9999px">Your entry</label><textarea id="thought" class="write ed-write" placeholder="Say as much or as little as you want...">${esc(CI.thought)}</textarea>`}
+      </div>` : `<div id="thought" class="write ed-write rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your entry" data-ph="Say as much or as little as you want...">${CI.html ? cleanHtml(CI.html) : esc(CI.thought).replace(/\n/g, '<br>')}</div>`}
     </div>
-    ${voice ? '' : `<div class="ed-art"><img src="${A}editor-art.svg" alt="" width="420" height="358">
-      <div class="ed-tools">
-        <button class="tb" style="left:3.7%" data-act="edTool" aria-label="Add image">${I.image}</button>
-        <button class="tb" style="left:34.8%" data-act="edTool" aria-label="Add sticker">${I.sticker}</button>
-        <button class="tb" style="left:65.5%" data-act="edTool" aria-label="Use a template"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M9 9v11.5"/></svg></button>
-        <button class="tb ed-plus ${has ? 'on' : ''}" style="left:95.6%" data-act="edPlus" aria-label="More tools" aria-expanded="false">${I.plus}</button>
-      </div></div>`}
+    ${voice ? '' : `<div class="ed-art" aria-hidden="true"><img src="${A}editor-art.svg" alt="" width="420" height="358"></div>
+    <div class="ed-fmt" role="toolbar" aria-label="Formatting">
+      <button data-fmt="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
+      <button data-fmt="italic" aria-label="Italic" aria-pressed="false"><i style="font-family:var(--font-accent)">I</i></button>
+      <button data-fmt="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+      <button data-fmt="h3" aria-label="Heading">H</button>
+      <button data-fmt="insertUnorderedList" aria-label="Bulleted list">${I.list}</button>
+      <button data-fmt="insertOrderedList" aria-label="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><text x="2" y="8.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="2" y="14.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="2" y="20.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">3</text></svg></button>
+      <button data-fmt="blockquote" aria-label="Quote"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17h4l2-4V7H5v6h3zm8 0h4l2-4V7h-6v6h3z"/></svg></button>
+      <button data-fmt="done" aria-label="Hide keyboard">${I.kbdown}</button>
+    </div>`}
+    <button class="ed-check" data-act="edSave" aria-label="Save entry">${I.check}</button>
   </div>`; },
+
+  prompt: () => `<div class="screen">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
+    <div class="body" style="position:relative">
+      <h1 class="h1" style="font-size:24px;margin-top:40px">What's that one sentence bothering you the most?</h1>
+      <label for="promptIn" style="position:absolute;left:-9999px">The sentence bothering you most</label>
+      <textarea id="promptIn" class="rp-input" placeholder="Type here...">${esc(CI.sentence ?? titleOf(CI.thought))}</textarea>
+    </div>
+    <img class="rp-blobs" src="${A}prompt-blobs.svg" width="262" height="213" alt="">
+    <button class="ed-check" data-act="promptNext" aria-label="Continue">${I.check}</button>
+  </div>`,
+
+  rloading: () => `<div class="screen">
+    <div class="scene" aria-hidden="true"><img src="${A}reflection.svg" alt="" width="420" height="912"><img class="balloon" src="${A}balloon.svg" alt="" width="108" height="114"></div>
+    <div class="body center" style="display:flex;flex-direction:column;justify-content:center;position:relative">
+      <h1 class="h2" style="max-width:15ch;margin:0 auto">What makes it feel true, and what else might be true?</h1>
+      <p class="lead" style="margin:16px auto 0;font-size:16px">You'll find your way…</p>
+      <div class="spinner" role="status" aria-label="Preparing your reflection"></div>
+    </div>
+  </div>`,
+
+  chat: ({ typing }) => { const a = CI.answers || {}; const q1 = ['Why does this feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'], q2 = ['Could there be another side to this?', 'Think of a way this thought might not be entirely true, or what someone who cares about you might say.'];
+    const msg = (q) => `<div class="bot"><span class="who">unknot</span><div class="bubble"><b>${q[0]}</b><span>${q[1]}</span></div></div>`;
+    const me = t => `<div class="me"><span class="who">You</span><div class="bubble">${esc(t)}</div></div>`;
+    return `<div class="screen">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
+    <div class="body" id="chatBody">
+      <h1 class="h2" style="margin-top:24px;color:#f5f2ed">Sitting with this thought</h1>
+      <div class="chat" aria-live="polite">${msg(q1)}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && !typing ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${typing ? '<div class="typing-dots" aria-label="unknot is typing"><i></i><i></i><i></i></div>' : ''}</div>
+    </div>
+    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit ? 'disabled' : ''}><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" aria-label="Send">${I.send}</button></form>
+  </div>`; },
+
+  affirm: () => `<div class="screen">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
+    <div class="body">
+      <div class="af-wrap">
+        <img class="af-glow" src="${A}affirm-companion.svg" width="276" height="220" alt="">
+        <img class="af-sun" src="${A}affirm-sun.svg" width="215" height="164" alt="">
+        <div class="af-back"></div>
+        <div class="af-card" role="dialog" aria-labelledby="afT">
+          <button class="x" data-act="finishReflect" aria-label="Close">${I.close}</button>
+          <span class="eb">A thought for you</span>
+          <h2 id="afT">You showed up for yourself <span style="font-style:italic">today.</span></h2>
+          <p>Even with struggle, you didn't give up. That's worth holding onto.</p>
+          <button class="save" data-act="finishReflect">Save thought</button>
+        </div>
+      </div>
+    </div>
+  </div>`,
 
   loading: () => `<div class="screen">
     <div class="scene" aria-hidden="true"><img src="${A}reflection.svg" alt="" width="420" height="912"><img class="balloon" src="${A}balloon.svg" alt="" width="108" height="114"></div>
@@ -1047,15 +1211,32 @@ const V = {
     <div class="foot"><button class="btn" data-act="doneCheckIn">Continue</button>${CI && CI.ob ? '' : '<button class="btn ghost" data-act="viewSaved">See this entry</button>'}</div>
   </div>`; },
 
-  journal: () => { const list = sorted(); const now = new Date();
-    const yest = new Date(); yest.setDate(yest.getDate() - 1);
-    const groups = [['Today', '#fad311', e => sameDay(new Date(e.at), now)], ['Yesterday', '#7158dd', e => sameDay(new Date(e.at), yest)], ['Earlier this week', '#2ec4c4', e => (now - new Date(e.at)) / 864e5 < 7], ['Earlier', '#fa0986', () => true]];
-    const used = new Set(); const html = groups.map(([label, bar, test]) => { const items = list.filter(e => !used.has(e.id) && test(e)); items.forEach(e => used.add(e.id)); return items.length ? `<div class="group" style="--bar:${bar}">${label}</div><div class="entries">${items.map(entryCard).join('')}</div>` : ''; }).join('');
+  journal: ({ view = 'list', q = '', search = false, sel }) => { const now = new Date();
+    const all = sorted(); const list = q ? all.filter(e => (e.thought + ' ' + (e.sentence || '')).toLowerCase().includes(q.toLowerCase())) : all;
+    const head = `<div class="jr-head"><div class="jr-tools">${view === 'list' ? `<button class="round" data-act="jrSearch" aria-label="Search entries" aria-pressed="${search}">${I.search}</button>` : ''}<button class="round" data-act="jrMore" aria-label="More">${I.more}</button></div><h1 class="h1" style="margin:6px 0 4px">My Journal</h1><p class="lead" style="margin:0 auto;color:#fffbfb;font-size:14px">Everything you’ve put into words.</p></div>
+      <div class="jr-switch"><div role="radiogroup" aria-label="View"><button data-act="jrView" data-v="list" aria-pressed="${view === 'list'}" aria-label="List view">${I.list}</button><button data-act="jrView" data-v="cal" aria-pressed="${view === 'cal'}" aria-label="Calendar view">${I.cal}</button></div></div>`;
+    let content;
+    if (view === 'cal') {
+      const day = sel ? new Date(sel) : now; const ws = { sun: 0, mon: 1, tue: 2 }[S.st.weekStart] ?? 1;
+      const start = new Date(day); start.setDate(day.getDate() - ((day.getDay() - ws + 7) % 7));
+      const days = [...Array(7)].map((_, k) => { const d = new Date(start); d.setDate(start.getDate() + k); return d; });
+      const dayEntries = all.filter(e => sameDay(new Date(e.at), day));
+      content = `<div class="wk-date"><button data-act="jrWeek" data-d="-7" aria-label="Previous week">${I.chevL}</button><span>${longOrd(day)}</span><button data-act="jrWeek" data-d="7" aria-label="Next week">${I.chevR}</button></div>
+        <div class="week">${days.map(d => `<span class="wd">${'SMTWTFS'[d.getDay()]}</span>`).join('')}${days.map(d => { const es = all.filter(e => sameDay(new Date(e.at), d)); return `<button class="${es.length ? 'has' : ''}" style="--c:${es.length ? moodBy(es[0].mood).color : 'transparent'}" aria-pressed="${sameDay(d, day)}" data-act="jrDay" data-d="${d.toISOString()}" aria-label="${d.toDateString()}${es.length ? ', ' + es.length + ' entries' : ''}">${d.getDate()}</button>`; }).join('')}</div>
+        <p style="margin:22px 0 14px;font:400 16px var(--font-body)">Your journals</p>
+        ${dayEntries.length ? `<div class="entries" style="gap:24px">${dayEntries.map(e => moodCard(e)).join('')}</div>` : `<p class="small" style="font-size:14px">Nothing written on this day.</p>`}`;
+    } else {
+      const yest = new Date(); yest.setDate(yest.getDate() - 1);
+      const groups = [['Today', '#fad311', e => sameDay(new Date(e.at), now)], ['Yesterday', '#7158dd', e => sameDay(new Date(e.at), yest)], ['Earlier this week', '#2ec4c4', e => (now - new Date(e.at)) / 864e5 < 7], ['Earlier', '#fa0986', () => true]];
+      const used = new Set(); const html = groups.map(([label, bar, test]) => { const items = list.filter(e => !used.has(e.id) && test(e)); items.forEach(e => used.add(e.id)); return items.length ? `<div class="group" style="--bar:${bar};color:#bdbdbd;font-weight:700;font-size:12px">${label}</div><div class="entries">${items.map(listCard).join('')}</div>` : ''; }).join('');
+      content = `${search ? `<div class="jr-search">${I.search.replace('<svg', '<svg width="18" height="18"')}<label for="jrQ" style="position:absolute;left:-9999px">Search</label><input id="jrQ" placeholder="Search your journal" value="${esc(q)}" autocomplete="off"></div>` : ''}
+        <div class="jr-list">${html || (q ? `<p class="small" style="font-size:14px;margin-top:20px">No entries match “${esc(q)}”.</p>` : `<div class="empty"><img src="${A}companion.svg" alt=""><h2 class="h3">Nothing here yet</h2><p class="lead" style="margin:8px auto 0">Your first thought is one tap away.</p></div>`)}</div>`;
+    }
     return `<div class="screen">
-    <div class="body">
-      <div class="title-block"><h1 class="h1">My Journal</h1><p class="lead" style="margin:0 auto">Everything you've put into words.</p></div>
-      ${html || `<div class="empty"><img src="${A}companion.svg" alt=""><h2 class="h3">Nothing here yet</h2><p class="lead" style="margin:8px auto 0">Your first thought is one tap away.</p></div>`}
-      <div style="margin-top:22px"><button class="fab" data-start="" aria-label="Write a new thought">${I.plus}</button></div>
+    <div class="body" style="padding-top:52px">
+      ${head}
+      ${content}
+      <button class="add-fab" data-start="" aria-label="Write a new entry"><span>${I.plus}</span>Add</button>
     </div>
     ${nav('journal')}
   </div>`; },
@@ -1065,8 +1246,9 @@ const V = {
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="askDelete" aria-label="Delete entry">${I.trash}</button></div>
     <div class="body">
       <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><img src="${face(e.mood)}" width="44" height="44" alt=""><div><div style="font:600 16px var(--font-head)">${m.long}</div><div class="small">${fmtDate(d)} · ${FMT[S.st.dateFmt](d)} · ${fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</div></div></div>
-      <p class="quote" style="margin-top:24px;color:#fff">${esc(e.thought)}</p>
-      ${e.answers ? `<dl class="qa card" style="margin-top:24px"><dt>What makes it feel true?</dt><dd>${esc(e.answers.feelTrue || '—')}</dd><dt>What doesn't quite fit?</dt><dd style="margin-bottom:0">${esc(e.answers.notFit || '—')}</dd></dl>` : ''}
+      <div class="quote rich" style="margin-top:24px;color:#fff">${richOf(e)}</div>
+      ${e.sentence ? `<div class="persp" style="margin-top:18px"><div class="small">The sentence bothering you most</div><p class="quote" style="font-size:17px">“${esc(e.sentence)}”</p></div>` : ''}
+      ${e.answers ? `<dl class="qa card" style="margin-top:24px"><dt>Why does this feel true?</dt><dd>${esc(e.answers.feelTrue || '—')}</dd><dt>Could there be another side to this?</dt><dd style="margin-bottom:0">${esc(e.answers.notFit || '—')}</dd></dl>` : ''}
       ${e.friend ? `<div class="persp" style="margin-top:14px"><div class="small">What you'd tell a friend</div><p class="quote" style="font-size:17px">“${esc(e.friend)}”</p></div>` : ''}
       ${e.light ? `<div class="card" style="margin-top:20px"><div class="small">What you wanted to remember</div><p style="margin:8px 0 0;font:400 16px/1.55 var(--font-body)">${esc(e.light)}</p></div>` : ''}
       ${e.after ? `<div class="card shift" style="margin-top:14px"><img src="${face(e.mood)}" alt=""><span class="small">→</span><img src="${face(SHIFT[e.after - 1].mood)}" alt=""><span style="font:500 14px var(--font-body);color:var(--fg-soft)">${SHIFT[e.after - 1].label} after writing</span></div>` : ''}
@@ -1084,7 +1266,8 @@ const V = {
     ${nav('reflections')}
   </div>`,
 
-  calendar: ({ y, mo, sel }) => { const now = new Date(); y = y ?? now.getFullYear(); mo = mo ?? now.getMonth();
+  calendar: ({ y, mo, sel }) => { const now = new Date(); if (!sorted().length) return V.calEmpty(); y = y ?? now.getFullYear(); mo = mo ?? now.getMonth();
+    if (sel === undefined) { const inMonth = sorted().filter(e => { const d = new Date(e.at); return d.getFullYear() === y && d.getMonth() === mo; }); if (inMonth.length) sel = new Date(inMonth[0].at).getDate(); }
     const first = new Date(y, mo, 1); const days = new Date(y, mo + 1, 0).getDate(); const ws = { sun: 0, mon: 1, tue: 2 }[S.st.weekStart] ?? 1; const lead = (first.getDay() - ws + 7) % 7;
     const byDay = {}; sorted().forEach(e => { const k = dayKey(new Date(e.at)); (byDay[k] = byDay[k] || []).push(e); });
     const cells = []; for (let k = 0; k < lead; k++) cells.push('<span></span>');
@@ -1099,10 +1282,22 @@ const V = {
       <div class="cal-head"><h2 class="h3">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><div class="cal-nav"><button class="round" data-month="-1" aria-label="Previous month">${I.chevL}</button><button class="round" data-month="1" aria-label="Next month">${I.chevR}</button></div></div>
       <div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(k => `<span class="wd">${'SMTWTFS'[(k + ws) % 7]}</span>`).join('')}${cells.join('')}</div>
       ${!any ? `<p class="lead center" style="margin:18px auto 0;font-size:14px">No check-ins this month yet.</p>` : ''}
-      ${sel ? `<div class="group" style="--bar:#fad311">${new Date(y, mo, sel).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>${selEntries.length ? `<div class="entries">${selEntries.map(entryCard).join('')}</div>` : '<p class="small">No entries on this day.</p>'}`
+      ${sel ? `<div class="cal-card-wrap">${selEntries.length ? `<div class="entries" style="gap:14px">${selEntries.map(e => moodCard(e, true)).join('')}</div>` : '<p class="small" style="font-size:14px">No check-in on this day.</p>'}</div>`
       : `<div class="legend">${MOODS.map(x => `<span style="--c:${x.color}"><i></i>${x.label}</span>`).join('')}</div>`}
+      <button class="add-fab" data-start="" aria-label="Add a mood"><span>${I.plus}</span>Add</button>
     </div>
   </div>`; },
+
+  calEmpty: () => `<div class="screen">
+    ${top({})}
+    <div class="body center">
+      <div class="title-block"><h1 class="h1" style="margin-top:0">Mood Calendar</h1><p class="lead" style="margin:0 auto">See how your days have felt.</p></div>
+      <img src="${A}calillu.svg" width="131" height="115" alt="" style="width:170px;height:auto;margin:120px auto 0;display:block">
+      <h2 style="margin:30px 0 0;font:700 24px var(--font-body)">Your calendar is waiting</h2>
+      <p class="lead" style="margin:10px auto 0;max-width:30ch;color:#bbb7b9">Begin with today’s mood, and let your month take shape.</p>
+    </div>
+    <div class="foot"><button class="btn" data-start="">Add today’s mood</button></div>
+  </div>`,
 
   echo: () => { const ec = findEcho(); return `<div class="screen">
     ${top({})}
@@ -1111,7 +1306,7 @@ const V = {
       ${ec ? `<div class="small" style="color:#c49be6;margin-top:22px">You've thought this before.</div>
       <div class="echo-now">${esc(titleOf(ec.now.thought))}</div>
       <img class="echo-art" src="${A}rainbow.svg" width="181" height="141" alt="">
-      <div class="echo-past"><div class="small" style="color:#e48ee2;font-size:14px">You wrote · ${new Date(ec.past.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</div><p class="quote">“${esc(ec.past.friend)}”</p></div>
+      <div class="echo-past"><div class="small" style="color:#e48ee2;font-size:14px">You wrote · ${new Date(ec.past.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</div><p class="quote">“${esc(ec.past.friend || (ec.past.answers && ec.past.answers.notFit) || '')}”</p></div>
       <p class="small center" style="margin-top:18px;font-size:13px">Your own words from a similar day.</p>`
       : `<div class="empty"><img src="${A}rainbow.svg" alt=""><h2 class="h3">No echoes yet</h2><p class="lead" style="margin:8px auto 0;font-size:14px">Keep writing. When a thought feels familiar, you'll see what you wrote before.</p></div>`}
     </div>
@@ -1257,7 +1452,16 @@ const V = {
   </div>`; },
 };
 
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'DIV', 'P', 'H3', 'BLOCKQUOTE']);
+function cleanHtml(html) { const t = document.createElement('template'); t.innerHTML = html || ''; t.content.querySelectorAll('script,style,iframe,object,embed,img,svg,video,audio').forEach(n => n.remove());
+  [...t.content.querySelectorAll('*')].reverse().forEach(n => { if (!ALLOWED_TAGS.has(n.tagName)) n.replaceWith(...n.childNodes); else [...n.attributes].forEach(a => n.removeAttribute(a.name)); }); return t.innerHTML; }
+const richOf = e => e.html ? cleanHtml(e.html) : esc(e.thought).replace(/\n/g, '<br>');
+const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+const longOrd = d => `${d.toLocaleDateString('en-GB', { month: 'long' })} ${ordinal(d.getDate())}, ${d.getFullYear()}`;
+function listCard(e) { const d = new Date(e.at); const today = sameDay(d, new Date()); return `<button class="lcard" data-entry="${e.id}" aria-haspopup="menu"><b>${esc(titleOf(e.thought))}</b>${e.fav ? `<span class="fav" aria-label="Favourite">${I.heart}</span>` : ''}<span class="pv">${esc((e.thought || '').split(/(?<=[?.!])\s/).slice(1).join(' ') || e.thought)}</span><time>${today || (new Date() - d) < 2 * 864e5 ? fmtTime(d) : d.toLocaleDateString(undefined, { weekday: 'long' }) + ', ' + fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</time></button>`; }
+function moodCard(e, shift = false) { const m = moodBy(e.mood), d = new Date(e.at); const after = e.after ? SHIFT[e.after - 1] : null; return `<button class="lcard mood" style="--c:${m.color}" data-entry="${e.id}" aria-haspopup="menu"><b>${esc(titleOf(e.thought))}</b><span class="pv">“${esc(e.thought)}”</span>${shift && after ? `<span class="shiftmini"><img src="${face(e.mood)}" alt="">→<img src="${face(after.mood)}" alt=""></span>` : ''}<time>${fmtTime(d)}</time></button>`; }
+
+const CHEV = '<svg class="chev\" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const FP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 10.5a5.5 5.5 0 0 1 11 0v2M12 10.5v4.5M9 12.5v2a3 3 0 0 0 1 2.3M15 12.5v1.5a6 6 0 0 1-1.2 3.6M4.5 14V10.5a7.5 7.5 0 0 1 12.4-5.7"/></svg>';
 const stTop = t => `<div class="st-top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><h1 class="st-title">${t}</h1><span></span></div>`;
@@ -1291,7 +1495,7 @@ function entryCard(e) { const m = moodBy(e.mood); const d = new Date(e.at); retu
 const STOP = new Set('i me my myself we our you your he she they them it its this that these those a an the and or but if then so of to in on at for with about as by from up out is are was were be been being have has had do does did not no can cant can\'t could would should will just like feel feels felt keep really still all every everything again what why how when where who im i\'m it\'s dont don\'t'.split(' '));
 const words = t => new Set((t || '').toLowerCase().replace(/[^a-z\s']/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)));
 function findEcho() { const list = sorted().filter(e => !moodBy(e.mood).light); for (const now of list) { const a = words(now.thought); let best = null, score = 0;
-  for (const p of list) { if (p === now || !p.friend || new Date(p.at) >= new Date(now.at)) continue; const b = words(p.thought); let inter = 0; a.forEach(w => { if (b.has(w)) inter++; }); const s = inter / Math.min(a.size || 1, b.size || 1); if (inter >= 2 && s > score) { score = s; best = p; } }
+  for (const p of list) { if (p === now || !(p.friend || (p.answers && p.answers.notFit)) || new Date(p.at) >= new Date(now.at)) continue; const b = words(p.thought); let inter = 0; a.forEach(w => { if (b.has(w)) inter++; }); const s = inter / Math.min(a.size || 1, b.size || 1); if (inter >= 2 && s > score) { score = s; best = p; } }
   if (best) return { now, past: best }; } return null; }
 
 /* ---------- motion loops (timings from Figma prototype) ---------- */
@@ -1316,6 +1520,32 @@ function startMotion() {
   if (pr) { const words = [['One thought', '#fece2f'], ['Write', '#ff7b9a'], ['Reflect', '#3e70fc'], ['Understand', '#ff6d36']]; let k = 0; const label = pr.querySelector('span');
     motionTimers.push(setInterval(() => { label.classList.add('out'); setTimeout(() => { k = (k + 1) % words.length; label.textContent = words[k][0]; pr.style.setProperty('--c', words[k][1]); label.classList.remove('out'); }, 300); }, 700)); }
 }
+
+/* My Journal: Figma 22 entry actions (Edit / Favourite / Archive / Lock / Delete) */
+function entryMenu(card) {
+  const scr = $app.querySelector('.screen'); scr.querySelectorAll('.jr-dim,.jr-menu').forEach(n => n.remove());
+  const e = S.entries.find(x => x.id === card.dataset.entry); if (!e) return;
+  const sr = scr.getBoundingClientRect(), cr = card.getBoundingClientRect();
+  const dim = document.createElement('div'); dim.className = 'jr-dim'; scr.appendChild(dim);
+  card.classList.add('lifted'); const ph = card.style.position; card.style.position = 'relative';
+  const m = document.createElement('div'); m.className = 'jr-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<button role="menuitem" data-m="edit">Edit ${I.edit}</button><button role="menuitem" data-m="fav">${e.fav ? 'Unfavourite' : 'Favourite'} ${I.heart}</button><button role="menuitem" data-m="arc">Archive ${I.archive}</button><button role="menuitem" data-m="lock">Lock ${I.lock}</button><button role="menuitem" class="danger" data-m="del">Delete ${I.trash}</button>`;
+  scr.appendChild(m);
+  const top = Math.min(cr.bottom - sr.top + 6, sr.height - 230); m.style.top = top + 'px'; m.style.right = '24px';
+  m.querySelector('button').focus();
+  const close = () => { dim.remove(); m.remove(); card.classList.remove('lifted'); card.style.position = ph; };
+  dim.onclick = close; m.addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
+  m.querySelector('[data-m=edit]').onclick = () => { close(); CI = { editId: e.id, mood: e.mood, thought: e.thought, html: e.html || '', answers: {}, friend: '', light: '', after: null, moodFromHome: false, fav: e.fav }; go('editor', {}, { anim: 'dissolve' }); };
+  m.querySelector('[data-m=fav]').onclick = () => { e.fav = !e.fav; save(); close(); render(); toast(e.fav ? 'Added to favourites' : 'Removed from favourites'); };
+  m.querySelector('[data-m=arc]').onclick = () => { e.archived = true; save(); close(); render(); toast('Archived. Find it in Settings › Privacy & security.'); };
+  m.querySelector('[data-m=lock]').onclick = () => { e.hidden = true; save(); close(); render(); toast('Moved to Hidden journals'); };
+  m.querySelector('[data-m=del]').onclick = () => { close(); const d = document.createElement('div'); d.className = 'scrim center';
+    d.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delT2"><svg class="peek" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="33" fill="#fad311"/><ellipse cx="24" cy="30" rx="3" ry="3.5" fill="#030303"/><ellipse cx="42" cy="30" rx="3" ry="3.5" fill="#030303"/><path d="M25 44q8-6 16 0" stroke="#030303" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><h2 class="h3" id="delT2">Ready to let this one go?</h2><p class="small" style="font-size:13px;margin:8px auto 0;max-width:24ch">This will permanently remove it from your journal.</p><div class="row"><button class="btn keep" data-x="keep">Keep it</button><button class="btn danger" data-x="del">Delete</button></div></div>`;
+    $app.appendChild(d); d.querySelector('[data-x=keep]').onclick = () => d.remove(); d.querySelector('[data-x=del]').onclick = () => { S.entries = S.entries.filter(x => x.id !== e.id); save(); d.remove(); render(); toast('Entry deleted'); }; };
+}
+
+/* keyboard height for the formatting toolbar (iOS visual viewport; Android resizes the layout) */
+(function () { const vv = window.visualViewport; if (!vv) return; const kb = () => { const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); $app.style.setProperty('--kb', (h > 80 ? h : 0) + 'px'); }; vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); })();
 
 /* ---------- interactions ---------- */
 function sheet(html) { const d = document.createElement('div'); d.className = 'scrim'; d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); const f = d.querySelector('button'); if (f) f.focus(); return d; }
@@ -1345,6 +1575,40 @@ function bind(p) {
     $app.querySelector('#rsNewMsg').innerHTML = a ? (okA ? '<div class="fmsg ok"><i></i>Password has at least 6 characters.</div>' : '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>') : '';
     $app.querySelector('#rsConfMsg').innerHTML = b ? (okB ? '<div class="fmsg ok"><i></i>Passwords match.</div>' : '<div class="fmsg bad"><i></i>Passwords do not match.</div>') : ''; };
     rsN.addEventListener('input', check); rsC.addEventListener('input', check); }
+  // editor: rich text, formatting toolbar, keyboard state
+  const ed = $app.querySelector('#thought[contenteditable]');
+  if (ed) {
+    const scr = $app.querySelector('.ed');
+    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li')) ed.innerHTML = ''; CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); });
+    ed.addEventListener('focus', () => scr.classList.add('typing'));
+    ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed) scr.classList.remove('typing'); }, 120));
+    const syncFmt = () => $app.querySelectorAll('[data-fmt]').forEach(b => { const f = b.dataset.fmt; if (['bold', 'italic', 'underline'].includes(f)) { try { b.setAttribute('aria-pressed', document.queryCommandState(f)); } catch (e) {} } });
+    document.removeEventListener('selectionchange', bind.sync || (() => {})); bind.sync = syncFmt; document.addEventListener('selectionchange', syncFmt);
+    $app.querySelectorAll('[data-fmt]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const f = b.dataset.fmt;
+      if (f === 'done') { ed.blur(); return; }
+      ed.focus();
+      if (f === 'h3' || f === 'blockquote') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); document.execCommand('formatBlock', false, cur === f ? 'div' : f); }
+      else document.execCommand(f, false, null);
+      ed.dispatchEvent(new Event('input')); syncFmt(); }); });
+    if (!matchMedia('(hover: none)').matches) setTimeout(() => { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }, 60);
+  }
+  // reflection prompt + chat
+  const pin = $app.querySelector('#promptIn'); if (pin) { pin.addEventListener('input', () => { CI.sentence = pin.value; }); if (!matchMedia('(hover: none)').matches) setTimeout(() => pin.focus(), 60); }
+  const cf = $app.querySelector('#chatForm');
+  if (cf) { const inp = cf.querySelector('#chatIn'); const cb = $app.querySelector('#chatBody'); cb.scrollTop = cb.scrollHeight;
+    if (!inp.disabled && !matchMedia('(hover: none)').matches) setTimeout(() => inp.focus(), 60);
+    cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (!v) return; CI.answers = CI.answers || {};
+      if (!CI.answers.feelTrue) { CI.answers.feelTrue = v; current.params = { typing: true }; render(); setTimeout(() => { if (current.name === 'chat') { current.params = {}; render(); } }, 900); }
+      else { CI.answers.notFit = v; current.params = {}; render(); setTimeout(() => { if (current.name === 'chat') nextStep('chat'); }, 900); } }); }
+  if (current.name === 'rloading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'rloading') go('chat', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
+  // my journal: search box, long-press / right-click actions
+  const jq = $app.querySelector('#jrQ'); if (jq) { jq.addEventListener('input', () => { const pos = jq.selectionStart; current.params = { ...current.params, q: jq.value }; render(); const n = $app.querySelector('#jrQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }
+  $app.querySelectorAll('.lcard[data-entry]').forEach(card => { let t = null;
+    const open = () => { card.dataset.held = '1'; entryMenu(card); };
+    card.addEventListener('contextmenu', e => { e.preventDefault(); open(); });
+    card.addEventListener('pointerdown', e => { if (e.button !== 0) return; t = setTimeout(open, 450); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(x => card.addEventListener(x, () => clearTimeout(t)));
+    card.addEventListener('click', e => { if (card.dataset.held) { e.stopImmediatePropagation(); e.preventDefault(); delete card.dataset.held; } }, true); });
   on('[data-st]', el => { const k = el.dataset.st; S.st[k] = !S.st[k]; save(); el.setAttribute('aria-checked', S.st[k]); });
   on('[data-seg]', el => { const k = el.dataset.seg, v = el.dataset.val;
     if (k === 'theme' && v !== 'dark') { toast('Only the dark theme is available for now'); return; }
@@ -1395,11 +1659,19 @@ function act(a, el) {
     case 'back': return back();
     case 'splashNext': return go(S.onboarded ? 'home' : 'makespace', {}, { reset: true });
     case 'openEditor': return startCheckIn(HOME.mood, true);
-    case 'edBack': return go('home', {}, { reset: true, anim: 'dissolve' });
+    case 'edBack': if (CI && CI.editId) { CI = null; return back(); } return go('home', {}, { reset: true, anim: 'dissolve' });
     case 'edSave': {
       if (!CI.mood) { toast('Pick how you’re feeling first'); return; }
       if (!CI.thought.trim()) { toast('Write a few words first'); return; }
+      if (CI.editId) { const e = S.entries.find(x => x.id === CI.editId); if (e) { e.thought = CI.thought.trim(); e.html = cleanHtml(CI.html || ''); e.mood = CI.mood; if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav !== undefined) e.fav = CI.fav; save(); } CI = null; toast('Changes saved'); return back(); }
       return nextStep('editor'); }
+    case 'promptNext': CI.sentence = ($app.querySelector('#promptIn').value || '').trim(); return nextStep('prompt');
+    case 'finishReflect': return finishCheckIn();
+    case 'jrView': current.params = { view: el.dataset.v }; return render();
+    case 'jrSearch': current.params = { ...current.params, search: !current.params.search, q: '' }; render(); { const n = $app.querySelector('#jrQ'); if (n) n.focus(); } return;
+    case 'jrMore': return toast('Long-press an entry for Edit, Favourite, Archive, Lock and Delete');
+    case 'jrDay': current.params = { ...current.params, sel: el.dataset.d }; return render();
+    case 'jrWeek': { const d = current.params.sel ? new Date(current.params.sel) : new Date(); d.setDate(d.getDate() + +el.dataset.d); current.params = { ...current.params, sel: d.toISOString() }; return render(); }
     case 'edLock': CI.locked = !CI.locked; el.classList.toggle('on', CI.locked); el.setAttribute('aria-pressed', CI.locked); return toast(CI.locked ? 'This entry will go to Hidden journals' : 'Entry won’t be hidden');
     case 'edTool': return toast('Adding images and stickers isn’t in this preview yet');
     case 'edPlus': { const tools = el.parentElement; const open = tools.querySelector('.ed-stack'); if (open) { open.remove(); el.setAttribute('aria-expanded', 'false'); return; }
@@ -1419,7 +1691,7 @@ function act(a, el) {
       d.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delT"><svg class="peek" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="33" fill="#fad311"/><ellipse cx="24" cy="30" rx="3" ry="3.5" fill="#030303"/><ellipse cx="42" cy="30" rx="3" ry="3.5" fill="#030303"/><path d="M25 44q8-6 16 0" stroke="#030303" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><h2 class="h3" id="delT">Ready to let this one go?</h2><p class="small" style="font-size:13px;margin:8px auto 0;max-width:24ch">This will permanently remove it from your journal.</p><div class="row"><button class="btn keep" data-x="keep">Keep it</button><button class="btn danger" data-x="del">Delete</button></div></div>`;
       d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); d.querySelector('[data-x=keep]').focus();
       d.querySelector('[data-x=keep]').onclick = () => d.remove();
-      d.querySelector('[data-x=del]').onclick = () => { CI = null; d.remove(); go('home', {}, { reset: true }); toast('Entry deleted'); };
+      d.querySelector('[data-x=del]').onclick = () => { if (CI && CI.editId) { S.entries = S.entries.filter(x => x.id !== CI.editId); save(); } CI = null; d.remove(); go('home', {}, { reset: true }); toast('Entry deleted'); };
       return; }
     case 'vPause': { const v = $app.querySelector('#voice'); v.classList.toggle('paused'); el.setAttribute('aria-label', v.classList.contains('paused') ? 'Resume' : 'Pause'); return; }
     case 'vStop': current.params = {}; render(); return toast('Voice recording works in the Unknot app');
@@ -1437,7 +1709,7 @@ function act(a, el) {
     case 'doSignup': { const em = $app.querySelector('#suEmail').value.trim(), pw = $app.querySelector('#suPass').value;
       if (!/^\S+@\S+\.\S+$/.test(em)) { AUTH.email = em; current.params = { err: 'email' }; return render(); }
       if (pw.length < 6) { AUTH.email = em; current.params = { err: 'pass' }; return render(); }
-      AUTH.email = em; AUTH.pass = pw; return go('login'); }
+      AUTH.email = em; AUTH.pass = pw; S.email = em; save(); toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); }
     case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em;
       if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Enter the email you signed up with'); return; }
       const good = AUTH.pass ? pw === AUTH.pass : pw.length >= 6;
