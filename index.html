@@ -644,6 +644,67 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .note { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #121212; border: 1px dashed #333; font: 400 13px/1.5 var(--font-body); color: var(--muted); }
 .empty { text-align: center; padding: 30px 8px 0; }
 .empty img { width: 150px; margin: 0 auto 18px; display: block; }
+
+/* ---------- premium & payment ---------- */
+.pw-body { padding: 0 24px 8px; }
+.pw-brand h1 { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font: 600 22px/1.2 var(--font-head); }
+.pw-plus { font: 600 12px/1 var(--font-body); background: #6d4fe0; color: #fff; padding: 7px 9px; border-radius: 13px; }
+.pw-brand p { margin: 10px 0 0; font: 400 14px var(--font-body); color: #bbb7b9; letter-spacing: .3px; }
+.pw-car { position: relative; height: 276px; margin-top: 14px; touch-action: pan-y; }
+.pw-slide { position: absolute; inset: 0; margin: 0; display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .3s linear; pointer-events: none; }
+.pw-slide.on { opacity: 1; }
+.pw-slide img { max-width: 100%; max-height: 100%; height: auto; }
+.pw-arr { position: absolute; top: 34%; z-index: 2; width: 36px; height: 48px; display: grid; place-items: center; color: #fff; }
+.pw-prev { left: -10px; } .pw-next { right: -10px; }
+.pw-arr svg { width: 12px; height: 22px; }
+.pw-arr[disabled] { opacity: .25; }
+.pw-dots { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+.pw-dots i { width: 6px; height: 6px; border-radius: 3px; background: #4a4a4a; transition: width .3s, background .3s; }
+.pw-dots i.on { width: 18px; background: #fff; }
+.pw-plans { display: flex; flex-direction: column; gap: 14px; margin-top: 28px; }
+.pw-plan { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 80px; padding: 14px 18px; border: 1px solid #2d2b2c; border-radius: 16px; background: #0a0a0a; text-align: left; transition: border-color .2s, background .2s; }
+.pw-plan[aria-checked="true"] { border-color: #7b5ce0; background: #141029; }
+.pw-plan .rd { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #8b8b8b; display: grid; place-items: center; }
+.pw-plan[aria-checked="true"] .rd { border-color: #b9a6ff; }
+.pw-plan[aria-checked="true"] .rd::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #b9a6ff; }
+.pw-plan .t { flex: 1; min-width: 0; }
+.pw-plan b { display: block; font: 700 18px/1.3 var(--font-head); color: #fff; }
+.pw-plan small, .pw-plan .ex { display: block; font: 400 14px/1.4 var(--font-body); color: #a8a8b4; margin-top: 2px; }
+.pw-plan .pr { text-align: right; font: 700 18px/1.3 var(--font-head); color: #fff; }
+.pw-links { display: flex; justify-content: center; gap: 28px; }
+.pw-links button { font: 400 12px var(--font-body); color: #bbb7b9; }
+.co-title { font: 700 24px var(--font-head); letter-spacing: 1px; }
+.co-plan { margin-top: 12px; font: 600 16px/1.75 var(--font-body); }
+.co-sec { margin: 30px 0 4px; font: 600 14px var(--font-body); }
+.co-m { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 0; border-bottom: 1px solid #262626; text-align: left; }
+.co-m > svg { flex: none; width: 24px; height: 24px; color: #e6e6e6; }
+.co-m .t { flex: 1; }
+.co-m .t b { display: block; font: 500 16px var(--font-body); }
+.co-m .t small { display: block; margin-top: 3px; font: 400 12px var(--font-body); color: #bbb7b9; }
+.co-m .rd { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; display: grid; place-items: center; }
+.co-m[aria-checked="true"] .rd::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.co-row { display: flex; justify-content: space-between; font: 400 14px/1.4 var(--font-body); padding: 6px 0; }
+.co-row.tot { font-weight: 700; border-top: 1px solid #333; margin-top: 8px; padding-top: 14px; }
+.co-note { margin-top: 10px; font: 400 12px/1.5 var(--font-body); color: #bbb7b9; }
+.co-sim { margin-top: 26px; padding: 12px 14px; border: 1px dashed #333; border-radius: 14px; }
+.co-sim p { margin: 0 0 10px; font: 500 12px var(--font-body); color: var(--muted); }
+.co-sim .seg { margin: 0; }
+.btn[aria-busy="true"] { opacity: .75; pointer-events: none; }
+.btn .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #05050533; border-top-color: #050505; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pay-res { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 120px 34px 0; }
+.pay-badge { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; animation: payPop .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+.pay-badge.ok { background: #1b5b32; } .pay-badge.bad { background: #e3262b; } .pay-badge.off { background: #f5a30f; }
+.pay-badge svg { width: 60px; height: 60px; }
+.pay-badge .draw { stroke-dasharray: 80; stroke-dashoffset: 80; animation: payDraw .45s .35s ease-out forwards; }
+@keyframes payPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes payDraw { to { stroke-dashoffset: 0; } }
+.pay-res h1 { margin: 28px 0 0; font: 700 24px/1.4 var(--font-head); letter-spacing: 1px; }
+.pay-res .sub { margin: 10px 0 0; font: 400 20px var(--font-body); }
+.pay-res .msg { margin: 12px auto 0; max-width: 30ch; font: 400 16px/1.5 var(--font-body); color: #bbb7b9; letter-spacing: 1px; }
+.pay-res .desc { margin: 40px 0 0; font: 400 16px/1.75 var(--font-body); color: #fff; }
+.pay-fine { margin: 0 auto; max-width: 30ch; text-align: center; font: 400 12px/1.6 var(--font-body); color: #bbb7b9; }
+@media (prefers-reduced-motion: reduce) { .pw-slide { transition: none; } .pay-badge, .pay-badge .draw { animation: none; stroke-dashoffset: 0; } }
 </style>
 
 </head>
@@ -658,6 +719,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 (() => {
 'use strict';
 const A = 'assets/';
+const ASSET_V = '9';
 const MOODS = [
   { id: 'excited',     label: 'Excited',     chip: 'Excited',      long: "I'm excited",     feel: "You're feeling excited!",            color: '#fa0986', light: true,  score: 5 },
   { id: 'happy',       label: 'Happy',       chip: 'Happy',        long: "I'm happy",       feel: "You're feeling happy!",              color: '#fad311', light: true,  score: 4 },
@@ -746,7 +808,7 @@ const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 function titleOf(t) { const first = (t || '').split(/(?<=[?.!])\s/)[0].trim(); return first.length > 44 ? first.slice(0, 42).trim() + '…' : first; }
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 const sorted = () => [...S.entries].filter(e => !e.hidden && !e.archived).sort((a, b) => new Date(b.at) - new Date(a.at));
-const ST_DEFAULT = () => ({ plan: 'yearly', appLock: true, notifPrivacy: true, bio: true, lockAfter: '1m', reqHidden: true, reqExport: false, hiddenUnlock: true, theme: 'dark', weekStart: 'mon', dateFmt: 'DD/MM/YYYY', autoBackup: true, freq: 'weekly', lastBackup: daysAgo(1, 22, 0), google: true, apple: false, photo: null });
+const ST_DEFAULT = () => ({ plan: '', appLock: true, notifPrivacy: true, bio: true, lockAfter: '1m', reqHidden: true, reqExport: false, hiddenUnlock: true, theme: 'dark', weekStart: 'mon', dateFmt: 'DD/MM/YYYY', autoBackup: true, freq: 'weekly', lastBackup: daysAgo(1, 22, 0), google: true, apple: false, photo: null });
 function ensureSettings() {
   if (S.st) return;
   S.st = ST_DEFAULT();
@@ -777,7 +839,7 @@ function go(name, params = {}, { replace = false, reset = false, anim = null } =
 function back() { if (stack.length) { current = stack.pop(); current.anim = null; render(); } }
 function render() {
   const view = V[current.name];
-  $app.innerHTML = `<div class="statusbar" aria-hidden="true"><span>9:41</span><svg width="70" height="13" viewBox="0 0 70 13" fill="#fff"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M30 4.5a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM32.6 7.3a5 5 0 0 1 6.8 0L36 11z"/><rect x="45.5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="47.5" y="2.5" width="18" height="8" rx="2"/></svg></div>` + view(current.params || {});
+  $app.innerHTML = `<div class="statusbar" aria-hidden="true"><span>9:41</span><svg width="70" height="13" viewBox="0 0 70 13" fill="#fff"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M30 4.5a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM32.6 7.3a5 5 0 0 1 6.8 0L36 11z"/><rect x="45.5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="47.5" y="2.5" width="18" height="8" rx="2"/></svg></div>` + view(current.params || {}).replace(/(assets\/[\w.-]+\.(?:svg|png|gif|jpg))(?=["')\s])/g, `$1?v=${ASSET_V}`);
   const scr = $app.querySelector('.screen');
   if (scr && current.anim) { scr.classList.add('t-' + current.anim); current.anim = null; }
   startMotion();
@@ -1318,13 +1380,14 @@ const V = {
     <div class="body st-body">
       <button class="st-profile" data-act="stGo" data-to="stAccount"><img src="${photoSrc()}" width="58" height="58" alt=""><span><b>Hi, ${esc(S.name || 'friend')}</b><small>Keep journaling</small></span><span class="prem">${S.st.plan ? 'Premium' : ''}</span></button>
       <div class="st-sec">Account</div>
-      <div class="st-card">${stRow('data-act="stGo" data-to="stAccount"', 'Your account', 'Profile, email, password')}${stRow('data-act="stGo" data-to="stPremium"', 'Manage premium', 'Plan, payment, billing')}</div>
+      <div class="st-card">${stRow('data-act="stGo" data-to="stAccount"', 'Your account', 'Profile, email, password')}${S.st.plan ? stRow('data-act="toPremium"', 'Manage premium', 'Plan, payment, billing') : stRow('data-act="toPremium"', 'Unknot Plus', 'Try it free for 7 days', '<span class="pw-plus">Plus</span>')}</div>
       <div class="st-sec">Personalise</div>
       <div class="st-card">${stRow('data-act="toReminders"', 'Reminders', 'Time, days, pause')}${stRow('data-act="stGo" data-to="stPrefs"', 'Preference', 'Appearance, calendar, language')}</div>
       <div class="st-sec">Protect</div>
       <div class="st-card">${stRow('data-act="stGo" data-to="stPrivacy"', 'Privacy and security', 'App lock, hidden entries')}${stRow('data-act="stGo" data-to="stBackup"', 'Backup & sync', 'Auto backup, restore')}</div>
       <div class="st-sec">Support</div>
       <div class="st-card">${stRow('data-act="stGo" data-to="stHelp"', 'Help & support', 'FAQs, contact, report')}</div>
+      <div class="st-card" style="margin-top:12px">${stRow('data-act="askReset"', 'Start over', 'Back to onboarding. Clears this browser.', CHEV, 'danger')}</div>
     </div>
     ${nav('profile')}
   </div>`,
@@ -1346,22 +1409,82 @@ const V = {
     <div class="foot"><button class="btn" data-act="stSaveAccount">Save Changes</button></div>
   </div>`,
 
-  stPremium: ({ pick }) => { const cur = S.st.plan, sel = pick || cur; const renew = new Date(); renew.setFullYear(renew.getFullYear() + (cur === 'yearly' ? 1 : 0)); if (cur === 'monthly') renew.setMonth(renew.getMonth() + 1); return `<div class="screen">
+  stPremium: ({ pick }) => { const cur = S.st.plan, sel = pick || cur, P = PLANS[cur]; const renew = new Date(S.st.since || Date.now()); if (cur === 'yearly') renew.setFullYear(renew.getFullYear() + 1); else renew.setMonth(renew.getMonth() + 1); const since = new Date(S.st.since || Date.now()); return `<div class="screen">
     ${stTop('Manage premium')}
     <div class="body st-body">
-      <div class="st-hero plan"><span class="plan-badge">Active Plan</span><h2>Premium · ${cur === 'yearly' ? 'Yearly' : 'Monthly'}</h2><p>Renews on ${longDate(renew)}.</p></div>
+      <div class="st-hero plan"><span class="plan-badge">Active Plan</span><h2>Premium · ${P.name}</h2><p>${cur === 'lifetime' ? 'Yours for life. No renewals.' : `Renews on ${longDate(renew)}.`}</p></div>
       <div class="st-sec">Change Plan</div>
       <div class="st-card">
-        <div class="seg">${[['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([v, l]) => `<button aria-pressed="${sel === v}" data-act="stPick" data-v="${v}">${l}</button>`).join('')}</div>
-        ${stRow('data-act="stPick" data-v="monthly"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Monthly</span>₹299/month', '', sel === 'monthly' ? `<span class="rv" style="color:#fff">Selected</span>` : CHEV)}
-        ${stRow('data-act="stPick" data-v="yearly"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Yearly</span>₹1,899/year', '', sel === 'yearly' ? `<span class="rv" style="color:#fff">Selected</span>` : CHEV)}
+        ${Object.entries(PLANS).map(([v, p]) => stRow(`data-act="stPick" data-v="${v}"`, `<span class="lbl" style="font-family:var(--font-body);font-weight:400">${p.name}</span>${p.label}`, v === cur ? 'Current plan' : '', sel === v ? `<span class="rv" style="color:#fff">Selected</span>` : CHEV)).join('')}
       </div>
       <div class="st-sec">Billing & Payments</div>
-      <div class="st-card">${stRow('data-act="stInfo" data-msg="Payment methods are managed in the app store on your phone"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Payment method</span>Card ***0000', '')}${stRow('data-act="stInfo" data-msg="Your receipts are listed below"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Billing history</span>3 receipts', '')}</div>
-      <div class="st-card">${[[0, 'Premium yearly'], [13, 'Premium yearly'], [26, 'Premium yearly']].slice(0, 2).map(([m, t], k) => { const d = new Date(); d.setMonth(d.getMonth() - 1 - m); return `<div class="st-row"><span class="st-t"><b>${longDate(d)}</b><small>${t}</small></span><span class="rv">₹1,899</span></div>`; }).join('')}</div>
+      <div class="st-card">${stRow('data-act="stInfo" data-msg="You can change it the next time you pay"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Payment method</span>' + (PAY_METHODS.find(m => m[0] === S.st.payMethod) || PAY_METHODS[0])[1], '')}${stRow('data-act="toPaywall"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">What’s in Plus</span>See all features', '')}</div>
+      <div class="st-card"><div class="st-row"><span class="st-t"><b>${longDate(since)}</b><small>Premium ${P.name.toLowerCase()}</small></span><span class="rv">${rupee(withGst(P.price))}</span></div></div>
     </div>
     <div class="foot"><button class="btn" data-act="stSwitchPlan">Switch Plan</button></div>
   </div>`; },
+
+  paywall: ({ i = 0, pick = 'yearly' }) => `<div class="screen pw">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="link" data-act="back" style="font:600 16px var(--font-body);color:#929090">Skip</button></div>
+    <div class="body pw-body">
+      <div class="pw-brand"><h1>Unknot. <span class="pw-plus">Plus</span></h1><p>Understand your patterns, gently.</p></div>
+      <div class="pw-car" role="region" aria-roledescription="carousel" aria-label="Plus features">
+        <button class="pw-arr pw-prev" data-act="pwStep" data-d="-1" aria-label="Previous feature" ${i === 0 ? 'disabled' : ''}><svg viewBox="0 0 12 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 11l8 9"/></svg></button>
+        ${PW_FEATS.map((f, k) => `<figure class="pw-slide${k === i ? ' on' : ''}" aria-hidden="${k !== i}" aria-roledescription="slide" aria-label="${k + 1} of ${PW_FEATS.length}"><img src="${A}prem${k + 1}.svg" alt="${f}"></figure>`).join('')}
+        <button class="pw-arr pw-next" data-act="pwStep" data-d="1" aria-label="Next feature" ${i === PW_FEATS.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 12 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l8 9-8 9"/></svg></button>
+      </div>
+      <div class="pw-dots" aria-hidden="true">${PW_FEATS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="pw-plans" role="radiogroup" aria-label="Choose a plan">${Object.entries(PLANS).map(([v, p]) => `<button class="pw-plan" role="radio" aria-checked="${pick === v}" data-act="pwPick" data-v="${v}"><span class="rd"></span><span class="t"><b>${p.name}</b><small>${p.sub}</small></span><span class="pr">${p.label}${p.extra ? `<span class="ex">${p.extra}</span>` : ''}</span></button>`).join('')}</div>
+    </div>
+    <div class="foot"><button class="btn" data-act="pwBuy">${PLANS[pick].cta}</button><div class="pw-links"><button data-act="pwRestore">Restore purchase</button><button data-act="stGo" data-to="stPrivacy">Terms & Privacy</button></div></div>
+  </div>`,
+
+  checkout: ({ plan = 'monthly', method = S.st.payMethod || 'upi', sim = 'success' }) => { const P = PLANS[plan], gst = Math.round(P.price * 18) / 100; return `<div class="screen">
+    <div class="st-top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><h1 class="st-title co-title">Payment</h1><span></span></div>
+    <div class="body st-body">
+      <div class="co-plan">${P.name} Plan<br>${rupee(P.price, 0)} / ${P.per}</div>
+      <div class="co-sec">Select Payment Method</div>
+      <div role="radiogroup" aria-label="Payment method">${PAY_METHODS.map(([v, t, sub, ic]) => `<button class="co-m" role="radio" aria-checked="${method === v}" data-act="coMethod" data-v="${v}">${ic}<span class="t"><b>${t}</b><small>${sub}</small></span><span class="rd"></span></button>`).join('')}</div>
+      <div class="co-sec" style="font-weight:700;margin-top:36px">Price Details</div>
+      <div class="co-row"><span>Premium Plan (${P.name})</span><span>${rupee(P.price)}</span></div>
+      <div class="co-row"><span>GST (18%)</span><span>${rupee(gst)}</span></div>
+      <div class="co-row tot"><span>Total</span><span>${rupee(P.price + gst)}</span></div>
+      ${plan === 'yearly' ? '<p class="co-note">Includes a 7-day free trial. Cancel within 7 days and you get a full refund.</p>' : ''}
+      <div class="co-sim"><p>Preview only — no real payment is taken. Pick what happens when you pay:</p><div class="seg">${[['success', 'Success'], ['failed', 'Failed'], ['nonet', 'No internet']].map(([v, l]) => `<button aria-pressed="${sim === v}" data-act="coSim" data-v="${v}">${l}</button>`).join('')}</div></div>
+    </div>
+    <div class="foot"><button class="btn" data-act="coPay">Pay ${rupee(P.price + gst)}</button></div>
+  </div>`; },
+
+  paySuccess: () => `<div class="screen">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span></div>
+    <div class="body pay-res" role="status">
+      <div class="pay-badge ok"><svg viewBox="0 0 60 60" fill="none" stroke="#2fd25a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="draw" d="M14 31l11 11 22-24"/></svg></div>
+      <h1>Payment Successful</h1>
+      <p class="sub">Welcome to Premium</p>
+      <p class="desc">Your premium features are now unlocked. Start writing with AI, explore premium, and reflect deeper.</p>
+    </div>
+    <div class="foot"><button class="btn" data-act="payDone">Start Journaling</button></div>
+  </div>`,
+
+  payFailed: () => `<div class="screen">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span></div>
+    <div class="body pay-res" role="alert">
+      <div class="pay-badge bad"><svg viewBox="0 0 60 60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path class="draw" d="M18 18l24 24M42 18L18 42"/></svg></div>
+      <h1>Payment Failed</h1>
+      <p class="msg">Please check your connection and try again.</p>
+    </div>
+    <div class="foot"><button class="btn" data-act="back">Try Again</button><p class="pay-fine">Don’t worry, you won’t be charged for this attempt.</p></div>
+  </div>`,
+
+  payNonet: () => `<div class="screen">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span></div>
+    <div class="body pay-res" role="alert">
+      <div class="pay-badge off"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.9 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 3.4-2M14.3 10.3A10 10 0 0 1 19 12.6M8.5 16.1a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/></svg></div>
+      <h1>No Internet connection</h1>
+      <p class="msg" style="font-size:18px;font-weight:500">We couldn’t complete your payment. Please try again</p>
+    </div>
+    <div class="foot"><button class="btn" data-act="back">Retry</button></div>
+  </div>`,
 
   stBio: () => `<div class="screen">
     ${stTop('Biometric lock')}
@@ -1464,6 +1587,27 @@ function moodCard(e, shift = false) { const m = moodBy(e.mood), d = new Date(e.a
 const CHEV = '<svg class="chev\" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const FP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 10.5a5.5 5.5 0 0 1 11 0v2M12 10.5v4.5M9 12.5v2a3 3 0 0 0 1 2.3M15 12.5v1.5a6 6 0 0 1-1.2 3.6M4.5 14V10.5a7.5 7.5 0 0 1 12.4-5.7"/></svg>';
+const PLANS = {
+  monthly: { name: 'Monthly', sub: 'Cancel anytime', price: 299, label: '₹299/mo', per: 'month', cta: 'Continue with Monthly' },
+  yearly: { name: 'Yearly', sub: '7-day free trial', price: 1899, label: '₹1,899/yr', extra: '₹158/mo', per: 'year', cta: 'Start 7-day free trial' },
+  lifetime: { name: 'Lifetime', sub: 'Best for long-term users', price: 3499, label: '₹3,499', per: 'lifetime', cta: 'Get Lifetime' },
+};
+const PW_FEATS = ['Unlimited journals & entries. Write as much as you need, whenever you need to.', 'Safe in the cloud. Your thoughts stay safe, even if your phone doesn’t.', 'A companion that goes deeper. Reflections that go a little deeper, at your pace.', 'Your words, softly polished. Fix the slips, smooth the edges, or switch languages.', 'Your mind weather report. A monthly forecast of your moods, and when you overthink.', 'Unsent letters. Write it to someone, then let it float away unsent.', 'A softer night. A slow wind-down for the thoughts that get loud at 2am.'];
+const PM_SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PAY_METHODS = [
+  ['upi', 'UPI', 'Pay using any UPI app', PM_SVG('<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 3h10"/><circle cx="16.5" cy="15" r="1.2"/>')],
+  ['card', 'Card', 'Credit or debit card', PM_SVG('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>')],
+  ['bank', 'Net Banking', 'Pay through your bank', PM_SVG('<path d="M3 9l9-5 9 5M4 9h16M6 9v8M10 9v8M14 9v8M18 9v8M3 20h18"/>')],
+  ['wallet', 'Wallets', 'Pay from your wallet balance', PM_SVG('<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/><path d="M15 13.5h5"/>')],
+];
+const rupee = (n, dp = 2) => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const withGst = n => Math.round(n * 118) / 100;
+function pwShow(n) {
+  const k = Math.max(0, Math.min(PW_FEATS.length - 1, n)); current.params.i = k;
+  $app.querySelectorAll('.pw-slide').forEach((f, j) => { f.classList.toggle('on', j === k); f.setAttribute('aria-hidden', j !== k); });
+  $app.querySelectorAll('.pw-dots i').forEach((d, j) => d.classList.toggle('on', j === k));
+  $app.querySelector(".pw-prev").disabled = k === 0; $app.querySelector(".pw-next").disabled = k === PW_FEATS.length - 1;
+}
 const stTop = t => `<div class="st-top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><h1 class="st-title">${t}</h1><span></span></div>`;
 const stRow = (act, title, sub, right = CHEV, cls = '') => `<button class="st-row ${cls}" ${act}><span class="st-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
 const stTog = (key, title, sub) => `<div class="st-row"><span class="st-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><button class="switch" role="switch" aria-checked="${!!S.st[key]}" data-st="${key}" aria-label="${title}"></button></div>`;
@@ -1556,6 +1700,8 @@ function bind(p) {
   on('[data-start]', el => startCheckIn(el.dataset.start || null));
   if (current.name === 'makespace') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'makespace') act('toOnb'); }, 6000); const ms = $app.querySelector('.screen'); ms.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') act('toOnb'); }); }
   on('[data-entry]', el => go('entry', { id: el.dataset.entry }));
+  const car = $app.querySelector('.pw-car');
+  if (car) { let x0 = null; car.addEventListener('pointerdown', e => { x0 = e.clientX; }); car.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) pwShow((current.params.i || 0) + (dx < 0 ? 1 : -1)); }); }
   on('[data-int]', el => { const k = +el.dataset.int; S.intentions = S.intentions.includes(k) ? S.intentions.filter(x => x !== k) : [...S.intentions, k]; el.setAttribute('aria-checked', S.intentions.includes(k)); save(); });
   on('[data-ampm]', el => { S.rem = S.rem || REM_DEFAULT(); S.rem.pm = el.dataset.ampm === 'pm'; save(); el.parentElement.querySelectorAll('[data-ampm]').forEach(b => b.setAttribute('aria-pressed', b === el)); });
   on('[data-day7]', el => { const d = +el.dataset.day7, r = S.rem; r.days = r.days.includes(d) ? r.days.filter(x => x !== d) : [...r.days, d].sort(); save(); el.setAttribute('aria-pressed', r.days.includes(d)); });
@@ -1734,7 +1880,24 @@ function act(a, el) {
     case 'stLink': { const k = el.dataset.k; S.st[k] = !S.st[k]; save(); current.params = { draft: { name: $app.querySelector('#stName').value, email: $app.querySelector('#stEmail').value } }; render(); return toast(S.st[k] ? `${k === 'google' ? 'Google' : 'Apple'} connected` : `${k === 'google' ? 'Google' : 'Apple'} disconnected`); }
     case 'stSaveAccount': { const nm = $app.querySelector('#stName').value.trim(), em = $app.querySelector('#stEmail').value.trim(); if (!nm) { toast('Your name can’t be empty'); return; } if (em && !/^\S+@\S+\.\S+$/.test(em)) { toast('That email doesn’t look right'); return; } S.name = nm; S.email = em; AUTH.email = em; save(); toast('Changes saved'); return back(); }
     case 'stPick': current.params = { pick: el.dataset.v }; return render();
-    case 'stSwitchPlan': { const pick = current.params.pick || S.st.plan; if (pick === S.st.plan) return toast('This is already your plan'); S.st.plan = pick; save(); current.params = {}; render(); return toast(`You’re now on Premium · ${pick === 'yearly' ? 'Yearly' : 'Monthly'}. No payment is taken in this preview.`); }
+    case 'stSwitchPlan': { const pick = current.params.pick || S.st.plan; if (pick === S.st.plan) return toast('Pick a different plan first'); return go('checkout', { plan: pick }); }
+    case 'toPremium': return go(S.st.plan ? 'stPremium' : 'paywall');
+    case 'toPaywall': return go('paywall', { pick: S.st.plan || 'yearly' });
+    case 'pwStep': return pwShow((current.params.i || 0) + +el.dataset.d);
+    case 'pwPick': current.params = { ...current.params, pick: el.dataset.v }; return render();
+    case 'pwBuy': { const pick = current.params.pick || 'yearly'; if (pick === S.st.plan) return toast(`You’re already on ${PLANS[pick].name}`); return go('checkout', { plan: pick }); }
+    case 'pwRestore': return toast(S.st.plan ? `Restored: Premium · ${PLANS[S.st.plan].name}` : 'No previous purchase found on this account');
+    case 'coMethod': current.params = { ...current.params, method: el.dataset.v }; return render();
+    case 'coSim': current.params = { ...current.params, sim: el.dataset.v }; return render();
+    case 'coPay': { const p = { plan: 'monthly', sim: 'success', ...current.params }, here = current; el.setAttribute('aria-busy', 'true'); el.innerHTML = '<span class="spin" aria-hidden="true"></span>Processing…';
+      setTimeout(() => { if (current !== here) return;
+        if (p.sim === 'nonet' || !navigator.onLine) return go('payNonet');
+        if (p.sim === 'failed') return go('payFailed');
+        S.st.plan = p.plan; S.st.since = Date.now(); S.st.payMethod = p.method || S.st.payMethod || 'upi'; save();
+        stack = [{ name: 'home', params: {} }, { name: 'profile', params: {} }]; current = { name: 'paySuccess', params: {}, anim: 'dissolve' }; render(); }, 1400);
+      return; }
+    case 'payDone': return go('home', {}, { reset: true, anim: 'dissolve' });
+
     case 'stUnhide': { const e = S.entries.find(x => x.id === el.dataset.id); if (e) e.hidden = false; save(); render(); return toast('Back in your timeline'); }
     case 'stUnhideAll': S.entries.forEach(e => { e.hidden = false; }); save(); render(); return toast('All journals unhidden');
     case 'stRestore': { const e = S.entries.find(x => x.id === el.dataset.id); if (e) e.archived = false; save(); render(); return toast('Restored to your timeline'); }
