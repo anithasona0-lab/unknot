@@ -493,9 +493,34 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .week button { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto; font: 400 14px var(--font-body); color: #fff; position: relative; letter-spacing: 1px; }
 .week button[aria-pressed="true"] { background: #3d3d3d; }
 .week button.has::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--c); transform: translateX(-50%); }
-.add-fab { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 26px auto 0; font: 400 10px var(--font-body); color: #888; letter-spacing: 1px; }
-.add-fab span { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, #2c2c2c, #151515); border: 1px solid #333; display: grid; place-items: center; color: #fff; }
-.add-fab svg { width: 22px; height: 22px; }
+.add-fab { position: absolute; right: 24px; bottom: 112px; z-index: 6; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #050505; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,0,0,.5); transition: transform .15s ease; }
+.add-fab:active { transform: scale(.94); }
+.add-fab svg { width: 26px; height: 26px; }
+
+/* onboarding 02: the mascot speaks (Figma "voice mascot") */
+.vm { position: absolute; left: 0; right: 0; top: 250px; height: 300px; pointer-events: none; }
+.vm-scene { position: absolute; left: 50%; top: 44px; width: 340px; height: 242px; margin-left: -170px; }
+.vm-scene svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.vm-body { transform-box: fill-box; transform-origin: 50% 100%; animation: vmBob 1.6s ease-in-out infinite; }
+.vm-mouth { transform-box: fill-box; transform-origin: 50% 50%; animation: vmTalk .72s ease-in-out infinite; }
+.vm-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: vmBlink 4.2s infinite; }
+.vm-card { transform-box: fill-box; transform-origin: 20% 90%; animation: vmCard 3.2s ease-in-out infinite; }
+.vm-bar { transform-box: fill-box; transform-origin: 50% 50%; animation: vmBar .9s ease-in-out infinite; }
+.vm-bar:nth-child(2) { animation-delay: -.25s; } .vm-bar:nth-child(3) { animation-delay: -.5s; } .vm-bar:nth-child(4) { animation-delay: -.7s; }
+.vm-say { position: absolute; left: 4px; top: 0; display: grid; height: 38px; padding: 0 16px; border-radius: 19px; background: #fff; color: #111; font: 500 14px/38px var(--font-body); letter-spacing: 1px; white-space: nowrap; transform: rotate(-4deg); }
+.vm-say span { grid-area: 1 / 1; opacity: 0; animation: vmLine 9s infinite; }
+.vm-say span:nth-child(2) { animation-delay: 3s; } .vm-say span:nth-child(3) { animation-delay: 6s; }
+.vm-say::after { content: ""; position: absolute; left: 26px; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.vm-rec { position: absolute; right: 2px; bottom: 6px; height: 28px; padding: 0 14px 0 12px; border-radius: 14px; background: #ffd60a; color: #111; font: 500 13px/28px var(--font-body); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; transform: rotate(-3deg); }
+.vm-rec i { width: 7px; height: 7px; border-radius: 50%; background: #e5192d; animation: vmPulse 1.2s ease-in-out infinite; }
+@keyframes vmBob { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.015); } }
+@keyframes vmTalk { 0%,100% { transform: scale(1.05, .32); } 22% { transform: scale(1.1, 1.05); } 45% { transform: scale(.85, .55); } 68% { transform: scale(1.15, .95); } 85% { transform: scale(.95, .4); } }
+@keyframes vmBlink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes vmCard { 0%,100% { transform: rotate(0) translateX(0); } 50% { transform: rotate(3deg) translateX(3px); } }
+@keyframes vmBar { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1.2); } }
+@keyframes vmLine { 0% { opacity: 0; transform: translateY(6px); } 4%,28% { opacity: 1; transform: none; } 33%,100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes vmPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .vm *, .vm::after { animation: none !important; } .vm-say span:first-child { opacity: 1; } .vm-mouth { transform: scale(1, .8); } }
 
 /* reflection flow (Figma 08-16) */
 .rp-input { width: 100%; margin-top: 26px; background: none; border: 0; outline: none; color: #fff; font: 400 14px/1.6 var(--font-body); resize: none; min-height: 160px; padding: 0; border: 0; caret-color: #fff; letter-spacing: 1px; }
@@ -535,7 +560,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .cal-card-wrap { margin-top: 22px; }
 .rp-input:focus-visible { outline: none; border-bottom-color: #fff; }
 .lcard.mood:has(.shiftmini) .pv, .lcard.mood:has(.shiftmini) b { padding-right: 70px; }
-.screen:has(> .nav) .body:has(.add-fab) { padding-bottom: 150px; }
 
 /* bottom nav */
 .nav { flex: none; margin: 0 24px 22px; height: 72px; border-radius: 36px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; padding: 6px; backdrop-filter: blur(10px); }
@@ -818,6 +842,8 @@ function samples() {
     mk(18, 23, 20, 'angry', 'They cancelled again at the last minute and acted like it was nothing.', { answers: { feelTrue: 'This is the third time this month.', notFit: 'They did apologise the next morning.' }, friend: 'You are allowed to say it hurt. Saying it clearly is kinder than holding it in.', after: 3 }),
   ];
 }
+// Skipping onboarding means no first check-in: start with a truly empty journal so the empty states show
+function dropSamples() { if (S && S.entries && S.entries.some(e => e.sample)) { S.entries = S.entries.filter(e => !e.sample); save(); } }
 const fresh = () => ({ v: 1, onboarded: false, name: '', intentions: [], reminder: 'learn', reminderOn: true, entries: samples() });
 let S = load() || fresh();
 
@@ -915,6 +941,20 @@ const CHIPS = [
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private lock`,
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Gentle questions`,
 ].map(c => `<span>${c}</span>`).join('');
+
+const VOICE_ART = `<div class="vm" role="img" aria-label="A friendly character speaking. A sound wave and a recording timer show that you can talk instead of type.">
+  <div class="vm-scene" aria-hidden="true">
+    <svg viewBox="0 0 252 179">
+      <g class="vm-card"><path d="M207.459 26.3341L161.381 18.1682C143.32 14.9676 126.098 27.0876 122.914 45.2389L111.382 110.971C108.197 129.122 120.256 146.431 138.316 149.632L184.395 157.798C202.455 160.998 219.677 148.878 222.862 130.727L234.394 64.9951C237.579 46.8438 225.519 29.5346 207.459 26.3341Z" fill="#FF5A00"/>
+        <g stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"><path class="vm-bar" d="M173.643 71.2969V100.119"/><path class="vm-bar" d="M187.227 60.6777V110.737"/><path class="vm-bar" d="M200.811 50.0596V121.356"/><path class="vm-bar" d="M214.395 63.7119V107.703"/></g></g>
+      <g class="vm-body"><path d="M158.55 56.8856C158.55 25.4685 133.209 0 101.95 0C70.6903 0 45.3496 25.4685 45.3496 56.8856V122.114C45.3496 153.531 70.6903 179 101.95 179C133.209 179 158.55 153.531 158.55 122.114V56.8856Z" fill="#FF0A85"/>
+        <ellipse class="vm-eye" cx="86.1" cy="68.26" rx="5.28" ry="5.31" fill="#1A1A1A"/><ellipse class="vm-eye" cx="117.8" cy="68.26" rx="5.28" ry="5.31" fill="#1A1A1A"/>
+        <ellipse class="vm-mouth" cx="101.95" cy="106.19" rx="5.66" ry="14.4" fill="#1A1A1A"/></g>
+    </svg>
+  </div>
+  <div class="vm-say" aria-hidden="true"><span>I just felt overwhelmed…</span><span>everything piled up at once.</span><span>maybe I’m just tired.</span></div>
+  <div class="vm-rec" aria-hidden="true"><i></i>0:42 Recording</div>
+</div>`;
 const OB_POS = [ // Figma y minus the 44px status bar
   { h: 90, b: 191, art: [42, 261] },
   { h: 98, b: 162, art: [40, 260] },
@@ -952,7 +992,7 @@ const V = {
     ${top({ back: true, skip: 'onbSkip' })}
     <h1 class="h1 abs ob-h" style="top:${pos.h}px">${s.head}</h1>
     <p class="abs ob-b" style="top:${pos.b}px">${s.body}</p>
-    <img class="abs ob-art" src="${A}${s.art}" width="${s.w}" height="${s.h}" alt="" style="left:${pos.art[0]}px;top:${pos.art[1]}px;width:${s.w}px;max-width:calc(100% - ${pos.art[0]}px)">
+    ${i === 1 ? VOICE_ART : `<img class="abs ob-art" src="${A}${s.art}" width="${s.w}" height="${s.h}" alt="" style="left:${pos.art[0]}px;top:${pos.art[1]}px;width:${s.w}px;max-width:calc(100% - ${pos.art[0]}px)">`}
     <div class="marquee" aria-label="Mood check-in, write the thought, text or voice, private lock, gentle questions"><div class="marquee-track" aria-hidden="true">${CHIPS}</div></div>
     <div class="dots" role="img" aria-label="Step ${i + 1} of 3">${ONB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
     ${i < 2 ? `<button class="next" data-act="onbNext" aria-label="Next">${I.next}</button>` : `<button class="btn ready" data-act="onbSkip">I’m ready ${I.next.replace('<svg', '<svg width="20" height="20"')}</button>`}
@@ -1299,7 +1339,7 @@ const V = {
         <div class="complete-copy"><h1 class="h2">${light ? 'Saved for a<br><span style="font-style:italic">good day.</span>' : 'You just did the<br><span style="font-style:italic">hardest part.</span>'}</h1>
         <p>${light ? 'Coming back to moments like this one helps on the heavier days.' : 'Thoughts often feel heavier when they stay in your head. You let this one out.'}</p></div>
       </div>
-      <p class="small" style="font-size:14px;margin-top:10px">This is what it's like, every time you write here.</p>
+      <p class="small" style="font-size:14px;margin-top:40px">This is what it's like, every time you write here.</p>
     </div>
     <div class="foot"><button class="btn" data-act="doneCheckIn">Continue</button>${CI && CI.ob ? '' : '<button class="btn ghost" data-act="viewSaved">See this entry</button>'}</div>
   </div>`; },
@@ -1329,8 +1369,8 @@ const V = {
     <div class="body" style="padding-top:52px">
       ${head}
       ${content}
-      <button class="add-fab" data-start="" aria-label="Write a new entry"><span>${I.plus}</span>Add</button>
     </div>
+    <button class="add-fab" data-start="" aria-label="Write a new entry">${I.plus}</button>
     ${nav('journal')}
   </div>`; },
 
@@ -1377,8 +1417,8 @@ const V = {
       ${!any ? `<p class="lead center" style="margin:18px auto 0;font-size:14px">No check-ins this month yet.</p>` : ''}
       ${sel ? `<div class="cal-card-wrap">${selEntries.length ? `<div class="entries" style="gap:14px">${selEntries.map(e => moodCard(e, true)).join('')}</div>` : '<p class="small" style="font-size:14px">No check-in on this day.</p>'}</div>`
       : `<div class="legend">${MOODS.map(x => `<span style="--c:${x.color}"><i></i>${x.label}</span>`).join('')}</div>`}
-      <button class="add-fab" data-start="" aria-label="Add a mood"><span>${I.plus}</span>Add</button>
     </div>
+    <button class="add-fab" style="bottom:32px" data-start="" aria-label="Add a mood">${I.plus}</button>
   </div>`; },
 
   calEmpty: () => `<div class="screen">
@@ -1906,11 +1946,11 @@ function act(a, el) {
     case 'noop': return;
     case 'toOnb': if (current.name === 'onboarding') return; return go('onboarding', { i: 0 });
     case 'onbNext': return go('onboarding', { i: (current.params.i || 0) + 1 });
-    case 'onbSkip': return go('privacy');
+    case 'onbSkip': dropSamples(); return go('privacy');
     case 'toIntent': CI = { ob: true, mood: null, thought: '', answers: {}, friend: '', light: '', after: null }; return go('intentions', {}, { anim: 'fade-slow' });
     case 'privacyNote': return toast('Your entries stay on this device. Nobody else can read them.');
     case 'intentNext': return nextStep('intentions');
-    case 'obSkip': { const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
+    case 'obSkip': { const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; dropSamples(); return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
     case 'remindNext': S.reminderOn = S.reminder !== 'none'; save(); return go('name');
     case 'toSignup': return go('signup', {}, { replace: current.name === 'login' });
     case 'toLogin': return go('login', {}, { replace: current.name === 'signup' });
