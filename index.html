@@ -366,6 +366,56 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 /* journal editor: 1px letter spacing while typing */
 .ed-write, .ed-write::placeholder { letter-spacing: 1px; }
 
+/* settings (Figma Settings 01-10) */
+.st-top { flex: none; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; padding: 8px 24px 0; height: 56px; }
+.st-title { margin: 0; text-align: center; font: 700 24px/32px var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-sec { font: 600 14px/20px var(--font-body); color: #8a8a8a; margin: 20px 0 8px; }
+.st-card { border-radius: 16px; background: var(--surface); border: 1px solid #1c1c1c; padding: 4px 16px; }
+.st-card + .st-card { margin-top: 12px; }
+.st-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 0; text-align: left; }
+.st-row + .st-row, .st-card > * + .st-row, .st-row + .st-block { border-top: 1px solid #151515; }
+.st-row .st-t { flex: 1; min-width: 0; }
+.st-row b { display: block; font: 500 16px/22px var(--font-head); color: #f8f7f7; }
+.st-row small { display: block; font: 400 12px/16px var(--font-body); color: #8a8a8a; margin-top: 2px; }
+.st-row .lbl { display: block; font: 400 12px/16px var(--font-body); color: #8a8a8a; }
+.st-row .val { display: block; font: 500 16px/22px var(--font-head); color: #f8f7f7; }
+.st-row input.val { width: 100%; background: none; border: 0; outline: none; padding: 0; }
+.st-row input.val:focus { border-bottom: 1px solid #555; }
+.st-row .rv { font: 500 14px/20px var(--font-body); color: #8a8a8a; white-space: nowrap; }
+.st-row .chev { width: 20px; height: 20px; color: #8a8a8a; flex: none; }
+.st-row.danger b { color: #dc2626; }
+.st-row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.st-ans { margin: -4px 0 14px; font: 400 14px/1.55 var(--font-body); color: #bbb7b9; }
+.st-block { padding: 12px 0 14px; }
+.st-block .lbl { display: block; font: 400 12px/16px var(--font-body); color: #e6e5e5; margin-bottom: 10px; }
+.seg { display: flex; gap: 8px; padding: 14px 0; }
+.st-block .seg { padding: 0; }
+.seg button { flex: 1; height: 36px; border-radius: 10px; background: #1a1a1a; font: 600 14px var(--font-body); color: #fff; transition: background .2s; }
+.seg button[aria-pressed="true"] { background: #3b2f6e; }
+.seg.appearance button[aria-pressed="true"] { background: #ececec; color: #030303; }
+.st-hero { border-radius: 16px; background: var(--surface-card, #2d2b2c); padding: 20px; margin-top: 12px; }
+.st-hero.center { text-align: center; }
+.st-hero h2 { margin: 0; font: 600 18px/26px var(--font-head); }
+.st-hero p { margin: 8px 0 0; font: 400 14px/20px var(--font-body); color: #e6e5e5; }
+.st-hero.plan { border: 1px solid #7b5ce0; }
+.plan-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; border: 1px solid #1ab562; color: #1ab562; font: 500 12px/16px var(--font-body); letter-spacing: .5px; margin-bottom: 12px; }
+.st-note { margin: 12px 0 0; font: 400 12px/18px var(--font-body); color: #8a8a8a; }
+.st-profile { display: flex; align-items: center; gap: 14px; border-radius: 16px; background: #151515; border: 1px solid #1f1f1f; padding: 12px 16px; margin-top: 12px; width: 100%; text-align: left; }
+.st-profile img, .st-photo img { border-radius: 50%; object-fit: cover; display: block; }
+.st-profile b { display: block; font: 600 18px/26px var(--font-head); }
+.st-profile small { display: block; font: 400 14px/20px var(--font-body); color: #bbb7b9; }
+.st-profile .prem { margin-left: auto; font: 400 14px var(--font-body); color: #289458; }
+.st-photo { position: relative; width: 112px; height: 112px; margin: 8px auto 0; }
+.st-photo label { position: absolute; right: -4px; bottom: 6px; width: 32px; height: 32px; border-radius: 50%; background: #2a2a2a; border: 2px solid #020202; display: grid; place-items: center; cursor: pointer; }
+.st-photo label svg { width: 16px; height: 16px; }
+.st-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.st-logo { width: 34px; height: 34px; border-radius: 8px; background: #fff; display: grid; place-items: center; flex: none; }
+.st-logo.apple { background: #000; border: 1px solid #333; }
+.st-sync { margin-top: 12px; height: 48px; font-size: 16px; }
+.st-sync.busy svg { animation: spin .8s linear infinite; }
+.st-body { padding-bottom: 28px; }
+.screen:has(> .nav) .body.st-body { padding-bottom: 130px; }
+
 /* bottom nav */
 .nav { flex: none; margin: 0 24px 22px; height: 72px; border-radius: 36px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; backdrop-filter: blur(10px); }
 .nav button { border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 11px var(--font-body); }
@@ -490,7 +540,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .switch[aria-checked="true"] { background: #2e9a5b; }
 .switch[aria-checked="true"]::after { transform: translateX(18px); }
-.toast { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); background: #fff; color: #000; font: 600 14px var(--font-body); padding: 10px 16px; border-radius: 20px; z-index: 30; white-space: nowrap; animation: enter .2s ease both; }
+.toast { position: absolute; left: 24px; right: 24px; margin-inline: auto; bottom: 110px; background: #fff; color: #000; font: 600 14px/1.4 var(--font-body); padding: 10px 16px; border-radius: 20px; z-index: 30; width: fit-content; text-align: center; animation: enter .2s ease both; }
 .note { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #121212; border: 1px dashed #333; font: 400 13px/1.5 var(--font-body); color: var(--muted); }
 .empty { text-align: center; padding: 30px 8px 0; }
 .empty img { width: 150px; margin: 0 auto 18px; display: block; }
@@ -587,7 +637,24 @@ const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() ==
 const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 function titleOf(t) { const first = (t || '').split(/(?<=[?.!])\s/)[0].trim(); return first.length > 44 ? first.slice(0, 42).trim() + '…' : first; }
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
-const sorted = () => [...S.entries].sort((a, b) => new Date(b.at) - new Date(a.at));
+const sorted = () => [...S.entries].filter(e => !e.hidden && !e.archived).sort((a, b) => new Date(b.at) - new Date(a.at));
+const ST_DEFAULT = () => ({ plan: 'yearly', appLock: true, notifPrivacy: true, bio: true, lockAfter: '1m', reqHidden: true, reqExport: false, hiddenUnlock: true, theme: 'dark', weekStart: 'mon', dateFmt: 'DD/MM/YYYY', autoBackup: true, freq: 'weekly', lastBackup: daysAgo(1, 22, 0), google: true, apple: false, photo: null });
+function ensureSettings() {
+  if (S.st) return;
+  S.st = ST_DEFAULT();
+  // Figma's Hidden / Archived journal examples, marked as samples
+  const mk = (n, mood, thought, flag) => ({ id: 's' + flag[0] + n, at: daysAgo(n, 20, 30), mood, thought, sample: true, [flag]: true });
+  S.entries.push(mk(48, 'unsure', 'Orientation day. So many new faces and I kept wondering if I said the wrong thing.', 'hidden'),
+    mk(113, 'overwhelmed', 'Little anxious today. Everything felt slightly too loud.', 'hidden'),
+    mk(195, 'sad', 'What is this feeling? I can’t name it, but it sits heavy all evening.', 'hidden'),
+    mk(48 + 1, 'sad', 'I am tired and exhausted. Too many things and not enough of me.', 'archived'),
+    mk(113 + 1, 'overwhelmed', 'Little anxious today, again. Writing it down helped a bit.', 'archived'),
+    mk(195 + 1, 'unsure', 'What is this feeling? Trying to sit with it instead of fixing it.', 'archived'));
+  save();
+}
+ensureSettings();
+const FMT = { 'DD/MM/YYYY': d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`, 'MM/DD/YYYY': d => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`, 'YYYY-MM-DD': d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+const longDate = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 let toastTimer;
 function toast(msg) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $app.appendChild(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2200); }
 
@@ -631,6 +698,7 @@ function nextStep(from) { const s = flowSteps(); const i = s.indexOf(from); if (
 function finishCheckIn() {
   const e = { id: 'e' + Date.now(), at: new Date().toISOString(), mood: CI.mood, thought: CI.thought.trim(), after: CI.after };
   if (CI.ob) { e.friend = CI.friend.trim(); } else if (moodBy(CI.mood).light) e.light = CI.light.trim(); else { e.answers = { feelTrue: (CI.answers.feelTrue || '').trim(), notFit: (CI.answers.notFit || '').trim() }; e.friend = CI.friend.trim(); }
+  if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav) e.fav = true;
   S.entries.push(e); save(); CI.saved = e.id;
   go('loading', {}, { replace: true });
 }
@@ -996,7 +1064,7 @@ const V = {
     return `<div class="screen">
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="askDelete" aria-label="Delete entry">${I.trash}</button></div>
     <div class="body">
-      <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><img src="${face(e.mood)}" width="44" height="44" alt=""><div><div style="font:600 16px var(--font-head)">${m.long}</div><div class="small">${fmtDate(d)} · ${fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><img src="${face(e.mood)}" width="44" height="44" alt=""><div><div style="font:600 16px var(--font-head)">${m.long}</div><div class="small">${fmtDate(d)} · ${FMT[S.st.dateFmt](d)} · ${fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</div></div></div>
       <p class="quote" style="margin-top:24px;color:#fff">${esc(e.thought)}</p>
       ${e.answers ? `<dl class="qa card" style="margin-top:24px"><dt>What makes it feel true?</dt><dd>${esc(e.answers.feelTrue || '—')}</dd><dt>What doesn't quite fit?</dt><dd style="margin-bottom:0">${esc(e.answers.notFit || '—')}</dd></dl>` : ''}
       ${e.friend ? `<div class="persp" style="margin-top:14px"><div class="small">What you'd tell a friend</div><p class="quote" style="font-size:17px">“${esc(e.friend)}”</p></div>` : ''}
@@ -1017,7 +1085,7 @@ const V = {
   </div>`,
 
   calendar: ({ y, mo, sel }) => { const now = new Date(); y = y ?? now.getFullYear(); mo = mo ?? now.getMonth();
-    const first = new Date(y, mo, 1); const days = new Date(y, mo + 1, 0).getDate(); const lead = (first.getDay() + 6) % 7;
+    const first = new Date(y, mo, 1); const days = new Date(y, mo + 1, 0).getDate(); const ws = { sun: 0, mon: 1, tue: 2 }[S.st.weekStart] ?? 1; const lead = (first.getDay() - ws + 7) % 7;
     const byDay = {}; sorted().forEach(e => { const k = dayKey(new Date(e.at)); (byDay[k] = byDay[k] || []).push(e); });
     const cells = []; for (let k = 0; k < lead; k++) cells.push('<span></span>');
     for (let d = 1; d <= days; d++) { const date = new Date(y, mo, d); const es = byDay[dayKey(date)]; const c = es ? moodBy(es[0].mood).color : 'transparent';
@@ -1029,7 +1097,7 @@ const V = {
     <div class="body">
       <div class="title-block"><h1 class="h1" style="margin-top:0">Mood Calendar</h1><p class="lead" style="margin:0 auto">See how your days have felt.</p></div>
       <div class="cal-head"><h2 class="h3">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><div class="cal-nav"><button class="round" data-month="-1" aria-label="Previous month">${I.chevL}</button><button class="round" data-month="1" aria-label="Next month">${I.chevR}</button></div></div>
-      <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>
+      <div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(k => `<span class="wd">${'SMTWTFS'[(k + ws) % 7]}</span>`).join('')}${cells.join('')}</div>
       ${!any ? `<p class="lead center" style="margin:18px auto 0;font-size:14px">No check-ins this month yet.</p>` : ''}
       ${sel ? `<div class="group" style="--bar:#fad311">${new Date(y, mo, sel).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>${selEntries.length ? `<div class="entries">${selEntries.map(entryCard).join('')}</div>` : '<p class="small">No entries on this day.</p>'}`
       : `<div class="legend">${MOODS.map(x => `<span style="--c:${x.color}"><i></i>${x.label}</span>`).join('')}</div>`}
@@ -1051,23 +1119,159 @@ const V = {
   </div>`; },
 
   profile: () => `<div class="screen">
-    <div class="body">
-      <div class="title-block"><h1 class="h1">Profile</h1></div>
-      <div class="card" style="display:flex;align-items:center;gap:14px;margin-top:18px"><span class="avatar">${esc((S.name || 'U')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b style="font:600 18px var(--font-head)">Hi, ${esc(S.name || 'friend')}</b><div class="small" style="font-size:14px">${S.entries.length} ${S.entries.length === 1 ? 'entry' : 'entries'} so far</div></div></div>
-      <div class="section-label">Account</div>
-      <div class="list"><label style="cursor:text"><span style="flex:1"><b>Name</b><input id="profName" class="field" style="font-size:15px;padding:4px 0;border:0" value="${esc(S.name)}" maxlength="24" aria-label="Name"></span></label></div>
-      <div class="section-label">Reminders</div>
-      <div class="list"><div><span><b>Gentle reminders</b><small>${S.reminder === 'choose' ? 'At a time you choose' : S.reminder === 'none' ? 'Off for now' : 'Timed to when thoughts get loudest'}</small></span><button class="switch" role="switch" aria-checked="${S.reminderOn && S.reminder !== 'none'}" data-act="toggleRem" aria-label="Gentle reminders"></button></div></div>
-      <div class="section-label">Your data</div>
-      <div class="list">
-        <button data-act="clearSamples"><span><b>Remove sample entries</b><small>${S.entries.filter(e => e.sample).length} sample entries are shown to fill the app</small></span>${I.chevR.replace('<svg', '<svg width="20" height="20"')}</button>
-        <button data-act="askReset"><span><b style="color:#ff6b5e">Start over</b><small>Clears your entries and shows onboarding again</small></span>${I.chevR.replace('<svg', '<svg width="20" height="20"')}</button>
-      </div>
-      <p class="note">Entries in this preview are saved in this browser only. Nothing is sent anywhere.</p>
+    <div class="st-top"><span></span><h1 class="st-title">Settings</h1><span></span></div>
+    <div class="body st-body">
+      <button class="st-profile" data-act="stGo" data-to="stAccount"><img src="${photoSrc()}" width="58" height="58" alt=""><span><b>Hi, ${esc(S.name || 'friend')}</b><small>Keep journaling</small></span><span class="prem">${S.st.plan ? 'Premium' : ''}</span></button>
+      <div class="st-sec">Account</div>
+      <div class="st-card">${stRow('data-act="stGo" data-to="stAccount"', 'Your account', 'Profile, email, password')}${stRow('data-act="stGo" data-to="stPremium"', 'Manage premium', 'Plan, payment, billing')}</div>
+      <div class="st-sec">Personalise</div>
+      <div class="st-card">${stRow('data-act="toReminders"', 'Reminders', 'Time, days, pause')}${stRow('data-act="stGo" data-to="stPrefs"', 'Preference', 'Appearance, calendar, language')}</div>
+      <div class="st-sec">Protect</div>
+      <div class="st-card">${stRow('data-act="stGo" data-to="stPrivacy"', 'Privacy and security', 'App lock, hidden entries')}${stRow('data-act="stGo" data-to="stBackup"', 'Backup & sync', 'Auto backup, restore')}</div>
+      <div class="st-sec">Support</div>
+      <div class="st-card">${stRow('data-act="stGo" data-to="stHelp"', 'Help & support', 'FAQs, contact, report')}</div>
     </div>
     ${nav('profile')}
   </div>`,
+
+  stAccount: ({ draft = {} }) => `<div class="screen">
+    ${stTop('Your account')}
+    <div class="body st-body">
+      <div class="st-photo"><img src="${photoSrc()}" width="112" height="112" alt="Your profile photo"><label for="stPhoto" aria-label="Change profile photo">${CAM}</label><input id="stPhoto" type="file" accept="image/*"></div>
+      <div class="st-sec">Profile Information</div>
+      <div class="st-card"><label class="st-row"><span class="st-t"><span class="lbl">Name</span><input class="val" id="stName" value="${esc(draft.name ?? S.name)}" maxlength="24" autocomplete="name"></span>${CHEV}</label><label class="st-row"><span class="st-t"><span class="lbl">Email ID</span><input class="val" id="stEmail" type="email" value="${esc(draft.email ?? (S.email || AUTH.email || ''))}" placeholder="Add your email" autocomplete="email"></span>${CHEV}</label></div>
+      <div class="st-sec">Security</div>
+      <div class="st-card"><div class="st-row"><span class="st-t"><span class="lbl">Email</span><span class="val" style="color:#2b8c56">${S.email || AUTH.email ? 'Verified' : 'Not added'}</span></span></div>${stRow('data-act="stPass"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Password</span>Change password', '')}</div>
+      <div class="st-sec">Connected Accounts</div>
+      <div class="st-card">
+        <div class="st-row"><span class="st-logo">${GOOGLE}</span><span class="st-t"><b>Google</b><small style="color:${S.st.google ? '#2b8c56' : '#8a8a8a'}">${S.st.google ? 'Connected' : 'Not connected'}</small></span><button class="rv" data-act="stLink" data-k="google" style="color:${S.st.google ? '#f54846' : '#8a8a8a'}">${S.st.google ? 'Disconnect' : 'Connect'}</button></div>
+        <div class="st-row"><span class="st-logo apple">${APPLE}</span><span class="st-t"><b>Apple</b><small style="color:${S.st.apple ? '#2b8c56' : '#8a8a8a'}">${S.st.apple ? 'Connected' : 'Not connected'}</small></span><button class="rv" data-act="stLink" data-k="apple" style="color:${S.st.apple ? '#f54846' : '#8a8a8a'}">${S.st.apple ? 'Disconnect' : 'Connect'}</button></div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn" data-act="stSaveAccount">Save Changes</button></div>
+  </div>`,
+
+  stPremium: ({ pick }) => { const cur = S.st.plan, sel = pick || cur; const renew = new Date(); renew.setFullYear(renew.getFullYear() + (cur === 'yearly' ? 1 : 0)); if (cur === 'monthly') renew.setMonth(renew.getMonth() + 1); return `<div class="screen">
+    ${stTop('Manage premium')}
+    <div class="body st-body">
+      <div class="st-hero plan"><span class="plan-badge">Active Plan</span><h2>Premium · ${cur === 'yearly' ? 'Yearly' : 'Monthly'}</h2><p>Renews on ${longDate(renew)}.</p></div>
+      <div class="st-sec">Change Plan</div>
+      <div class="st-card">
+        <div class="seg">${[['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([v, l]) => `<button aria-pressed="${sel === v}" data-act="stPick" data-v="${v}">${l}</button>`).join('')}</div>
+        ${stRow('data-act="stPick" data-v="monthly"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Monthly</span>₹299/month', '', sel === 'monthly' ? `<span class="rv" style="color:#fff">Selected</span>` : CHEV)}
+        ${stRow('data-act="stPick" data-v="yearly"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Yearly</span>₹1,899/year', '', sel === 'yearly' ? `<span class="rv" style="color:#fff">Selected</span>` : CHEV)}
+      </div>
+      <div class="st-sec">Billing & Payments</div>
+      <div class="st-card">${stRow('data-act="stInfo" data-msg="Payment methods are managed in the app store on your phone"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Payment method</span>Card ***0000', '')}${stRow('data-act="stInfo" data-msg="Your receipts are listed below"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Billing history</span>3 receipts', '')}</div>
+      <div class="st-card">${[[0, 'Premium yearly'], [13, 'Premium yearly'], [26, 'Premium yearly']].slice(0, 2).map(([m, t], k) => { const d = new Date(); d.setMonth(d.getMonth() - 1 - m); return `<div class="st-row"><span class="st-t"><b>${longDate(d)}</b><small>${t}</small></span><span class="rv">₹1,899</span></div>`; }).join('')}</div>
+    </div>
+    <div class="foot"><button class="btn" data-act="stSwitchPlan">Switch Plan</button></div>
+  </div>`; },
+
+  stBio: () => `<div class="screen">
+    ${stTop('Biometric lock')}
+    <div class="body st-body">
+      <div class="st-hero center">${FP}<h2 style="margin-top:8px">Unlock with Face ID / Fingerprint</h2><p>Quick, private access to your journal</p></div>
+      <div class="st-card" style="margin-top:12px">${stTog('bio', 'Use biometrics', 'Unlock without typing your passcode')}${stRow('data-act="stPass"', 'Passcode backup', 'Used if biometrics fails', '<span class="rv">Change</span>')}</div>
+      <div class="st-sec">Lock After</div>
+      <div class="st-card">${stSeg('lockAfter', [['0', 'Instantly'], ['1m', '1 Minute'], ['5m', '5 Minutes']])}</div>
+      <div class="st-sec">Require Biometrics For</div>
+      <div class="st-card">${stTog('reqHidden', 'Hidden entries', 'Ask again before opening')}${stTog('reqExport', 'Exporting data', 'Authenticate before exporting')}</div>
+      <p class="st-note">Your biometric data stays on your device and is never shared with us.</p>
+    </div>
+    <div class="foot"><button class="btn" data-act="stSaved">Save Changes</button></div>
+  </div>`,
+
+  stHidden: () => { const list = S.entries.filter(e => e.hidden).sort((a, b) => new Date(b.at) - new Date(a.at)); return `<div class="screen">
+    ${stTop('Hidden journal')}
+    <div class="body st-body">
+      <div class="st-hero"><h2>Private by design</h2><p>Hidden journals stay out of your timeline, search and reminders. They only open after you unlock.</p></div>
+      <div class="st-card" style="margin-top:12px">${stTog('hiddenUnlock', 'Required unlock to view', 'Biometric or passcode')}</div>
+      <div class="st-sec">Hidden journals</div>
+      ${list.length ? `<div class="st-card">${list.map(e => `<div class="st-row"><button class="st-t" style="text-align:left" data-act="stOpenHidden" data-id="${e.id}"><b>${esc(titleOf(e.thought))}</b><small>${fmtLong(e.at)}</small></button><button class="rv" data-act="stUnhide" data-id="${e.id}">Unhide</button></div>`).join('')}</div>
+      <p class="st-note">Unhiding returns a journal to its original date in your timeline.</p>` : '<p class="st-note">Nothing hidden. Lock an entry in the editor to keep it here.</p>'}
+    </div>
+    ${list.length ? '<div class="foot"><button class="btn ghost" data-act="stUnhideAll">Unhide All</button></div>' : ''}
+  </div>`; },
+
+  stArchived: () => { const list = S.entries.filter(e => e.archived).sort((a, b) => new Date(b.at) - new Date(a.at)); return `<div class="screen">
+    ${stTop('Archived journal')}
+    <div class="body st-body">
+      <div class="st-hero"><h2>Out of sight, not deleted</h2><p>Archived entries leave your timeline but stay safe. Restore them anytime.</p></div>
+      <div class="st-sec">Archived journals</div>
+      ${list.length ? `<div class="st-card">${list.map(e => `<div class="st-row"><button class="st-t" style="text-align:left" data-entry="${e.id}"><b>${esc(titleOf(e.thought))}</b><small>${fmtLong(e.at)}</small></button><button class="rv" data-act="stRestore" data-id="${e.id}">Restore</button></div>`).join('')}</div>` : '<p class="st-note">Nothing archived. Use Archive in the editor’s ⋮ menu.</p>'}
+    </div>
+    ${list.length ? '<div class="foot"><button class="btn ghost" data-act="stRestoreAll">Restore all</button></div>' : ''}
+  </div>`; },
+
+  stPrefs: () => `<div class="screen">
+    ${stTop('Preferences')}
+    <div class="body st-body">
+      <div class="st-sec">Appearance</div>
+      <div class="st-card">${stSeg('theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], 'appearance')}</div>
+      <div class="st-sec">Calendar Preferences</div>
+      <div class="st-card">
+        <div class="st-block"><span class="lbl" style="color:#8a8a8a">Week starts on</span><span class="val" style="display:block;font:500 16px var(--font-head);margin:-4px 0 12px">${{ sun: 'Sunday', mon: 'Monday', tue: 'Tuesday' }[S.st.weekStart]}</span>${stSeg('weekStart', [['sun', 'Sun'], ['mon', 'Mon'], ['tue', 'Tue']])}</div>
+        ${stRow('data-act="stDateFmt"', `<span class="lbl" style="font-family:var(--font-body);font-weight:400">Date format</span>[${S.st.dateFmt}]`, '')}
+      </div>
+      <div class="st-sec">Language</div>
+      <div class="st-card">${stRow('data-act="stInfo" data-msg="More languages are on the way"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">App language</span>English', '')}${stRow('data-act="stInfo" data-msg="Region follows your phone’s settings"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400">Region</span>India', '')}</div>
+    </div>
+  </div>`,
+
+  stHelp: ({ open }) => `<div class="screen">
+    ${stTop('Help & support')}
+    <div class="body st-body">
+      <div class="st-sec">FAQs</div>
+      <div class="st-card">${FAQ.map(([q, a], k) => `<button class="st-row" data-act="stFaq" data-k="${k}" aria-expanded="${open === k}"><span class="st-t"><b>${q}</b></span>${CHEV}</button>${open === k ? `<p class="st-ans">${a}</p>` : ''}`).join('')}${stRow('data-act="stInfo" data-msg="These are the most asked questions for now"', 'See all FAQs', '')}</div>
+      <div class="st-sec">Contact & Support</div>
+      <div class="st-card">${stRow('data-act="stInfo" data-msg="Support isn’t connected in this preview"', 'Email support', 'Replies within 48 hours')}${stRow('data-act="stInfo" data-msg="Support isn’t connected in this preview"', 'Live chat', '24 hours')}${stRow('data-act="stInfo" data-msg="Support isn’t connected in this preview"', 'Report a problem', 'Tell us about an issue you’re experiencing')}</div>
+    </div>
+  </div>`,
+
+  stPrivacy: () => { const nh = S.entries.filter(e => e.hidden).length, na = S.entries.filter(e => e.archived).length; return `<div class="screen">
+    ${stTop('Privacy & security')}
+    <div class="body st-body">
+      <div class="st-sec">App Lock</div>
+      <div class="st-card">${stTog('appLock', 'App lock', 'Ask to unlock on open')}${stRow('data-act="stGo" data-to="stBio"', 'Unlock method', 'Passcode / biometrics')}${stRow('data-act="stPass"', 'Change passcode', '')}</div>
+      <div class="st-sec">Your Journals</div>
+      <div class="st-card">${stRow('data-act="stGo" data-to="stHidden"', 'Hidden journals', `Locked with biometrics · ${nh}`)}${stRow('data-act="stGo" data-to="stArchived"', 'Archived journals', `Out of sight, not deleted · ${na}`)}</div>
+      <div class="st-sec">Notifications</div>
+      <div class="st-card">${stTog('notifPrivacy', 'Notification privacy', 'Hide hidden content on lock screen')}</div>
+      <div class="st-sec">Manage permissions</div>
+      <div class="st-card">${stRow('data-act="stInfo" data-msg="Change this in your phone’s settings"', 'Camera', '', '<span class="rv">Allowed</span>')}${stRow('data-act="stInfo" data-msg="Change this in your phone’s settings"', 'Microphone', '', '<span class="rv">Not Allowed</span>')}</div>
+    </div>
+  </div>`; },
+
+  stBackup: () => { const n = S.entries.length, kb = Math.max(1, Math.round(JSON.stringify(S.entries).length / 1024)); const lb = new Date(S.st.lastBackup); return `<div class="screen">
+    ${stTop('Backup & sync')}
+    <div class="body st-body">
+      <div class="st-hero"><span class="lbl" style="display:block;font:500 12px var(--font-body);color:#8a8a8a;letter-spacing:.5px">Last backup</span><h2 style="margin-top:8px">${longDate(lb)} · ${lb.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()}</h2><p>All journals are safe</p></div>
+      <button class="btn st-sync" data-act="stSync"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg> Sync now</button>
+      <div class="st-sec">Auto backup</div>
+      <div class="st-card">${stTog('autoBackup', 'Backup automatically', '')}<div class="st-block"><span class="lbl">Backup frequency</span>${stSeg('freq', [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']])}</div>${stRow('data-act="stSync"', 'Backup now', 'Wi-Fi only')}</div>
+      <div class="st-sec">Manage Backup data</div>
+      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
+      <p class="st-note">In this preview, your journal is saved in this browser only.</p>
+    </div>
+  </div>`; },
 };
+
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const FP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 10.5a5.5 5.5 0 0 1 11 0v2M12 10.5v4.5M9 12.5v2a3 3 0 0 0 1 2.3M15 12.5v1.5a6 6 0 0 1-1.2 3.6M4.5 14V10.5a7.5 7.5 0 0 1 12.4-5.7"/></svg>';
+const stTop = t => `<div class="st-top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><h1 class="st-title">${t}</h1><span></span></div>`;
+const stRow = (act, title, sub, right = CHEV, cls = '') => `<button class="st-row ${cls}" ${act}><span class="st-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
+const stTog = (key, title, sub) => `<div class="st-row"><span class="st-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><button class="switch" role="switch" aria-checked="${!!S.st[key]}" data-st="${key}" aria-label="${title}"></button></div>`;
+const stSeg = (key, opts, cls = '') => `<div class="seg ${cls}" role="radiogroup">${opts.map(([v, l]) => `<button role="radio" aria-checked="${S.st[key] === v}" aria-pressed="${S.st[key] === v}" data-seg="${key}" data-val="${v}">${l}</button>`).join('')}</div>`;
+const photoSrc = () => S.st.photo || `${A}profile.jpg`;
+const fmtLong = iso => longDate(new Date(iso));
+const FAQ = [
+  ['Getting started', 'Tap + on Home, choose how you feel, and write. Unknot then asks one gentle question at a time, shaped by your mood.'],
+  ['Backup & restore', 'Turn on Auto backup in Backup & sync. Restore from backup brings your journals back on a new phone.'],
+  ['Premium & billing', 'Premium adds unlimited journals, cloud backup, mood insights and more. Switch or manage your plan in Manage premium.'],
+  ['Privacy & security', 'Your journal is locked behind your passcode or Face ID. Hidden journals stay out of your timeline, search and reminders until you unlock them.'],
+];
 
 function qScreen(key, q, hint) { const s = stepOf(key); return `<div class="screen">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
@@ -1141,6 +1345,12 @@ function bind(p) {
     $app.querySelector('#rsNewMsg').innerHTML = a ? (okA ? '<div class="fmsg ok"><i></i>Password has at least 6 characters.</div>' : '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>') : '';
     $app.querySelector('#rsConfMsg').innerHTML = b ? (okB ? '<div class="fmsg ok"><i></i>Passwords match.</div>' : '<div class="fmsg bad"><i></i>Passwords do not match.</div>') : ''; };
     rsN.addEventListener('input', check); rsC.addEventListener('input', check); }
+  on('[data-st]', el => { const k = el.dataset.st; S.st[k] = !S.st[k]; save(); el.setAttribute('aria-checked', S.st[k]); });
+  on('[data-seg]', el => { const k = el.dataset.seg, v = el.dataset.val;
+    if (k === 'theme' && v !== 'dark') { toast('Only the dark theme is available for now'); return; }
+    S.st[k] = v; save(); if (k === 'weekStart') return render(); el.parentElement.querySelectorAll('[data-seg]').forEach(b => { b.setAttribute('aria-pressed', b === el); b.setAttribute('aria-checked', b === el); }); });
+  const ph = $app.querySelector('#stPhoto');
+  if (ph) ph.addEventListener('change', () => { const f = ph.files && ph.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 224; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 224, 224); S.st.photo = c.toDataURL('image/jpeg', .82); save(); render(); toast('Photo updated'); }; img.src = r.result; }; r.readAsDataURL(f); });
   on('[data-rem]', el => { const was = S.reminder; S.reminder = el.dataset.rem; save(); if ((was === 'choose') !== (S.reminder === 'choose')) return render(); $app.querySelectorAll('[data-rem]').forEach(b => b.setAttribute('aria-checked', b.dataset.rem === S.reminder)); });
   on('[data-mood]', el => { CI.mood = el.dataset.mood; render(); });
   on('[data-hmood]', el => { // Figma: 01 Home -> 02 Home (selected) Smart Animate 300ms linear, no navigation
@@ -1190,7 +1400,7 @@ function act(a, el) {
       if (!CI.mood) { toast('Pick how you’re feeling first'); return; }
       if (!CI.thought.trim()) { toast('Write a few words first'); return; }
       return nextStep('editor'); }
-    case 'edLock': CI.locked = !CI.locked; el.classList.toggle('on', CI.locked); el.setAttribute('aria-pressed', CI.locked); return toast(CI.locked ? 'This entry will be locked' : 'Entry unlocked');
+    case 'edLock': CI.locked = !CI.locked; el.classList.toggle('on', CI.locked); el.setAttribute('aria-pressed', CI.locked); return toast(CI.locked ? 'This entry will go to Hidden journals' : 'Entry won’t be hidden');
     case 'edTool': return toast('Adding images and stickers isn’t in this preview yet');
     case 'edPlus': { const tools = el.parentElement; const open = tools.querySelector('.ed-stack'); if (open) { open.remove(); el.setAttribute('aria-expanded', 'false'); return; }
       const st = document.createElement('div'); st.className = 'ed-stack'; st.innerHTML = `<button data-x aria-label="Add image">${I.image}</button><button data-x aria-label="Add sticker">${I.sticker}</button><button data-x aria-label="Take a photo">${I.camera}</button>`;
@@ -1245,6 +1455,26 @@ function act(a, el) {
       AUTH.pass = a; return go('verify'); }
     case 'resend': return toast('We sent a new code');
     case 'verifyNow': { const code = [...$app.querySelectorAll('[data-otp]')].map(i => i.value).join(''); if (code.length < 5) { toast('Enter all 5 digits'); return; } toast('Password updated'); return act('finishOnb'); }
+    case 'stGo': return go(el.dataset.to);
+    case 'stInfo': return toast(el.dataset.msg);
+    case 'stPass': return toast('Passcodes are set on your phone, in the app');
+    case 'stSaved': toast('Saved'); return back();
+    case 'stLink': { const k = el.dataset.k; S.st[k] = !S.st[k]; save(); current.params = { draft: { name: $app.querySelector('#stName').value, email: $app.querySelector('#stEmail').value } }; render(); return toast(S.st[k] ? `${k === 'google' ? 'Google' : 'Apple'} connected` : `${k === 'google' ? 'Google' : 'Apple'} disconnected`); }
+    case 'stSaveAccount': { const nm = $app.querySelector('#stName').value.trim(), em = $app.querySelector('#stEmail').value.trim(); if (!nm) { toast('Your name can’t be empty'); return; } if (em && !/^\S+@\S+\.\S+$/.test(em)) { toast('That email doesn’t look right'); return; } S.name = nm; S.email = em; AUTH.email = em; save(); toast('Changes saved'); return back(); }
+    case 'stPick': current.params = { pick: el.dataset.v }; return render();
+    case 'stSwitchPlan': { const pick = current.params.pick || S.st.plan; if (pick === S.st.plan) return toast('This is already your plan'); S.st.plan = pick; save(); current.params = {}; render(); return toast(`You’re now on Premium · ${pick === 'yearly' ? 'Yearly' : 'Monthly'}. No payment is taken in this preview.`); }
+    case 'stUnhide': { const e = S.entries.find(x => x.id === el.dataset.id); if (e) e.hidden = false; save(); render(); return toast('Back in your timeline'); }
+    case 'stUnhideAll': S.entries.forEach(e => { e.hidden = false; }); save(); render(); return toast('All journals unhidden');
+    case 'stRestore': { const e = S.entries.find(x => x.id === el.dataset.id); if (e) e.archived = false; save(); render(); return toast('Restored to your timeline'); }
+    case 'stRestoreAll': S.entries.forEach(e => { e.archived = false; }); save(); render(); return toast('All journals restored');
+    case 'stOpenHidden': { const id = el.dataset.id; if (!S.st.hiddenUnlock) return go('entry', { id });
+      const d = sheet(`${FP.replace('stroke="#fff"', 'stroke="#fad311"').replace('width="28" height="28"', 'width="44" height="44"')}<h2 class="h3" style="margin-top:10px">Unlock to view</h2><p class="small" style="font-size:14px;margin-top:6px">Use Face ID or your passcode to open this hidden journal.</p><div class="row"><button class="btn ghost" data-x="no">Cancel</button><button class="btn" data-x="ok">Unlock</button></div>`);
+      d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); go('entry', { id }); }; return; }
+    case 'stDateFmt': { const ks = Object.keys(FMT); S.st.dateFmt = ks[(ks.indexOf(S.st.dateFmt) + 1) % ks.length]; save(); render(); return toast(`Dates now show as ${FMT[S.st.dateFmt](new Date())}`); }
+    case 'stFaq': { const k = +el.dataset.k; current.params = { open: current.params.open === k ? undefined : k }; return render(); }
+    case 'stSync': { const b = $app.querySelector('.st-sync'); if (b) { b.classList.add('busy'); b.disabled = true; } setTimeout(() => { S.st.lastBackup = new Date().toISOString(); save(); if (current.name === 'stBackup') render(); toast('Backed up. All journals are safe.'); }, 1100); return; }
+    case 'stStorage': { const n = S.entries.filter(e => e.sample).length; const d = sheet(`<h2 class="h3">Storage used</h2><p class="small" style="font-size:14px;margin-top:6px">${S.entries.length} entries, ${n} of them samples that came with the app.</p><div class="row"><button class="btn ghost" data-x="no">Close</button><button class="btn" data-x="ok" ${n ? '' : 'disabled'}>Remove samples</button></div>`);
+      d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); act('clearSamples'); }; return; }
     case 'toReminders': S.rem = S.rem || REM_DEFAULT(); return go('reminders');
     case 'remToggle': S.rem.on = !S.rem.on; save(); return render();
     case 'ringBell': current.params = { notif: true }; render(); clearTimeout(bind.n); bind.n = setTimeout(() => { if (current.name === 'reminders') { current.params = {}; render(); } }, 3200); return;
@@ -1279,7 +1509,7 @@ function act(a, el) {
     case 'clearSamples': { const n = S.entries.filter(e => e.sample).length; if (!n) return toast('No sample entries left'); S.entries = S.entries.filter(e => !e.sample); save(); render(); return toast(`Removed ${n} sample entries`); }
     case 'askReset': { const d = sheet(`<h2 class="h3">Start over?</h2><p class="small" style="font-size:14px;margin-top:6px">This clears your entries and name from this browser.</p><div class="row"><button class="btn" data-x="keep">Cancel</button><button class="btn danger" data-x="reset">Start over</button></div>`);
       d.querySelector('[data-x="keep"]').onclick = () => d.remove();
-      d.querySelector('[data-x="reset"]').onclick = () => { S = fresh(); save(); d.remove(); go('splash', {}, { reset: true }); };
+      d.querySelector('[data-x="reset"]').onclick = () => { S = fresh(); ensureSettings(); save(); d.remove(); go('splash', {}, { reset: true }); };
       return; }
   }
 }
