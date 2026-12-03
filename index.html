@@ -733,6 +733,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 @keyframes ecoBreath { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2px) } }
 @keyframes ecoRipple { 0% { transform: scale(1) } 40% { transform: scale(1.08) } 100% { transform: scale(1) } }
 @keyframes ecoNod { 0%,100% { transform: translateY(0) rotate(0) } 30% { transform: translateY(3px) rotate(-4deg) } 65% { transform: translateY(-3px) rotate(4deg) } }
+.es-art .hub-svg * { transform-origin: 50% 50%; } .es-art .hub-svg .hc-body, .es-art .hub-svg .hc-eye, .es-art .hub-svg .hc-hand { transform-origin: 50% 100%; }
 @media (prefers-reduced-motion: reduce) { .es-art svg *, .es-art svg { animation: none !important; } }
 .es-btn { position: absolute; left: 24px; top: 750px; width: 372px; height: 54px; box-shadow: 0 4px 5.5px rgba(0,0,0,.1); }
 /* Figma pixel layouts (canvas coordinates = Figma y - 44) */
@@ -772,6 +773,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 /* detail */
 .quote { font: 500 19px/1.6 var(--font-head); color: #e3c4e3; margin: 0; letter-spacing: 0; }
 .card { padding: 18px; border-radius: 20px; background: var(--surface); border: 1px solid #1d1d1d; }
+.en-box { padding: 18px 20px; border-radius: 20px; background: var(--surface); border: 1px solid #1d1d1d; box-shadow: inset 4px 0 0 #fbb7fa; }
+.en-box .quote { margin: 8px 0 0; font: 500 17px/1.5 var(--font-head); color: #e3c4e3; text-wrap: pretty; }
 .qa { display: flex; flex-direction: column; gap: 6px; }
 .qa dt { font: 500 13px var(--font-body); color: var(--muted); letter-spacing: 1px; }
 .qa dd { margin: 0 0 14px; font: 400 16px/1.55 var(--font-body); color: var(--fg-soft); letter-spacing: 1px; }
@@ -1606,9 +1609,9 @@ const V = {
     <div class="body">
       <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><img src="${face(e.mood)}" width="44" height="44" alt=""><div><div style="font:600 16px var(--font-head)">${m.long}</div><div class="small">${fmtDate(d)} · ${FMT[S.st.dateFmt](d)} · ${fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</div></div></div>
       <div class="quote rich" style="margin-top:24px;color:#fff">${richOf(e)}</div>
-      ${e.sentence ? `<div class="persp" style="margin-top:18px"><div class="small">The sentence bothering you most</div><p class="quote" style="font-size:17px">“${esc(e.sentence)}”</p></div>` : ''}
+      ${e.sentence ? `<div class="en-box" style="margin-top:18px"><div class="small">The sentence bothering you most</div><p class="quote">“${esc(e.sentence)}”</p></div>` : ''}
       ${e.answers ? `<dl class="qa card" style="margin-top:24px"><dt>Why does this feel true?</dt><dd>${esc(e.answers.feelTrue || '—')}</dd><dt>Could there be another side to this?</dt><dd style="margin-bottom:0">${esc(e.answers.notFit || '—')}</dd></dl>` : ''}
-      ${e.friend ? `<div class="persp" style="margin-top:14px"><div class="small">What you'd tell a friend</div><p class="quote" style="font-size:17px">“${esc(e.friend)}”</p></div>` : ''}
+      ${e.friend ? `<div class="en-box" style="margin-top:14px"><div class="small">What you'd tell a friend</div><p class="quote">“${esc(e.friend)}”</p></div>` : ''}
       ${e.light ? `<div class="card" style="margin-top:20px"><div class="small">What you wanted to remember</div><p style="margin:8px 0 0;font:400 16px/1.55 var(--font-body);letter-spacing:1px">${esc(e.light)}</p></div>` : ''}
       ${e.after ? `<div class="card shift" style="margin-top:14px"><img src="${face(e.mood)}" alt=""><span class="small">→</span><img src="${face(SHIFT[e.after - 1].mood)}" alt=""><span style="font:500 14px var(--font-body);color:var(--fg-soft);letter-spacing:1px">${SHIFT[e.after - 1].label} after writing</span></div>` : ''}
     </div>
@@ -1651,7 +1654,7 @@ const V = {
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="scrMenu" aria-label="More">${I.more}</button></div>
     <h1 class="es-h" style="top:71px">Mood Calendar</h1>
     <p class="es-sub" style="top:109px">See how your days have felt.</p>
-    <div class="es-art cal-art" role="img" aria-label="An empty calendar with a friendly blue character" style="top:229px;width:210px;height:183px">${CAL_SVG}</div>
+    <div class="es-art cal-art hub-cal" role="img" aria-label="A yellow character holding a calendar" style="top:229px;width:210px;height:183px">${HUB_CAL}</div>
     <h2 class="es-t" style="top:423px;font-family:var(--font-body)">Your calendar is waiting</h2>
     <p class="es-b" style="top:464px;width:330px;letter-spacing:1px;color:#bbb7b9">Begin with today’s mood, and let your month take shape.</p>
     <button class="btn es-btn" data-start="">Add today’s mood</button>
@@ -1949,7 +1952,7 @@ function qScreen(key, q, hint) { const s = stepOf(key); return `<div class="scre
     <div class="body">
       <h1 class="h1">${q}</h1>
       <p class="lead">${hint}</p>
-      <div class="persp" style="margin-top:22px;padding:14px 16px"><div class="small">Your thought</div><p style="margin:6px 0 0;font:400 14px/1.5 var(--font-body);color:#e3c4e3;letter-spacing:1px">${esc(titleOf(CI.thought))}</p></div>
+      <div class="en-box" style="margin-top:22px;padding:14px 16px"><div class="small">Your thought</div><p style="margin:6px 0 0;font:400 14px/1.5 var(--font-body);color:#e3c4e3;letter-spacing:1px">${esc(titleOf(CI.thought))}</p></div>
       <label for="qIn" style="position:absolute;left:-9999px">${q}</label>
       <textarea id="qIn" class="write" style="margin-top:24px;min-height:160px" placeholder="Type here…">${esc(CI.answers[key] || '')}</textarea>
     </div>
@@ -2150,7 +2153,7 @@ function bind(p) {
     if (!matchMedia('(hover: none)').matches) setTimeout(() => { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }, 60);
   }
   $app.querySelectorAll('.hub-art').forEach(el => { el.addEventListener('click', () => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 1100); }, true); });
-  $app.querySelectorAll('.es-art').forEach(el => { const cls = el.classList.contains('cal-art') ? 'hop' : 'ripple'; let t = null;
+  $app.querySelectorAll('.es-art').forEach(el => { const cls = el.classList.contains('hub-cal') ? 'play' : el.classList.contains('cal-art') ? 'hop' : 'ripple'; let t = null;
     const play = () => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(t); t = setTimeout(() => el.classList.remove(cls), 1100); };
     el.addEventListener('click', play); el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') play(); }); });
   // tap anywhere on a writing screen: opens the keyboard; tap outside the text hides it again
