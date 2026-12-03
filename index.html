@@ -77,7 +77,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .link:hover { color: var(--fg); }
 
 /* type */
-.h1 { font: 700 28px/1.3 var(--font-head); margin: 24px 0 10px; text-wrap: balance; letter-spacing: 0; }
+.h1 { font: 700 28px/1.3 var(--font-head); margin: 24px 0 10px; text-wrap: pretty; letter-spacing: 0; }
 .h2 { font: 700 24px/1.3 var(--font-head); margin: 0; letter-spacing: 0; }
 .h3 { font: 600 18px/1.35 var(--font-head); margin: 0; letter-spacing: 0; }
 .lead { font: 400 16px/1.45 var(--font-body); color: var(--muted); margin: 0; max-width: 36ch; letter-spacing: 1px; }
@@ -137,8 +137,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .mood img { width: 76px; height: 76px; transition: transform .2s; }
 .mood span { font: 500 14px var(--font-body); color: var(--fg-soft); letter-spacing: 1px; }
 .mood-grid.picked .mood { opacity: .35; }
-.mood-grid.picked .mood[aria-pressed="true"] { opacity: 1; background: #121212; border-color: #2d2d2d; }
-.mood[aria-pressed="true"] img { transform: scale(1.06); }
+.mood-grid.picked .mood[aria-pressed="true"] { opacity: 1; background: none; border-color: transparent; }
+.mood[aria-pressed="true"] img { animation: moodPop .55s cubic-bezier(.34,1.56,.64,1) both, moodBob 2.6s ease-in-out .55s infinite; }
+.mood:active img { transform: scale(.92); }
+@keyframes moodPop { 0% { transform: scale(1); } 45% { transform: scale(1.22) rotate(-5deg); } 100% { transform: scale(1.1); } }
+@keyframes moodBob { 0%,100% { transform: scale(1.1) translateY(0); } 50% { transform: scale(1.1) translateY(-4px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .mood[aria-pressed="true"] img { animation: none; transform: scale(1.1); } }
 
 /* home */
 .greet { padding: 10px 0 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -437,7 +441,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .ed.typing .ed-check { bottom: 64px; }
 .ed.typing.panel-open .ed-check { bottom: 116px; }
 .ed-fmt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; height: 52px; display: none; align-items: center; gap: 6px; padding: 0 12px; background: #111; border-top: 1px solid #262626; }
-.ed.typing .ed-fmt { display: flex; animation: fmtIn .18s ease both; }
+.ed.typing .ed-fmt, .ed-lite.typing .ed-fmt { display: flex; animation: fmtIn .18s ease both; }
 @keyframes fmtIn { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
 .ed-fmt button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #e6e6e6; font: 700 16px var(--font-head); letter-spacing: 0; }
 .ed-fmt button[aria-pressed="true"] { background: #2a2a2a; color: #fff; }
@@ -454,6 +458,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .rich img.stk { display: inline-block; width: 56px; height: 56px; vertical-align: middle; margin: 4px 2px; }
 .ed.typing .ed-art { opacity: .25; }
 .ed-art { transition: opacity .2s; }
+.ed-lite.typing .foot { padding-bottom: 64px; }
+.ed-lite.typing.panel-open .foot { padding-bottom: 116px; }
+.ed-lite .ed-write[contenteditable] { min-height: 160px; letter-spacing: 1px; font: 300 16px/1.5 var(--font-body); }
 .ed-write[contenteditable] { min-height: 200px; outline: none; white-space: pre-wrap; word-break: break-word; }
 .ed-write[contenteditable]:empty::before { content: attr(data-ph); color: #6f6b6d; font-weight: 300; }
 .rich h3 { font: 600 18px/1.4 var(--font-head); margin: 10px 0 4px; letter-spacing: 0; }
@@ -568,12 +575,31 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .rp-input:focus-visible { outline: none; border-bottom-color: #fff; }
 .lcard.mood:has(.shiftmini) .pv, .lcard.mood:has(.shiftmini) b { padding-right: 70px; }
 
+/* Figma pixel layouts (canvas coordinates = Figma y - 44) */
+.pe-h { position: absolute; left: 24px; top: 79px; width: 390px; margin: 0; font-size: 28px; line-height: 40px; letter-spacing: .56px; text-wrap: pretty; }
+.pe-hint { position: absolute; left: 24px; top: 133px; margin: 0; display: flex; align-items: center; gap: 8px; font: 400 16px/23px var(--font-body); color: #929090; letter-spacing: 1px; }
+.persp { position: absolute; left: 24px; top: 265px; width: 372px; height: 255px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 20px; border: .5px solid #020202; background: rgba(35,32,32,.01); box-shadow: inset 4px 0 1px 0 #fbb7fa; }
+.pe-label { position: absolute; left: 23px; top: 24px; font: 400 16px/22px var(--font-body); color: #bbb7b9; letter-spacing: .16px; }
+.persp .quote { position: absolute; left: 23px; top: 78px; width: 326px; margin: 0; text-align: center; font: 500 18px/33px var(--font-head); letter-spacing: .18px; text-wrap: pretty; max-height: 160px; overflow: hidden; }
+.pe-ask { position: absolute; left: 24px; top: 552px; width: 372px; margin: 0; text-align: center; font: 400 14px/27.4px var(--font-body); letter-spacing: .56px; color: #bbb7b9; text-wrap: pretty; }
+.pe-btn { position: absolute; left: 24px; top: 763px; width: 372px; height: 49px; padding: 0; font: 600 18px var(--font-head); letter-spacing: .36px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
+.cp-art { position: absolute; left: 22px; top: 104px; width: 377px; height: 436px; }
+.cp-h { position: absolute; left: 52px; top: 317px; width: 315px; margin: 0; text-align: center; font: 700 28px/36px var(--font-head); letter-spacing: .56px; color: #1e1240; text-wrap: pretty; }
+.cp-h span { font-style: italic; font-weight: 600; }
+.cp-b { position: absolute; left: 74px; top: 405px; width: 271px; margin: 0; text-align: center; font: 500 16px/22.4px var(--font-body); letter-spacing: .64px; color: #1e1240; text-wrap: pretty; }
+.cp-c { position: absolute; left: 50px; top: 580px; width: 320px; margin: 0; text-align: center; font: 400 14px/20px var(--font-body); color: #bbb7b9; text-wrap: pretty; }
+.cp-foot { position: absolute; left: 24px; top: 758px; width: 372px; display: flex; flex-direction: column; gap: 10px; }
+.cp-foot .btn:not(.ghost) { height: 54px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
+.tabs.sm button { height: 25px; font-size: 12px; padding: 0 18px; }
+.fr-in { margin-top: 14px; min-height: 260px; font: 400 16px/24.4px var(--font-body); letter-spacing: .64px; color: #bbb7b9; }
+.fr-in::placeholder { color: #bbb7b9; font-weight: 400; }
+
 /* bottom nav */
-.nav { flex: none; margin: 0 24px 22px; height: 72px; border-radius: 36px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; padding: 6px; backdrop-filter: blur(10px); }
-.nav button { border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 11px var(--font-body); letter-spacing: 1px; white-space: nowrap; min-width: 0; padding: 0 6px; }
-@media (max-width: 420px) { .nav { left: 10px; right: 10px; } .nav button { font-size: 10px; padding: 0 4px; } }
-.nav button svg { width: 22px; height: 22px; }
-.nav button[aria-current="page"] { color: #fff; background: #222; }
+.nav { flex: none; margin: 0 24px 22px; height: 76px; border-radius: 32px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, 1fr); justify-content: stretch; padding: 1px; backdrop-filter: blur(10px); }
+.nav button { height: 100%; width: 100%; box-sizing: border-box; border-radius: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 12px var(--font-body); letter-spacing: .36px; white-space: nowrap; min-width: 0; padding: 0; }
+@media (max-width: 420px) { .nav { left: 10px; right: 10px; } .nav button { font-size: 11px; } }
+.nav button svg { width: 24px; height: 24px; }
+.nav button[aria-current="page"] { color: #fff; font-weight: 600; background: linear-gradient(90deg, rgba(25,25,25,.52), rgba(25,25,25,.52)), linear-gradient(180deg, rgba(0,0,0,.07), rgba(18,18,18,.3) 31%); }
 
 /* journal */
 .title-block { text-align: center; padding-top: 4px; }
@@ -598,9 +624,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .shift img { width: 34px; height: 34px; }
 
 /* perspective */
-.persp { margin-top: 26px; padding: 22px 22px 26px; border-radius: 24px; background: #0c0a0d; border: 1px solid #3a2a3c; position: relative; }
-.persp .small { font-size: 14px; color: #bbb7b9; }
-.persp .quote { margin-top: 16px; }
 
 /* mood after */
 .scale { display: flex; justify-content: space-between; align-items: center; margin-top: 64px; position: relative; padding: 0 4px; }
@@ -644,11 +667,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   .notif { animation: none !important; }
   .marquee-track.moving, .prompt-live span, .prompt-live i { transition: none !important; }
 }
-.complete-wrap { position: relative; width: 100%; max-width: 377px; margin: 18px auto 0; aspect-ratio: 377 / 436; }
-.complete-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.complete-copy { position: absolute; left: 12%; right: 6%; top: 50%; text-align: center; color: #1e1240; }
-.complete-copy .h2 { font-size: 26px; color: #1e1240; }
-.complete-copy p { margin: 12px 0 0; font: 500 15px/1.45 var(--font-body); letter-spacing: 1px; }
 
 /* calendar */
 .cal-head { display: flex; align-items: center; justify-content: space-between; margin-top: 26px; }
@@ -996,6 +1014,16 @@ const REMINDERS = [
   { id: 'none', b: 'Not now', s: "We won't check in. You're always welcome here, whenever you're ready." },
 ];
 
+const EDFMT = `<div class="ed-fmt" role="toolbar" aria-label="Editor tools">
+      <button data-tool="text" aria-label="Text formatting" aria-expanded="false"><span class="tt">T<small>T</small></span></button>
+      <button data-tool="camera" aria-label="Take a photo">${I.camera}</button>
+      <button data-tool="photos" aria-label="Add photos from your album">${I.image}</button>
+      <button data-tool="sticker" aria-label="Add a sticker" aria-expanded="false">${I.sticker}</button>
+      <span style="flex:1"></span>
+      <button data-fmt="done" aria-label="Hide keyboard">${I.kbdown}</button>
+      <input type="file" id="edCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="edPhotos" accept="image/*" multiple hidden>
+    </div>`;
 const V = {
   splash: () => `<div class="screen splash" data-act="splashNext" role="button" tabindex="0" aria-label="Unknot. Continue"><div class="splash-word" aria-hidden="true">${[...'Unknot.'].map((c, k) => `<span style="--i:${k}">${c}</span>`).join('')}</div></div>`,
 
@@ -1041,7 +1069,7 @@ const V = {
   intentions: () => { const s = stepOf('intentions'); return `<div class="screen">
     ${top({ ...s, skip: 'obSkip' })}
     <div class="body">
-      <h1 class="h1">What do you feel more true today?</h1>
+      <h1 class="h1">What do you feel more<br>true today?</h1>
       <p class="lead">Whatever it is, you're in the right place.<br>Pick what feels closest.</p>
       <div class="opts plain" role="group" aria-label="Intentions">${INTENTIONS.map((t, k) => `<button class="opt plain" role="checkbox" aria-checked="${S.intentions.includes(k)}" data-int="${k}"><span class="box"></span><span>${t}</span></button>`).join('')}</div>
     </div>
@@ -1063,8 +1091,8 @@ const V = {
     <div class="body">
       <h1 class="h1">Create an account</h1>
       <p class="lead">Create an account so your writing stays with you, wherever you need it.</p>
-      <div class="fgroup"><label class="flabel" for="suEmail">Email</label><div class="frow ${err === 'email' ? 'bad' : ''}"><input id="suEmail" type="email" autocomplete="email" placeholder="example@gmail.com" value="${esc(AUTH.email)}"></div>${err === 'email' ? '<div class="fmsg bad"><i></i>Enter a valid email address.</div>' : ''}</div>
-      <div class="fgroup"><label class="flabel" for="suPass">Password</label><div class="frow ${err === 'pass' ? 'bad' : ''}"><input id="suPass" type="password" autocomplete="new-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="suPass" aria-label="Show password">${EYE}</button></div>${err === 'pass' ? '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>' : ''}</div>
+      <div class="fgroup"><label class="flabel" for="suEmail">Email</label><div class="frow ${err === 'email' ? 'bad' : ''}" id="suEmailRow"><input id="suEmail" type="email" autocomplete="email" placeholder="example@gmail.com" value="${esc(AUTH.email)}"></div><div id="suEmailMsg">${err === 'email' ? '<div class="fmsg bad"><i></i>Enter a valid email address.</div>' : ''}</div></div>
+      <div class="fgroup"><label class="flabel" for="suPass">Password</label><div class="frow ${err === 'pass' ? 'bad' : ''}" id="suPassRow"><input id="suPass" type="password" autocomplete="new-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="suPass" aria-label="Show password">${EYE}</button></div><div id="suPassMsg">${err === 'pass' ? '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>' : ''}</div></div>
       <button class="btn" style="margin-top:34px" data-act="doSignup">Sign Up</button>
       <div class="or">or</div>
       <div class="social"><button data-act="social">${APPLE} Continue with apple</button><button data-act="social">${GOOGLE} Continue with Google</button></div>
@@ -1078,7 +1106,7 @@ const V = {
       <h1 class="h1">Welcome Back !</h1>
       <p class="lead">Your thoughts were exactly where you left them.</p>
       <div class="fgroup"><label class="flabel" for="liEmail">Email</label><div class="frow ${bad || ok ? 'ok' : ''}"><input id="liEmail" type="email" autocomplete="email" placeholder="example@gmail.com" value="${esc(AUTH.email)}">${bad || ok ? `<span class="okdot" aria-label="Email recognised">${TICK}</span>` : ''}</div></div>
-      <div class="fgroup"><label class="flabel" for="liPass">Password</label><div class="frow ${bad ? 'bad' : ''}"><input id="liPass" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="liPass" aria-label="Show password">${EYE}</button></div>${bad ? '<div class="fmsg bad" role="alert"><i></i>Invalid password.</div>' : ''}${ok ? '<div class="fmsg ok" role="status"><i></i>Password is correct</div>' : ''}</div>
+      <div class="fgroup"><label class="flabel" for="liPass">Password</label><div class="frow ${bad ? 'bad' : ''}" id="liPassRow"><input id="liPass" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="liPass" aria-label="Show password">${EYE}</button></div><div id="liPassMsg">${bad ? '<div class="fmsg bad" role="alert"><i></i>Invalid password.</div>' : ''}${ok ? '<div class="fmsg ok" role="status"><i></i>Password is correct</div>' : ''}</div></div>
       <div class="frow-meta"><button class="chk" role="checkbox" aria-checked="${!!AUTH.remember}" data-act="remember"><span class="box"></span>Remember me</button><button class="muted-link" data-act="toForgot">Forgot password?</button></div>
       <button class="btn" style="margin-top:30px" data-act="doLogin">Login</button>
       <div class="or">or</div>
@@ -1212,21 +1240,22 @@ const V = {
   mood: () => { const s = stepOf('mood'); return `<div class="screen">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
-      <h1 class="h1">How are you feeling right now?</h1>
+      <h1 class="h1">How are you feeling<br>right now?</h1>
       <div class="mood-grid ${CI.mood ? 'picked' : ''}" role="radiogroup" aria-label="Mood">${MOODS.map(x => `<button class="mood" role="radio" aria-pressed="${CI.mood === x.id}" aria-checked="${CI.mood === x.id}" data-mood="${x.id}"><img src="${face(x.id)}" alt="" width="76" height="76"><span>${x.long}</span></button>`).join('')}</div>
     </div>
     <div class="foot"><button class="btn" data-act="moodNext" ${CI.mood ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
 
-  write: ({ voice }) => { const s = stepOf('write'); const m = moodBy(CI.mood); return `<div class="screen">
+  write: ({ voice }) => { const s = stepOf('write'); const m = moodBy(CI.mood); return `<div class="screen ed-lite">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
-      <h1 class="h1">${m.light ? 'What made today feel this way?' : "What's on your mind?"}</h1>
+      <h1 class="h1">${m.light ? 'What made today feel this way?' : "What’s on your mind ?"}</h1>
       <div class="tabs-wrap"><div class="tabs" role="tablist"><button role="tab" aria-selected="${!voice}" data-act="tabText">Text</button><button role="tab" aria-selected="${!!voice}" data-act="tabVoice">Voice</button></div></div>
       ${voice ? `<div class="center" style="padding-top:30px"><button class="round" style="width:84px;height:84px;margin:0 auto;background:#fe5800;border:0" data-act="micTap" aria-label="Record">${I.mic}</button><p class="lead" style="margin:22px auto 0;font-size:15px">Voice entry needs the microphone, which this preview can't use. Switch to Text to keep going.</p></div>`
-      : `<label for="thought" class="sr" style="position:absolute;left:-9999px">Your thought</label><textarea id="thought" class="write" placeholder="Say as much or as little as you want…">${esc(CI.thought)}</textarea>`}
+      : `<div id="thought" class="write ed-write rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your thought" data-ph="Say as much or as little as you want…">${CI.html ? cleanHtml(CI.html) : esc(CI.thought).replace(/\n/g, '<br>')}</div>`}
     </div>
     <div class="foot"><button class="btn" data-act="writeNext" ${CI.thought.trim() ? '' : 'disabled'}>Continue</button></div>
+    ${voice ? '' : `<div class="ed-panel" id="edPanel" hidden></div>${EDFMT}`}
   </div>`; },
 
   feelTrue: () => qScreen('feelTrue', 'What makes it feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'),
@@ -1242,24 +1271,22 @@ const V = {
     <div class="foot"><button class="btn" data-act="savorNext">Continue</button></div>
   </div>`; },
 
-  perspective: () => { const s = stepOf('perspective'); return `<div class="screen">
+  perspective: () => { const s = stepOf('perspective'); return `<div class="screen pe fit"><div class="fitbox">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
-    <div class="body">
-      <h1 class="h1">Let's look at it differently.</h1>
-      <p class="small" style="font-size:14px">↻ Same thought, new angle</p>
-      <div class="persp"><div class="small">The thought you wrote</div><p class="quote">“${esc(CI.thought.trim())}”</p></div>
-      <p class="lead center" style="margin:28px auto 0;font-size:15px">How would you respond if a friend shared this exact feeling with you?</p>
-    </div>
-    <div class="foot"><button class="btn" data-act="perspNext">Think differently? Share</button></div>
-  </div>`; },
+    <h1 class="h1 pe-h">Let's look at it differently.</h1>
+    <p class="pe-hint"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.6L20 15.5M20 20v-4.5h-4.5"/></svg>Same thought, new angle</p>
+    <div class="persp"><div class="pe-label">The thought you wrote</div><p class="quote">“${esc(CI.thought.trim())}”</p></div>
+    <p class="pe-ask">How would you respond if a friend<br>shared this exact feeling with you?</p>
+    <button class="btn pe-btn" data-act="perspNext">Think differently? Share</button>
+  </div></div>`; },
 
-  friend: () => { const s = stepOf('friend'); return `<div class="screen">
+  friend: ({ voice }) => { const s = stepOf('friend'); return `<div class="screen">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">What would you tell a friend?</h1>
-      <p class="lead">If a friend told you this exact thought, what would you say back to them?</p>
-      <label for="friendIn" style="position:absolute;left:-9999px">What you would say</label>
-      <textarea id="friendIn" class="write" style="margin-top:28px" placeholder="I would tell them that…">${esc(CI.friend)}</textarea>
+      <div class="tabs-wrap"><div class="tabs sm" role="tablist"><button role="tab" aria-selected="${!voice}" data-act="tabText">Text</button><button role="tab" aria-selected="${!!voice}" data-act="tabVoice">Voice</button></div></div>
+      ${voice ? `<div class="center" style="padding-top:30px"><button class="round" style="width:84px;height:84px;margin:0 auto;background:#fe5800;border:0" data-act="micTap" aria-label="Record">${I.mic}</button><p class="lead" style="margin:22px auto 0;font-size:15px">Voice entry needs the microphone, which this preview can't use. Switch to Text to keep going.</p></div>`
+      : `<label for="friendIn" style="position:absolute;left:-9999px">What you would say</label><textarea id="friendIn" class="write fr-in" placeholder="I would tell them that one hard moment doesn’t mean…">${esc(CI.friend)}</textarea>`}
     </div>
     <div class="foot"><button class="btn" data-act="friendNext" ${CI.friend.trim() ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
@@ -1298,16 +1325,7 @@ const V = {
     </div>
     ${voice ? '' : `<div class="ed-art" aria-hidden="true"><img src="${A}editor-art.svg" alt="" width="420" height="358"></div>
     <div class="ed-panel" id="edPanel" hidden></div>
-    <div class="ed-fmt" role="toolbar" aria-label="Editor tools">
-      <button data-tool="text" aria-label="Text formatting" aria-expanded="false"><span class="tt">T<small>T</small></span></button>
-      <button data-tool="camera" aria-label="Take a photo">${I.camera}</button>
-      <button data-tool="photos" aria-label="Add photos from your album">${I.image}</button>
-      <button data-tool="sticker" aria-label="Add a sticker" aria-expanded="false">${I.sticker}</button>
-      <span style="flex:1"></span>
-      <button data-fmt="done" aria-label="Hide keyboard">${I.kbdown}</button>
-      <input type="file" id="edCam" accept="image/*" capture="environment" hidden>
-      <input type="file" id="edPhotos" accept="image/*" multiple hidden>
-    </div>`}
+    ${EDFMT}`}
     <button class="ed-check" data-act="edSave" aria-label="Save entry">${I.check}</button>
   </div>`; },
 
@@ -1373,17 +1391,13 @@ const V = {
     </div>
   </div>`,
 
-  complete: () => { const light = CI && moodBy(CI.mood).light; return `<div class="screen">
-    <div class="body center">
-      <div class="complete-wrap">
-        <img src="${A}complete.svg" width="377" height="436" alt="">
-        <div class="complete-copy"><h1 class="h2">${light ? 'Saved for a<br><span style="font-style:italic">good day.</span>' : 'You just did the<br><span style="font-style:italic">hardest part.</span>'}</h1>
-        <p>${light ? 'Coming back to moments like this one helps on the heavier days.' : 'Thoughts often feel heavier when they stay in your head. You let this one out.'}</p></div>
-      </div>
-      <p class="small" style="font-size:14px;margin-top:40px">This is what it's like, every time you write here.</p>
-    </div>
-    <div class="foot"><button class="btn" data-act="doneCheckIn">Continue</button>${CI && CI.ob ? '' : '<button class="btn ghost" data-act="viewSaved">See this entry</button>'}</div>
-  </div>`; },
+  complete: () => { const light = CI && moodBy(CI.mood).light; return `<div class="screen cp fit"><div class="fitbox">
+    <img class="cp-art" src="${A}complete.svg" width="377" height="436" alt="">
+    <h1 class="cp-h">${light ? 'Saved for a<br><span>good day.</span>' : 'You just did the<br><span>hardest part.</span>'}</h1>
+    <p class="cp-b">${light ? 'Coming back to moments like this one helps on the heavier days.' : 'Thought often feel heavier when they stay in your head . You let this one out'}</p>
+    <p class="cp-c">This is what it's like, every time you write here.</p>
+    <div class="cp-foot"><button class="btn" data-act="doneCheckIn">Continue</button>${CI && CI.ob ? '' : '<button class="btn ghost" data-act="viewSaved">See this entry</button>'}</div>
+  </div></div>`; },
 
   journal: ({ view = 'list', q = '', search = false, sel }) => { const now = new Date();
     const all = sorted(); const list = q ? all.filter(e => (e.thought + ' ' + (e.sentence || '')).toLowerCase().includes(q.toLowerCase())) : all;
@@ -1847,11 +1861,21 @@ function bind(p) {
     $app.querySelector('#rsNewMsg').innerHTML = a ? (okA ? '<div class="fmsg ok"><i></i>Password has at least 6 characters.</div>' : '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>') : '';
     $app.querySelector('#rsConfMsg').innerHTML = b ? (okB ? '<div class="fmsg ok"><i></i>Passwords match.</div>' : '<div class="fmsg bad"><i></i>Passwords do not match.</div>') : ''; };
     rsN.addEventListener('input', check); rsC.addEventListener('input', check); }
+  // sign up: clear the red as soon as the value is fixed
+  const suE = $app.querySelector('#suEmail'), suP = $app.querySelector('#suPass');
+  if (suE && suP) {
+    const live = (inp, row, msg, valid, text) => inp.addEventListener('input', () => { const r = $app.querySelector(row), m = $app.querySelector(msg); if (!r.classList.contains('bad') && !m.firstChild) return; if (valid(inp.value.trim())) { r.classList.remove('bad'); m.innerHTML = ''; } else { r.classList.add('bad'); m.innerHTML = '<div class="fmsg bad"><i></i>' + text + '</div>'; } });
+    live(suE, '#suEmailRow', '#suEmailMsg', v => /^\S+@\S+\.\S+$/.test(v), 'Enter a valid email address.');
+    live(suP, '#suPassRow', '#suPassMsg', v => v.length >= 6, 'Password must be at least 6 characters.');
+  }
+  // log in: after a wrong password, a different password turns green
+  const liP = $app.querySelector('#liPass');
+  if (liP && current.params && current.params.state === 'bad') liP.addEventListener('input', () => { const good = liP.value.length >= 6 && liP.value !== AUTH.failedPw; $app.querySelector('#liPassRow').className = 'frow ' + (good ? 'ok' : 'bad'); $app.querySelector('#liPassMsg').innerHTML = good ? '<div class="fmsg ok" role="status"><i></i>Password is corrected</div>' : '<div class="fmsg bad" role="alert"><i></i>Invalid password.</div>'; });
   // editor: rich text, formatting toolbar, keyboard state
   const ed = $app.querySelector('#thought[contenteditable]');
   if (ed) {
-    const scr = $app.querySelector('.ed');
-    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li,img')) ed.innerHTML = ''; CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); });
+    const scr = $app.querySelector('.ed, .ed-lite');
+    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li,img')) ed.innerHTML = ''; CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); const wb = $app.querySelector('[data-act=writeNext]'); if (wb) wb.disabled = !CI.thought; });
     ed.addEventListener('paste', e => { const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (t == null) return; e.preventDefault(); document.execCommand('insertText', false, t); });
     ed.addEventListener('focus', () => scr.classList.add('typing'));
     ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed && !scr.contains(document.activeElement)) { scr.classList.remove('typing'); scr.classList.remove('panel-open'); const pn = $app.querySelector('#edPanel'); if (pn) { pn.hidden = true; pn.innerHTML = ''; } } }, 120));
@@ -1863,7 +1887,7 @@ function bind(p) {
     const insert = html => { ed.focus(); const sel = getSelection(); if (savedRange) { sel.removeAllRanges(); sel.addRange(savedRange); } else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
       if (!document.execCommand('insertHTML', false, html)) ed.insertAdjacentHTML('beforeend', html); keepRange(); ed.dispatchEvent(new Event('input')); };
     const wireFmt = root => root.querySelectorAll('[data-fmt]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const f = b.dataset.fmt;
-      if (f === 'done') { closePanel(); ed.blur(); return; }
+      if (f === 'done') { closePanel(); ed.blur(); scr.classList.remove('typing'); return; }
       ed.focus();
       if (f === 'h3' || f === 'blockquote') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); document.execCommand('formatBlock', false, cur === f ? 'div' : f); }
       else document.execCommand(f, false, null);
@@ -1881,6 +1905,7 @@ function bind(p) {
     $app.querySelectorAll('[data-tool]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const t = b.dataset.tool; keepRange();
       if (t === 'text' || t === 'sticker') return openPanel(t, b);
       closePanel(); (t === 'camera' ? cam : pho).click(); }); });
+    if (scr.classList.contains('ed-lite')) scr.addEventListener('pointerdown', e => { if (!e.target.closest('#thought, .ed-fmt, .ed-panel, .foot, .tabs, .backbtn, button')) { ed.blur(); } });
     if (!matchMedia('(hover: none)').matches) setTimeout(() => { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }, 60);
   }
   // reflection prompt + chat
@@ -1910,7 +1935,7 @@ function bind(p) {
   const ph = $app.querySelector('#stPhoto');
   if (ph) ph.addEventListener('change', () => { const f = ph.files && ph.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 224; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 224, 224); S.st.photo = c.toDataURL('image/jpeg', .82); save(); render(); toast('Photo updated'); }; img.src = r.result; }; r.readAsDataURL(f); });
   on('[data-rem]', el => { const was = S.reminder; S.reminder = el.dataset.rem; save(); if ((was === 'choose') !== (S.reminder === 'choose')) return render(); $app.querySelectorAll('[data-rem]').forEach(b => b.setAttribute('aria-checked', b.dataset.rem === S.reminder)); });
-  on('[data-mood]', el => { CI.mood = el.dataset.mood; render(); });
+  on('[data-mood]', el => { CI.mood = el.dataset.mood; const g = el.parentElement; g.classList.add('picked'); g.querySelectorAll('[data-mood]').forEach(b => { const on = b.dataset.mood === CI.mood; b.setAttribute('aria-pressed', on); b.setAttribute('aria-checked', on); }); const nb = $app.querySelector('[data-act=moodNext]'); if (nb) nb.disabled = false; });
   on('[data-hmood]', el => { // Figma: 01 Home -> 02 Home (selected) Smart Animate 300ms linear, no navigation
     HOME.mood = HOME.mood === el.dataset.hmood ? null : el.dataset.hmood;
     const row = el.parentElement; row.classList.toggle('picked', !!HOME.mood);
@@ -2006,7 +2031,7 @@ function act(a, el) {
         if (r.needsConfirm) { AUTH.mode = 'signup'; save(); return go('verify'); }
         toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); });
       return; }
-    case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em;
+    case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em; AUTH.failedPw = pw;
       if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Enter the email you signed up with'); return; }
       if (CL.on) {
         if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
