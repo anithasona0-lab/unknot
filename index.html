@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="description" content="Unknot is a journaling app for people who overthink. It asks one gentle question at a time, adapting to how you feel.">
 <meta name="theme-color" content="#020202">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fad311'/%3E%3Ccircle cx='24' cy='28' r='4' fill='%23020202'/%3E%3Ccircle cx='40' cy='28' r='4' fill='%23020202'/%3E%3Cpath d='M22 40q10 8 20 0' stroke='%23020202' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -266,6 +266,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 /* back buttons: icon only */
 .round.backbtn { background: transparent; border-color: transparent; justify-content: flex-start; }
 .round.backbtn svg { width: 22px; height: 22px; }
+.top .round:not(.backbtn), .ed-top .round:not(.backbtn) { background: transparent; border-color: transparent; justify-content: flex-end; width: 40px; height: 40px; }
+.top .round:not(.backbtn) svg, .ed-top .round:not(.backbtn) svg { width: 22px; height: 22px; }
+.ed-top .round.on { background: transparent; color: #fad311; }
 
 /* onboarding 01-03 (Figma positions; status bar is 44px) */
 .ob .abs { position: absolute; }
@@ -603,6 +606,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .typing-dots i { width: 6px; height: 6px; border-radius: 50%; background: #bbb; animation: vdot 1s ease-in-out infinite; }
 .typing-dots i:nth-child(2) { animation-delay: .15s; } .typing-dots i:nth-child(3) { animation-delay: .3s; }
 #chatBody { padding-bottom: 48px; }
+.chat-blobs { right: -8px; bottom: 82px; width: 128px; z-index: 1; }
+.composer .send-check { background: #fff; color: #050505; }
+.composer .send-check svg { width: 20px; height: 20px; }
 .chat-peek { position: absolute; left: 40px; bottom: 82px; width: 90px; height: 34px; z-index: 1; pointer-events: none; }
 .composer { position: relative; z-index: 2; flex: none; margin: 8px 24px 26px; height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
 .composer input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 500 16px var(--font-body); letter-spacing: 1px; }
@@ -1420,8 +1426,9 @@ const V = {
       <h1 class="h2" style="margin-top:24px;color:#f5f2ed">Sitting with this thought</h1>
       <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? msg(['That sounds like a lot to carry.', 'Whatever you’re feeling makes sense, and you don’t have to hold it all alone. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.']) : ''}${typing || !CI.q1Shown ? dots : ''}</div>
     </div>
+    <img class="rp-blobs chat-blobs" src="${A}prompt-blobs.svg" width="262" height="213" alt="">
     <svg class="chat-peek" data-state="${cstate}" viewBox="14 51 90 34" width="90" height="34" fill="none" aria-hidden="true"><g class="pk-a"><path d="M16 85C16.2857 76.0749 19.1698 68.1351 25.8082 61.9052C32.0567 55.9384 40.4565 52.7364 49.1078 53.017C57.5657 53.3433 65.5513 56.9869 71.3213 63.1538C76.9656 69.1923 79.8126 76.7905 80 84.9978L16 85Z" fill="#E9B850"/><path d="M53.0017 63C56.5061 63.5886 55.8139 67.3382 53.6445 68.926C49.9265 68.3562 50.5249 64.5585 53.0017 63Z" fill="#111111"/><path d="M62.0417 62C62.1933 62.0251 62.3443 62.0566 62.4948 62.088C65.3554 62.7038 64.7717 66.4324 62.6228 67.8129C58.9186 67.4966 59.5266 63.1919 62.0417 62Z" fill="#111111"/></g><g class="pk-b"><path d="M83.2424 85C93.3173 85 101.5 88.1422 101.5 79.5C101.5 70.8578 93.3173 62 83.2424 62C73.1674 62 65 69.0059 65 77.6481C65 86.2904 73.1674 85 83.2424 85Z" fill="#FE763C"/><path d="M79 71C80.2162 73.5037 81.4323 73.5037 82.6485 71M86.2969 71C87.5131 73.5037 88.7293 73.5037 89.9454 71" stroke-width="2" stroke-linecap="round" stroke="black"/></g></svg>
-    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit && !CI.chatDone ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" aria-label="Send">${I.send}</button></form>
+    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit && !CI.chatDone ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" class="send-check" aria-label="Send">${I.check}</button></form>
   </div>`; },
 
   affirm: () => `<div class="screen">
@@ -1880,8 +1887,11 @@ function startMotion() {
     if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser. Switch to Text and use your keyboard’s microphone key instead.'; st.textContent = 'Unavailable'; }
     else { rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
       rec.onresult = e => { interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t.trim() + ' '; else interim += t; } paint(); };
+      rec.onaudiostart = () => { st.textContent = paused ? 'Paused' : 'Listening'; note.textContent = ''; };
+      rec.onspeechstart = () => { st.textContent = 'Hearing you'; };
+      rec.onspeechend = () => { if (!paused) st.textContent = 'Listening'; };
       rec.onend = () => { if (!dead && !paused) setTimeout(() => { try { rec.start(); } catch (e) {} }, 150); };
-      rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dead = true; st.textContent = 'Mic blocked'; note.textContent = 'Microphone access is off. Allow it for this site in your browser settings, then try again.'; } else if (e.error === 'no-speech') { note.textContent = 'I can’t hear anything yet. Try speaking a little closer.'; } };
+      rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dead = true; st.textContent = 'Mic blocked'; note.textContent = 'Microphone access is off. Allow it for this site in your browser settings, then try again.'; } else if (e.error === 'no-speech') { note.textContent = 'I can’t hear anything yet. Try speaking a little closer.'; } else if (e.error === 'audio-capture') { dead = true; st.textContent = 'No mic'; note.textContent = 'No microphone was found on this device.'; } else if (e.error === 'network') { dead = true; st.textContent = 'Offline'; note.textContent = 'The speech service can’t be reached. Check your connection and try again.'; } else if (e.error !== 'aborted') { note.textContent = 'Voice typing stopped (' + e.error + '). Tap Text and use your keyboard’s mic key instead.'; } };
       try { rec.start(); } catch (e) {} } }
   const vt = $app.querySelector('#vt');
   if (vt) { let sec = 0; motionTimers.push(setInterval(() => { if ($app.querySelector('#voice.paused')) return; sec++; vt.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }, 1000)); }
@@ -1916,14 +1926,19 @@ function entryMenu(card) {
 
 /* keyboard height for the formatting toolbar (iOS visual viewport; Android resizes the layout) */
 (function () { const vv = window.visualViewport; if (!vv) return; const phone = matchMedia('(max-width: 520px), (max-height: 520px)');
-  const editing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)); };
   let base = Math.max(window.innerHeight, vv.height);
-  const kb = () => { if (!editing()) base = Math.max(window.innerHeight, vv.height);
-    const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); const shrunk = Math.max(base - vv.height, base - window.innerHeight);
-    const on = phone.matches && (h > 80 || (editing() && shrunk > 120)) && vv.scale < 1.05;
-    $app.style.setProperty('--kb', (on && h > 80 ? h : 0) + 'px'); $app.style.setProperty('--vvt', (on && h > 80 ? vv.offsetTop : 0) + 'px'); $app.classList.toggle('kb-open', on);
-    const cb = document.getElementById('chatBody'); if (on && cb) cb.scrollTop = cb.scrollHeight; };
-  vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); document.addEventListener('focusin', () => setTimeout(kb, 250)); document.addEventListener('focusout', () => setTimeout(kb, 250)); window.addEventListener('orientationchange', () => { base = 0; setTimeout(kb, 400); }); kb(); })();
+  const editing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)); };
+  // #app always matches the part of the screen that is really visible, so the keyboard never covers the field, toolbar or check button
+  const kb = () => { if (!phone.matches) { $app.style.top = $app.style.height = $app.style.bottom = ''; $app.classList.remove('kb-open'); return; }
+    if (!editing()) base = Math.max(window.innerHeight, vv.height);
+    const open = editing() && (base - vv.height > 100);
+    $app.style.top = vv.offsetTop + 'px'; $app.style.bottom = 'auto'; $app.style.height = vv.height + 'px';
+    $app.classList.toggle('kb-open', open);
+    const cb = document.getElementById('chatBody'); if (open && cb) cb.scrollTop = cb.scrollHeight;
+    if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
+  vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); window.addEventListener('resize', kb);
+  document.addEventListener('focusin', () => { kb(); setTimeout(kb, 120); setTimeout(kb, 400); }); document.addEventListener('focusout', () => { setTimeout(kb, 60); setTimeout(kb, 350); });
+  window.addEventListener('orientationchange', () => { base = 0; setTimeout(kb, 400); }); kb(); })();
 
 /* ---------- interactions ---------- */
 function sheet(html) { const d = document.createElement('div'); d.className = 'scrim'; d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); const f = d.querySelector('button'); if (f) f.focus(); return d; }
