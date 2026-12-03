@@ -140,6 +140,13 @@ begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   delete from auth.users where id = auth.uid();   -- cascades to profile, entries, settings
 end $$;
+-- Newer Supabase projects no longer give anon/authenticated access to new tables automatically.
+-- Row level security (the policies above) still limits every person to their own rows.
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.entries to authenticated;
+grant select, insert, update on public.user_settings to authenticated;
+
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
