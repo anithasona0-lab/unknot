@@ -47,7 +47,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .statusbar { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px 0 32px; font: 600 16px/1 var(--font-head); flex: none; letter-spacing: 0; }
 .statusbar svg { display: block; }
 @media (max-width: 520px), (max-height: 520px) { /* phones, including landscape: no device frame */
-  .stage { padding: 0; place-items: stretch; }
+  html, body { position: fixed; inset: 0; width: 100%; overflow: hidden; }
+  .stage { position: fixed; inset: 0; height: 100vh; height: 100dvh; min-height: 0; padding: 0; place-items: stretch; overflow: hidden; }
   .device { width: 100%; max-width: 520px; margin: 0 auto; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
   .statusbar { display: none; }
   #app { --sab: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--sab); }
@@ -164,7 +165,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 /* home (Figma 01/02 Home) */
 .mood-row { gap: 16px; }
 .mood-chip { width: 90px; height: 103px; gap: 14px; justify-content: center; border-radius: 20px; border: 1px solid #2d2b2c; background-color: rgba(151,151,151,0); background-image: linear-gradient(160deg, rgba(37,37,37,.10), rgba(121,121,121,.10)); transition: opacity .3s linear, background-color .3s linear; }
-.mood-chip span { font: 400 12px var(--font-body); color: #d8d8d8; letter-spacing: 1px; }
+.mood-chip { padding: 0 4px; text-align: center; scroll-snap-align: center; }
+.mood-chip img { display: block; margin: 0 auto; }
+.mood-chip span { display: block; width: 100%; font: 400 12px/16px var(--font-body); color: #d8d8d8; letter-spacing: .3px; text-align: center; }
+.mood-row { scroll-padding: 0 24px; }
 .mood-row.picked .mood-chip { opacity: .4; }
 .mood-row.picked .mood-chip[aria-checked="true"] { opacity: 1; background-color: rgba(151,151,151,.22); }
 .today { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; text-align: left; border-radius: 20px; border: 1px solid #2d2b2c; background-color: rgba(151,151,151,0); background-image: linear-gradient(160deg, rgba(37,37,37,.10), rgba(121,121,121,.10)); transition: background-color .3s linear; padding: 18px 18px 22px; }
@@ -232,11 +236,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .af > .h1, .af > .lead { text-align: center; margin-left: auto; margin-right: auto; }
 .af-big { display: flex; flex-direction: column; align-items: center; }
 .af-big h2, .af-big p { max-width: 320px; }
-.af-stage { margin-top: auto; padding-top: 24px; }
-.af-big { text-align: center; margin-bottom: 40px; }
+.af-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 0; }
+.af-big { text-align: center; margin: 0 auto 40px; width: 100%; align-items: center; }
+.af-big h2, .af-big p { margin-left: auto; margin-right: auto; text-align: center; }
 .af-big img { width: 156px; height: 156px; }
-.af-big h2 { font: 700 26px/1.25 var(--font-head); margin: 16px 0 6px; letter-spacing: 0; }
-.af-big p { margin: 0; font: 400 14px/1.4 var(--font-body); color: #c4c4cf; letter-spacing: 1px; }
+.af-big h2 { font: 700 26px/1.25 var(--font-head); margin: 16px auto 6px; letter-spacing: 0; }
+.af-big p { margin: 0 auto; font: 400 14px/1.4 var(--font-body); color: #c4c4cf; letter-spacing: 1px; }
 .af-row { position: relative; display: flex; justify-content: space-between; align-items: center; width: 331px; max-width: 100%; margin: 0 auto; height: 55px; }
 .af-line { position: absolute; left: 27px; right: 27px; top: 50%; height: 3px; transform: translateY(-50%); border-radius: 2px; background: linear-gradient(90deg, #7158dd, #4d6aff, #a6c1fb, #fad311, #fe7a3c); opacity: .75; }
 .af-row button { position: relative; width: 55px; height: 55px; display: grid; place-items: center; }
@@ -378,8 +383,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .screen:has(> .nav) .body { padding-bottom: 130px; }
 
 /* bottom nav: Figma Glass effect over #101010 at 20% */
-.nav { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 5; margin: 0; background: rgba(16,16,16,.2); border: 1px solid rgba(255,255,255,.10); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.45); }
-.nav button[aria-current="page"] { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); }
+.nav { position: absolute; left: 16px; right: 16px; bottom: calc(18px + var(--sab, 0px)); z-index: 5; margin: 0 auto; max-width: 388px; height: 76px; padding: 1px; border-radius: 32px; display: grid; grid-template-columns: repeat(4, 78px); justify-content: space-between; align-items: center; background: rgba(16,16,16,.2); border: 1px solid rgba(255,255,255,.10); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.45); }
+.nav button { width: 78px; height: 72px; box-sizing: border-box; border-radius: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; color: rgba(136,136,136,.75); font: 400 12px/1 var(--font-body); letter-spacing: .36px; white-space: nowrap; transition: background .2s, color .2s; }
+.nav button svg { width: 24px; height: 24px; flex: none; }
+.nav button[aria-current="page"] { color: #fff; font-weight: 600; background: linear-gradient(90deg, rgba(25,25,25,.52), rgba(25,25,25,.52)), linear-gradient(180deg, rgba(0,0,0,.07), rgba(18,18,18,.3) 31%); }
 
 /* 1px letter spacing on everything you type */
 .ed-write, .ed-write::placeholder, textarea, textarea::placeholder, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([data-otp]), input::placeholder { letter-spacing: 1px; }
@@ -458,9 +465,48 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .rich img.stk { display: inline-block; width: 56px; height: 56px; vertical-align: middle; margin: 4px 2px; }
 .ed.typing .ed-art { opacity: .25; }
 .ed-art { transition: opacity .2s; }
-.ed-lite.typing .foot { padding-bottom: 64px; }
-.ed-lite.typing.panel-open .foot { padding-bottom: 116px; }
+/* reflection chat: character, bubbles, premium nudge */
+.chat-char { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: row; align-items: center; gap: 14px; pointer-events: none; height: 44px; }
+.chat-char img { display: block; width: 44px; height: 44px; transform-origin: 50% 90%; }
+.chat-char .cc-cap { min-width: 62px; font: 500 11px/1 var(--font-body); color: #9b9b9b; letter-spacing: .6px; }
+.cc-think, .cc-wave { position: absolute; opacity: 0; pointer-events: none; }
+.cc-think { top: -4px; left: 36px; display: flex; gap: 3px; } .cc-think i { width: 5px; height: 5px; border-radius: 50%; background: #c9bdf5; animation: vdot 1.1s ease-in-out infinite; } .cc-think i:nth-child(2) { animation-delay: .18s; } .cc-think i:nth-child(3) { animation-delay: .36s; }
+.cc-wave { left: 46px; top: 14px; } .cc-wave i { position: absolute; width: 8px; height: 14px; border: 2px solid #c9bdf5; border-left: 0; border-radius: 0 12px 12px 0; animation: ccwave 1s ease-out infinite; } .cc-wave i:nth-child(2) { left: 6px; height: 22px; top: -4px; animation-delay: .25s; }
+@keyframes ccwave { 0% { opacity: 0; transform: scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
+.chat-char[data-state="thinking"] img { animation: ccthink 2.2s ease-in-out infinite; } .chat-char[data-state="thinking"] .cc-think { opacity: 1; }
+.chat-char[data-state="speaking"] img { animation: ccspeak .5s ease-in-out infinite; } .chat-char[data-state="speaking"] .cc-wave { opacity: 1; }
+.chat-char[data-state="typing"] img { animation: cctype .7s ease-in-out infinite; }
+.chat-char[data-state="idle"] img { animation: ccidle 3.4s ease-in-out infinite; }
+@keyframes ccthink { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-3px); } }
+@keyframes ccspeak { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12, .94); } }
+@keyframes cctype { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-3px) rotate(-4deg); } 75% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes ccidle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .chat-char img, .cc-think i, .cc-wave i { animation: none !important; } }
+.bubble { border-color: #4b3d8f; background: linear-gradient(160deg, #261c4d, #171031); }
+.bubble b { color: #fff; } .bubble span { color: #cfc7ea; }
+.chat .me .bubble { border-color: transparent; background: #e9dcf5; color: #1e1240; }
+.typing-dots { border-color: #4b3d8f; background: #1b1338; } .typing-dots i { background: #c9bdf5; }
+.chat-next { display: flex; justify-content: center; padding-top: 4px; } .chat-next .btn { width: 200px; height: 46px; font-size: 15px; }
+.sheet.up, .scrim.up .sheet { position: relative; }
+.up-x { position: absolute; right: 14px; top: 14px; width: 32px; height: 32px; display: grid; place-items: center; color: #bbb7b9; border-radius: 50%; }
+.up-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #7158dd; font: 600 12px var(--font-body); letter-spacing: 1px; }
+.up-h { margin: 14px 0 0; font: 700 22px/1.3 var(--font-head); letter-spacing: 0; } .up-p { margin: 10px auto 22px; max-width: 30ch; font: 400 14px/1.5 var(--font-body); color: #bbb7b9; letter-spacing: .6px; }
+/* writing screens: art bottom-left, FAB bottom-right, formatting bar only with the keyboard */
+.ed-art.flip { left: 0; right: auto; width: 100%; transform: scaleX(-1); }
+.rp-ed { margin-top: 26px; font: 400 15px/1.6 var(--font-body); min-height: 160px; color: #fff; caret-color: #fff; }
+.rp-ed:empty::before { color: #bbb7b9; }
+.ed-lite.fmt.typing .foot { padding-bottom: 64px; }
+.ed-lite.fmt .ed-check { bottom: 28px; }
+.ed-lite.fmt.typing .ed-check { bottom: 64px; }
+.ed-lite.fmt.typing.panel-open .ed-check { bottom: 116px; }
+.ed-lite.fmt.typing .ed-art { opacity: .25; }
+.emo-btn { font-size: 22px !important; }
+.ed-fmt button, .ed-panel button { width: 38px; }
+@media (hover: none) { #app:not(.kb-open) .ed-fmt, #app:not(.kb-open) .ed-panel { display: none !important; } #app:not(.kb-open) .ed.typing .ed-check, #app:not(.kb-open) .ed-lite.fmt.typing .ed-check { bottom: 28px; } }
+.rich hr { border: 0; border-top: 1px solid #3a3a3a; margin: 14px 0; }
+.rich s, .rich strike { text-decoration: line-through; }
 .ed-lite .ed-write[contenteditable] { min-height: 160px; letter-spacing: 1px; font: 300 16px/1.5 var(--font-body); }
+.ed-lite .rp-ed[contenteditable] { font: 400 15px/1.6 var(--font-body); }
 .ed-write[contenteditable] { min-height: 200px; outline: none; white-space: pre-wrap; word-break: break-word; }
 .ed-write[contenteditable]:empty::before { content: attr(data-ph); color: #6f6b6d; font-weight: 300; }
 .rich h3 { font: 600 18px/1.4 var(--font-head); margin: 10px 0 4px; letter-spacing: 0; }
@@ -595,11 +641,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .fr-in::placeholder { color: #bbb7b9; font-weight: 400; }
 
 /* bottom nav */
-.nav { flex: none; margin: 0 24px 22px; height: 76px; border-radius: 32px; background: rgba(22,22,22,.92); border: 1px solid #262626; display: grid; grid-template-columns: repeat(4, 1fr); justify-content: stretch; padding: 1px; backdrop-filter: blur(10px); }
-.nav button { height: 100%; width: 100%; box-sizing: border-box; border-radius: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #6f6f6f; font: 500 12px var(--font-body); letter-spacing: .36px; white-space: nowrap; min-width: 0; padding: 0; }
-@media (max-width: 420px) { .nav { left: 10px; right: 10px; } .nav button { font-size: 11px; } }
-.nav button svg { width: 24px; height: 24px; }
-.nav button[aria-current="page"] { color: #fff; font-weight: 600; background: linear-gradient(90deg, rgba(25,25,25,.52), rgba(25,25,25,.52)), linear-gradient(180deg, rgba(0,0,0,.07), rgba(18,18,18,.3) 31%); }
 
 /* journal */
 .title-block { text-align: center; padding-top: 4px; }
@@ -817,6 +858,10 @@ const I = {
   chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  navHome: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M1.93359 11.3755L11.9998 2.75L22.0659 11.3755" stroke-width="1.5" stroke-linecap="square" stroke="currentColor"/><path d="M4.09277 10.1592V21.2501H19.9103V10.1592" stroke-width="1.5" stroke-linecap="square" stroke="currentColor"/><path d="M11.9998 12.7048L11.9998 16.1132" stroke-width="1.5" stroke-linecap="square" stroke="currentColor"/></g></svg>',
+  navBook: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M19.5 2.25H6.75C5.95435 2.25 5.19129 2.56607 4.62868 3.12868C4.06607 3.69129 3.75 4.45435 3.75 5.25V21C3.75 21.1989 3.82902 21.3897 3.96967 21.5303C4.11032 21.671 4.30109 21.75 4.5 21.75H18C18.1989 21.75 18.3897 21.671 18.5303 21.5303C18.671 21.3897 18.75 21.1989 18.75 21C18.75 20.8011 18.671 20.6103 18.5303 20.4697C18.3897 20.329 18.1989 20.25 18 20.25H5.25C5.25 19.8522 5.40804 19.4706 5.68934 19.1893C5.97064 18.908 6.35218 18.75 6.75 18.75H19.5C19.6989 18.75 19.8897 18.671 20.0303 18.5303C20.171 18.3897 20.25 18.1989 20.25 18V3C20.25 2.80109 20.171 2.61032 20.0303 2.46967C19.8897 2.32902 19.6989 2.25 19.5 2.25ZM11.25 3.75H15.75V10.5L13.9491 9.15C13.8192 9.05263 13.6613 9 13.4991 9C13.3368 9 13.1789 9.05263 13.0491 9.15L11.25 10.5V3.75ZM18.75 17.25H6.75C6.22326 17.2493 5.70572 17.388 5.25 17.6522V5.25C5.25 4.85218 5.40804 4.47064 5.68934 4.18934C5.97064 3.90804 6.35218 3.75 6.75 3.75H9.75V12C9.75 12.1393 9.78879 12.2758 9.86201 12.3943C9.93524 12.5128 10.04 12.6085 10.1646 12.6708C10.2892 12.7331 10.4286 12.7595 10.5674 12.747C10.7061 12.7345 10.8386 12.6836 10.95 12.6L13.5 10.6875L16.0509 12.6C16.1805 12.6972 16.338 12.7498 16.5 12.75C16.6989 12.75 16.8897 12.671 17.0303 12.5303C17.171 12.3897 17.25 12.1989 17.25 12V3.75H18.75V17.25Z" fill="currentColor" fill-opacity="0.6"/></g></svg>',
+  navRec: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M12 2.25C10.0716 2.25 8.18657 2.82183 6.58319 3.89317C4.97981 4.96451 3.73013 6.48726 2.99217 8.26884C2.25422 10.0504 2.06114 12.0108 2.43734 13.9021C2.81355 15.7934 3.74215 17.5307 5.10571 18.8943C6.46927 20.2579 8.20655 21.1865 10.0979 21.5627C11.9892 21.9389 13.9496 21.7458 15.7312 21.0078C17.5127 20.2699 19.0355 19.0202 20.1068 17.4168C21.1782 15.8134 21.75 13.9284 21.75 12C21.7473 9.41498 20.7192 6.93661 18.8913 5.10872C17.0634 3.28084 14.585 2.25273 12 2.25ZM12 20.25C10.3683 20.25 8.77325 19.7661 7.41655 18.8596C6.05984 17.9531 5.00242 16.6646 4.37799 15.1571C3.75357 13.6496 3.59019 11.9908 3.90852 10.3905C4.22685 8.79016 5.01259 7.32015 6.16637 6.16637C7.32015 5.01259 8.79016 4.22685 10.3905 3.90852C11.9908 3.59019 13.6496 3.75357 15.1571 4.37799C16.6646 5.00242 17.9531 6.05984 18.8596 7.41655C19.7661 8.77325 20.25 10.3683 20.25 12C20.2475 14.1873 19.3775 16.2843 17.8309 17.8309C16.2843 19.3775 14.1873 20.2475 12 20.25ZM12 5.25C10.665 5.25 9.35993 5.64588 8.2499 6.38758C7.13987 7.12928 6.2747 8.18349 5.76381 9.41689C5.25292 10.6503 5.11925 12.0075 5.3797 13.3169C5.64015 14.6262 6.28302 15.829 7.22703 16.773C8.17103 17.717 9.37377 18.3599 10.6831 18.6203C11.9925 18.8808 13.3497 18.7471 14.5831 18.2362C15.8165 17.7253 16.8707 16.8601 17.6124 15.7501C18.3541 14.6401 18.75 13.335 18.75 12C18.748 10.2104 18.0362 8.49466 16.7708 7.22922C15.5053 5.96378 13.7896 5.25199 12 5.25ZM12 17.25C10.9616 17.25 9.94661 16.9421 9.08326 16.3652C8.2199 15.7883 7.54699 14.9684 7.14963 14.0091C6.75227 13.0498 6.6483 11.9942 6.85088 10.9758C7.05345 9.95738 7.55346 9.02192 8.28769 8.28769C9.02192 7.55346 9.95738 7.05345 10.9758 6.85088C11.9942 6.6483 13.0498 6.75227 14.0091 7.14963C14.9684 7.54699 15.7883 8.2199 16.3652 9.08326C16.9421 9.94661 17.25 10.9616 17.25 12C17.2485 13.3919 16.6949 14.7264 15.7107 15.7107C14.7264 16.6949 13.3919 17.2485 12 17.25Z" fill="currentColor" fill-opacity="0.6"/></g></svg>',
+  navUser: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g><path d="M12 2.25C10.0716 2.25 8.18657 2.82183 6.58319 3.89317C4.97981 4.96451 3.73013 6.48726 2.99217 8.26884C2.25422 10.0504 2.06114 12.0108 2.43734 13.9021C2.81355 15.7934 3.74215 17.5307 5.10571 18.8943C6.46927 20.2579 8.20655 21.1865 10.0979 21.5627C11.9892 21.9389 13.9496 21.7458 15.7312 21.0078C17.5127 20.2699 19.0355 19.0202 20.1068 17.4168C21.1782 15.8134 21.75 13.9284 21.75 12C21.7473 9.41498 20.7192 6.93661 18.8913 5.10872C17.0634 3.28084 14.585 2.25273 12 2.25ZM6.945 18.5156C7.48756 17.6671 8.235 16.9688 9.11843 16.4851C10.0018 16.0013 10.9928 15.7478 12 15.7478C13.0072 15.7478 13.9982 16.0013 14.8816 16.4851C15.765 16.9688 16.5124 17.6671 17.055 18.5156C15.6097 19.6397 13.831 20.2499 12 20.2499C10.169 20.2499 8.39031 19.6397 6.945 18.5156ZM9 11.25C9 10.6567 9.17595 10.0766 9.50559 9.58329C9.83524 9.08994 10.3038 8.70542 10.8519 8.47836C11.4001 8.2513 12.0033 8.19189 12.5853 8.30764C13.1672 8.4234 13.7018 8.70912 14.1213 9.12868C14.5409 9.54824 14.8266 10.0828 14.9424 10.6647C15.0581 11.2467 14.9987 11.8499 14.7716 12.3981C14.5446 12.9462 14.1601 13.4148 13.6667 13.7444C13.1734 14.0741 12.5933 14.25 12 14.25C11.2044 14.25 10.4413 13.9339 9.87868 13.3713C9.31607 12.8087 9 12.0456 9 11.25ZM18.165 17.4759C17.3285 16.2638 16.1524 15.3261 14.7844 14.7806C15.5192 14.2019 16.0554 13.4085 16.3184 12.5108C16.5815 11.6132 16.5582 10.6559 16.2519 9.77207C15.9457 8.88825 15.3716 8.12183 14.6096 7.5794C13.8475 7.03696 12.9354 6.74548 12 6.74548C11.0646 6.74548 10.1525 7.03696 9.39043 7.5794C8.62839 8.12183 8.05432 8.88825 7.74805 9.77207C7.44178 10.6559 7.41854 11.6132 7.68157 12.5108C7.94459 13.4085 8.4808 14.2019 9.21563 14.7806C7.84764 15.3261 6.67147 16.2638 5.835 17.4759C4.77803 16.2873 4.08719 14.8185 3.84567 13.2464C3.60414 11.6743 3.82223 10.0658 4.47367 8.61478C5.12511 7.16372 6.18213 5.93192 7.51744 5.06769C8.85275 4.20346 10.4094 3.74367 12 3.74367C13.5906 3.74367 15.1472 4.20346 16.4826 5.06769C17.8179 5.93192 18.8749 7.16372 19.5263 8.61478C20.1778 10.0658 20.3959 11.6743 20.1543 13.2464C19.9128 14.8185 19.222 16.2873 18.165 17.4759Z" fill="currentColor" fill-opacity="0.6"/></g></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M9.5 8h5"/></svg>',
   orbit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>',
@@ -934,7 +979,7 @@ function render() {
 
 /* shared pieces */
 const top = ({ back: b = true, step, total, skip } = {}) => `<div class="top">${b ? `<button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button>` : '<span style="width:40px"></span>'}${total ? `<div class="track" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${step}"><i style="width:${(step / total) * 100}%"></i></div><span class="step">${step}/${total}</span>` : '<span style="flex:1"></span>'}${skip ? `<button class="link" data-act="${skip}">Skip</button>` : ''}</div>`;
-const nav = tab => `<nav class="nav" aria-label="Main">${[['home', 'Home', I.home], ['journal', 'My Journal', I.book], ['reflections', 'Reflection', I.orbit], ['profile', 'Profile', I.user]].map(([k, l, ic]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></button>`).join('')}</nav>`;
+const nav = tab => `<nav class="nav" aria-label="Main">${[['home', 'Home', I.navHome], ['journal', 'My Journal', I.navBook], ['reflections', 'Reflection', I.navRec], ['profile', 'Profile', I.navUser]].map(([k, l, ic]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></button>`).join('')}</nav>`;
 
 /* ---------- check-in state ---------- */
 let CI = null;
@@ -1019,6 +1064,7 @@ const EDFMT = `<div class="ed-fmt" role="toolbar" aria-label="Editor tools">
       <button data-tool="camera" aria-label="Take a photo">${I.camera}</button>
       <button data-tool="photos" aria-label="Add photos from your album">${I.image}</button>
       <button data-tool="sticker" aria-label="Add a sticker" aria-expanded="false">${I.sticker}</button>
+      <button data-tool="emoji" aria-label="Add an emoji" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button>
       <span style="flex:1"></span>
       <button data-fmt="done" aria-label="Hide keyboard">${I.kbdown}</button>
       <input type="file" id="edCam" accept="image/*" capture="environment" hidden>
@@ -1255,21 +1301,22 @@ const V = {
       : `<div id="thought" class="write ed-write rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your thought" data-ph="Say as much or as little as you want…">${CI.html ? cleanHtml(CI.html) : esc(CI.thought).replace(/\n/g, '<br>')}</div>`}
     </div>
     <div class="foot"><button class="btn" data-act="writeNext" ${CI.thought.trim() ? '' : 'disabled'}>Continue</button></div>
-    ${voice ? '' : `<div class="ed-panel" id="edPanel" hidden></div>${EDFMT}`}
   </div>`; },
 
   feelTrue: () => qScreen('feelTrue', 'What makes it feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'),
   notFit: () => qScreen('notFit', "What doesn't quite fit?", 'Is there anything that tells a different story, even a small one?'),
-  savor: () => { const s = stepOf('savor'); return `<div class="screen">
-    ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
+  savor: () => `<div class="screen ed-lite fmt">
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span></div>
     <div class="body">
       <h1 class="h1">What do you want to remember about it?</h1>
       <p class="lead">A small detail is enough.</p>
-      <label for="savorIn" style="position:absolute;left:-9999px">What to remember</label>
-      <textarea id="savorIn" class="write" style="margin-top:28px" placeholder="The part I'd like to keep…">${esc(CI.light)}</textarea>
+      <div id="savorEd" class="write ed-write rich rp-ed" style="margin-top:28px" contenteditable="true" role="textbox" aria-multiline="true" aria-label="What to remember" data-ph="The part I'd like to keep…">${esc(CI.light).replace(/\n/g, '<br>')}</div>
     </div>
-    <div class="foot"><button class="btn" data-act="savorNext">Continue</button></div>
-  </div>`; },
+    <div class="ed-art flip" aria-hidden="true"><img src="${A}editor-art.svg" alt="" width="420" height="358"></div>
+    <div class="ed-panel" id="edPanel" hidden></div>
+    ${EDFMT}
+    <button class="ed-check" data-act="savorNext" aria-label="Continue">${I.check}</button>
+  </div>`,
 
   perspective: () => { const s = stepOf('perspective'); return `<div class="screen pe fit"><div class="fitbox">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
@@ -1329,21 +1376,22 @@ const V = {
     <button class="ed-check" data-act="edSave" aria-label="Save entry">${I.check}</button>
   </div>`; },
 
-  prompt: () => `<div class="screen">
+  prompt: () => `<div class="screen ed-lite fmt">
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
     <div class="body" style="position:relative">
       <h1 class="h1" style="font-size:24px;margin-top:40px">What's that one sentence bothering you the most?</h1>
-      <label for="promptIn" style="position:absolute;left:-9999px">The sentence bothering you most</label>
-      <textarea id="promptIn" class="rp-input" placeholder="Type here..." rows="3">${esc(CI.sentence || '')}</textarea>
+      <div id="rpEd" class="write ed-write rich rp-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="The sentence bothering you most" data-ph="Type here...">${esc(CI.sentence || '').replace(/\n/g, '<br>')}</div>
     </div>
-    <img class="rp-blobs" src="${A}prompt-blobs.svg" width="262" height="213" alt="">
+    <div class="ed-art flip" aria-hidden="true"><img src="${A}editor-art.svg" alt="" width="420" height="358"></div>
+    <div class="ed-panel" id="edPanel" hidden></div>
+    ${EDFMT}
     <button class="ed-check" data-act="promptNext" aria-label="Continue">${I.check}</button>
   </div>`,
 
   rloading: () => `<div class="screen">
     <div class="scene" aria-hidden="true"><img src="${A}reflection.svg" alt="" width="420" height="912"><img class="balloon" src="${A}balloon.svg" alt="" width="108" height="114"></div>
     <div class="body center" style="display:flex;flex-direction:column;justify-content:center;position:relative">
-      <h1 class="h2" style="max-width:15ch;margin:0 auto">What makes it feel true, and what else might be true?</h1>
+      <h1 class="h2" style="margin:0 auto">What makes it feel true,<br>and what else might<br>be true?</h1>
       <p class="lead" style="margin:16px auto 0;font-size:16px">You'll find your way…</p>
       <div class="spinner" role="status" aria-label="Preparing your reflection"></div>
     </div>
@@ -1354,14 +1402,16 @@ const V = {
     const me = t => `<div class="me"><span class="who">You</span><div class="bubble">${esc(t)}</div></div>`;
     const dots = '<div class="bot"><span class="who">unknot</span><div class="typing-dots" role="status" aria-label="unknot is typing"><i></i><i></i><i></i></div></div>';
     const busy = typing || !CI.q1Shown || (a.notFit && !CI.chatDone);
+    const cstate = busy ? 'thinking' : 'speaking';
     return `<div class="screen">
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="noop" aria-label="More">${I.more}</button></div>
+    <div class="chat-char" data-state="${cstate}" role="img" aria-label="unknot is ${cstate}"><span class="cc-think" aria-hidden="true"><i></i><i></i><i></i></span><img src="${face(CI.mood)}" alt="" width="52" height="52"><span class="cc-wave" aria-hidden="true"><i></i><i></i></span><small class="cc-cap">${busy ? 'thinking…' : 'speaking'}</small></div>
     <div class="body" id="chatBody">
       <h1 class="h2" style="margin-top:24px;color:#f5f2ed">Sitting with this thought</h1>
-      <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? msg(['Thank you for staying with it.', 'Let’s notice how you feel now.']) : ''}${typing || !CI.q1Shown ? dots : ''}</div>
+      <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? msg(['That sounds like a lot to carry.', 'Whatever you’re feeling makes sense, and you don’t have to hold it all alone. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.']) : ''}${CI.chatDone ? '<div class="chat-next"><button class="btn" data-act="chatNext">Continue</button></div>' : ''}${typing || !CI.q1Shown ? dots : ''}</div>
     </div>
     <img class="chat-peek" src="${A}chat-peek.svg" width="90" height="34" alt="">
-    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" aria-label="Send">${I.send}</button></form>
+    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit && !CI.chatDone ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" aria-label="Send">${I.send}</button></form>
   </div>`; },
 
   affirm: () => `<div class="screen">
@@ -1704,15 +1754,23 @@ const V = {
 const FMT_BTNS = `<button data-fmt="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
       <button data-fmt="italic" aria-label="Italic" aria-pressed="false"><i style="font-family:var(--font-accent)">I</i></button>
       <button data-fmt="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+      <button data-fmt="strikeThrough" aria-label="Strikethrough" aria-pressed="false"><s>S</s></button>
       <button data-fmt="h3" aria-label="Heading">H</button>
       <button data-fmt="insertUnorderedList" aria-label="Bulleted list">${I.list}</button>
       <button data-fmt="insertOrderedList" aria-label="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><text x="2" y="8.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="2" y="14.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="2" y="20.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">3</text></svg></button>
-      <button data-fmt="blockquote" aria-label="Quote"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17h4l2-4V7H5v6h3zm8 0h4l2-4V7h-6v6h3z"/></svg></button>`;
+      <button data-fmt="blockquote" aria-label="Quote"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17h4l2-4V7H5v6h3zm8 0h4l2-4V7h-6v6h3z"/></svg></button>
+      <button data-fmt="todo" aria-label="Checkbox item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button>
+      <button data-fmt="hr" aria-label="Divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16"/></svg></button>
+      <button data-fmt="stamp" aria-label="Insert date and time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+      <button data-fmt="undo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button data-fmt="redo" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 4.5 4.5L15 16"/><path d="M19 11.5h-9a5 5 0 0 0 0 10h3"/></svg></button>
+      <button data-fmt="removeFormat" aria-label="Clear formatting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h10M10 5l-2 14M4 20l16-16"/></svg></button>`;
+const EMOJIS = ['😊','😌','🥹','😔','😢','😮‍💨','😤','😡','😰','😴','🤍','💜','💛','🌿','☀️','🌧️','🌙','✨','🙏','💪','🎧','☕','📝','🌱'];
 const STICKERS = ['excited', 'happy', 'unsure', 'sad', 'overwhelmed', 'angry'];
 // downscale a picked photo so entries stay small enough for this browser's storage
 function shrinkImage(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = () => { const img = new Image(); img.onerror = rej; img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; img.src = r.result; }; r.readAsDataURL(file); }); }
 const SAFE_IMG = /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|assets\/face-[a-z]+\.svg(\?v=\d+)?)$/;
-const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'DIV', 'P', 'H3', 'BLOCKQUOTE', 'IMG']);
+const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'BR', 'DIV', 'P', 'H3', 'BLOCKQUOTE', 'S', 'STRIKE', 'HR', 'IMG']);
 function cleanHtml(html) { const t = document.createElement('template'); t.innerHTML = html || ''; t.content.querySelectorAll('script,style,iframe,object,embed,svg,video,audio').forEach(n => n.remove());
   t.content.querySelectorAll('img').forEach(n => { const src = n.getAttribute('src') || '', cls = n.classList.contains('stk') ? 'stk' : 'ph'; if (!SAFE_IMG.test(src)) return n.remove(); [...n.attributes].forEach(a => n.removeAttribute(a.name)); n.setAttribute('src', src); n.setAttribute('class', cls); n.setAttribute('alt', cls === 'stk' ? 'Sticker' : 'Photo'); });
   [...t.content.querySelectorAll('*')].reverse().forEach(n => { if (!ALLOWED_TAGS.has(n.tagName)) n.replaceWith(...n.childNodes); else if (n.tagName !== 'IMG') [...n.attributes].forEach(a => n.removeAttribute(a.name)); }); return t.innerHTML; }
@@ -1827,12 +1885,21 @@ function entryMenu(card) {
 
 /* keyboard height for the formatting toolbar (iOS visual viewport; Android resizes the layout) */
 (function () { const vv = window.visualViewport; if (!vv) return; const phone = matchMedia('(max-width: 520px), (max-height: 520px)');
-  const kb = () => { const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); const on = phone.matches && h > 80 && vv.scale < 1.05;
-    $app.style.setProperty('--kb', (on ? h : 0) + 'px'); $app.style.setProperty('--vvt', (on ? vv.offsetTop : 0) + 'px'); $app.classList.toggle('kb-open', on); };
-  vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); kb(); })();
+  const editing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)); };
+  let base = Math.max(window.innerHeight, vv.height);
+  const kb = () => { if (!editing()) base = Math.max(window.innerHeight, vv.height);
+    const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); const shrunk = Math.max(base - vv.height, base - window.innerHeight);
+    const on = phone.matches && (h > 80 || (editing() && shrunk > 120)) && vv.scale < 1.05;
+    $app.style.setProperty('--kb', (on && h > 80 ? h : 0) + 'px'); $app.style.setProperty('--vvt', (on && h > 80 ? vv.offsetTop : 0) + 'px'); $app.classList.toggle('kb-open', on);
+    const cb = document.getElementById('chatBody'); if (on && cb) cb.scrollTop = cb.scrollHeight; };
+  vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); document.addEventListener('focusin', () => setTimeout(kb, 250)); document.addEventListener('focusout', () => setTimeout(kb, 250)); window.addEventListener('orientationchange', () => { base = 0; setTimeout(kb, 400); }); kb(); })();
 
 /* ---------- interactions ---------- */
 function sheet(html) { const d = document.createElement('div'); d.className = 'scrim'; d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); const f = d.querySelector('button'); if (f) f.focus(); return d; }
+
+function premiumNudge() { if (S.st.plan) return toast('More guided prompts are on the way');
+  const d = sheet(`<button class="x up-x" data-x aria-label="Close">${I.close}</button><span class="up-badge">Premium</span><h3 class="up-h">Want to go a little deeper?</h3><p class="up-p">Premium adds more guided journaling: follow-up questions that help you keep unpacking a thought, at your own pace.</p><button class="btn" data-go>Subscribe to Premium</button>`);
+  d.classList.add('up'); d.querySelector('[data-x]').onclick = () => d.remove(); d.querySelector('[data-go]').onclick = () => { d.remove(); go('paywall'); }; }
 
 function bind(p) {
   const on = (sel, fn) => $app.querySelectorAll(sel).forEach(el => el.addEventListener('click', ev => fn(el, ev)));
@@ -1872,16 +1939,17 @@ function bind(p) {
   const liP = $app.querySelector('#liPass');
   if (liP && current.params && current.params.state === 'bad') liP.addEventListener('input', () => { const good = liP.value.length >= 6 && liP.value !== AUTH.failedPw; $app.querySelector('#liPassRow').className = 'frow ' + (good ? 'ok' : 'bad'); $app.querySelector('#liPassMsg').innerHTML = good ? '<div class="fmsg ok" role="status"><i></i>Password is corrected</div>' : '<div class="fmsg bad" role="alert"><i></i>Invalid password.</div>'; });
   // editor: rich text, formatting toolbar, keyboard state
-  const ed = $app.querySelector('#thought[contenteditable]');
+  const ed = $app.querySelector('#thought[contenteditable], #rpEd, #savorEd');
+  const fmtBar = $app.querySelector('.ed-fmt');
   if (ed) {
     const scr = $app.querySelector('.ed, .ed-lite');
-    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li,img')) ed.innerHTML = ''; CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); const wb = $app.querySelector('[data-act=writeNext]'); if (wb) wb.disabled = !CI.thought; });
+    ed.addEventListener('input', () => { if (!ed.innerText.trim() && !ed.querySelector('li,img')) ed.innerHTML = ''; if (ed.id === 'rpEd') { CI.sentence = ed.innerText.trim(); return; } if (ed.id === 'savorEd') { CI.light = ed.innerText.trim(); return; } CI.thought = ed.innerText.trim(); CI.html = cleanHtml(ed.innerHTML); const wb = $app.querySelector('[data-act=writeNext]'); if (wb) wb.disabled = !CI.thought; });
     ed.addEventListener('paste', e => { const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (t == null) return; e.preventDefault(); document.execCommand('insertText', false, t); });
     ed.addEventListener('focus', () => scr.classList.add('typing'));
     ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed && !scr.contains(document.activeElement)) { scr.classList.remove('typing'); scr.classList.remove('panel-open'); const pn = $app.querySelector('#edPanel'); if (pn) { pn.hidden = true; pn.innerHTML = ''; } } }, 120));
-    const syncFmt = () => $app.querySelectorAll('[data-fmt]').forEach(b => { const f = b.dataset.fmt; if (['bold', 'italic', 'underline'].includes(f)) { try { b.setAttribute('aria-pressed', document.queryCommandState(f)); } catch (e) {} } });
+    const syncFmt = () => $app.querySelectorAll('[data-fmt]').forEach(b => { const f = b.dataset.fmt; if (['bold', 'italic', 'underline', 'strikeThrough'].includes(f)) { try { b.setAttribute('aria-pressed', document.queryCommandState(f)); } catch (e) {} } });
     document.removeEventListener('selectionchange', bind.sync || (() => {})); bind.sync = syncFmt; document.addEventListener('selectionchange', syncFmt);
-    const panel = $app.querySelector('#edPanel');
+    const panel = $app.querySelector('#edPanel') || document.createElement('div');
     let savedRange = null; const keepRange = () => { const sel = getSelection(); if (sel.rangeCount && ed.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange(); };
     ed.addEventListener('keyup', keepRange); ed.addEventListener('mouseup', keepRange); ed.addEventListener('touchend', keepRange);
     const insert = html => { ed.focus(); const sel = getSelection(); if (savedRange) { sel.removeAllRanges(); sel.addRange(savedRange); } else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
@@ -1890,24 +1958,35 @@ function bind(p) {
       if (f === 'done') { closePanel(); ed.blur(); scr.classList.remove('typing'); return; }
       ed.focus();
       if (f === 'h3' || f === 'blockquote') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); document.execCommand('formatBlock', false, cur === f ? 'div' : f); }
+      else if (f === 'todo') document.execCommand('insertText', false, '☐ ');
+      else if (f === 'hr') document.execCommand('insertHorizontalRule');
+      else if (f === 'stamp') document.execCommand('insertText', false, new Date().toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' ');
       else document.execCommand(f, false, null);
       ed.dispatchEvent(new Event('input')); syncFmt(); }); });
     const closePanel = () => { panel.hidden = true; panel.innerHTML = ''; scr.classList.remove('panel-open'); $app.querySelectorAll('[data-tool][aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'false')); };
     const openPanel = (kind, btn) => { const was = btn.getAttribute('aria-expanded') === 'true'; closePanel(); if (was) return;
-      panel.innerHTML = kind === 'text' ? FMT_BTNS : STICKERS.map(m => `<button class="stk-btn" data-stk="${m}" aria-label="${moodBy(m).label} sticker"><img src="${face(m)}?v=${ASSET_V}" alt=""></button>`).join('');
-      panel.setAttribute('aria-label', kind === 'text' ? 'Text formatting' : 'Stickers'); panel.setAttribute('role', 'toolbar'); panel.hidden = false; scr.classList.add('panel-open'); btn.setAttribute('aria-expanded', 'true');
+      panel.innerHTML = kind === 'text' ? FMT_BTNS : kind === 'emoji' ? EMOJIS.map(m => `<button class="emo-btn" data-emo="${m}" aria-label="${m}">${m}</button>`).join('') : STICKERS.map(m => `<button class="stk-btn" data-stk="${m}" aria-label="${moodBy(m).label} sticker"><img src="${face(m)}?v=${ASSET_V}" alt=""></button>`).join('');
+      panel.setAttribute('aria-label', kind === 'text' ? 'Text formatting' : kind === 'emoji' ? 'Emoji' : 'Stickers');
+      panel.querySelectorAll('[data-emo]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => insert(b.dataset.emo)); }); panel.setAttribute('role', 'toolbar'); panel.hidden = false; scr.classList.add('panel-open'); btn.setAttribute('aria-expanded', 'true');
       if (kind === 'text') { wireFmt(panel); syncFmt(); }
       panel.querySelectorAll('[data-stk]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => insert(`<img class="stk" src="${face(b.dataset.stk)}" alt="Sticker">`)); }); };
-    wireFmt($app.querySelector('.ed-fmt'));
+    if (fmtBar) wireFmt(fmtBar);
     const pick = async inpEl => { const files = [...(inpEl.files || [])].slice(0, 4); inpEl.value = ''; for (const f of files) { try { insert(`<img class="ph" src="${await shrinkImage(f)}" alt="Photo">`); } catch (e) { toast('That photo couldn’t be added'); } } };
     const cam = $app.querySelector('#edCam'), pho = $app.querySelector('#edPhotos');
-    cam.addEventListener('change', () => pick(cam)); pho.addEventListener('change', () => pick(pho));
+    if (cam) { cam.addEventListener('change', () => pick(cam)); pho.addEventListener('change', () => pick(pho)); }
     $app.querySelectorAll('[data-tool]').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => { const t = b.dataset.tool; keepRange();
-      if (t === 'text' || t === 'sticker') return openPanel(t, b);
+      if (t === 'text' || t === 'sticker' || t === 'emoji') return openPanel(t, b);
       closePanel(); (t === 'camera' ? cam : pho).click(); }); });
-    if (scr.classList.contains('ed-lite')) scr.addEventListener('pointerdown', e => { if (!e.target.closest('#thought, .ed-fmt, .ed-panel, .foot, .tabs, .backbtn, button')) { ed.blur(); } });
     if (!matchMedia('(hover: none)').matches) setTimeout(() => { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }, 60);
   }
+  // tap anywhere on a writing screen: opens the keyboard; tap outside the text hides it again
+  const kbTarget = $app.querySelector('#thought, #rpEd, #savorEd, #friendIn, #qIn, #promptIn');
+  if (kbTarget) { const scrEl = kbTarget.closest('.screen');
+    let wasActive = false; scrEl.addEventListener('pointerdown', () => { wasActive = document.activeElement === kbTarget; }, true);
+    scrEl.addEventListener('click', e => { if (e.target.closest('button, a, input, .ed-fmt, .ed-panel, [role=toolbar], [role=dialog]')) return;
+      const active = wasActive || document.activeElement === kbTarget;
+      if (kbTarget.contains(e.target)) { if (!active) kbTarget.focus(); return; }
+      if (active) kbTarget.blur(); else { kbTarget.focus(); if (kbTarget.isContentEditable) { const r = document.createRange(); r.selectNodeContents(kbTarget); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } } }); }
   // reflection prompt + chat
   const pin = $app.querySelector('#promptIn'); if (pin) { pin.addEventListener('input', () => { CI.sentence = pin.value; }); if (!matchMedia('(hover: none)').matches) setTimeout(() => pin.focus(), 60); }
   const cf = $app.querySelector('#chatForm');
@@ -1915,8 +1994,15 @@ function bind(p) {
     if (!inp.disabled && !matchMedia('(hover: none)').matches) setTimeout(() => inp.focus(), 60);
     const here = current, later = (ms, fn) => setTimeout(() => { if (current === here) fn(); }, reduceMotion() ? Math.min(ms, 600) : ms);
     if (!CI.q1Shown) later(1300, () => { CI.q1Shown = true; render(); });
-    else if (CI.answers && CI.answers.notFit && !CI.chatDone) later(1500, () => { CI.chatDone = true; render(); later(2200, () => nextStep('chat')); });
-    cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (!v || current.params.typing || !CI.q1Shown || (CI.answers && CI.answers.notFit)) return; CI.answers = CI.answers || {};
+    else if (CI.answers && CI.answers.notFit && !CI.chatDone) later(1500, () => { CI.chatDone = true; render(); setTimeout(() => { if (current === here && !CI.chatLeft) { CI.chatLeft = true; nextStep('chat'); } }, 5000); });
+    const ch = $app.querySelector('.chat-char'), cap = ch && ch.querySelector('.cc-cap'); let settle = null;
+    const setChar = (st, txt) => { if (!ch) return; ch.dataset.state = st; ch.setAttribute('aria-label', 'unknot is ' + st); cap.textContent = txt; };
+    const idle = () => setChar('idle', 'listening');
+    if (ch && ch.dataset.state === 'speaking') settle = setTimeout(idle, 3200);
+    inp.addEventListener('input', () => { clearTimeout(settle); if (CI.chatDone) { inp.value = ''; inp.blur(); return premiumNudge(); } if (inp.value.trim()) setChar('typing', 'listening…'); else idle(); });
+    inp.addEventListener('focus', () => { if (ch && ch.dataset.state === 'idle') setChar('typing', 'listening…'); });
+    inp.addEventListener('blur', () => { if (ch && ch.dataset.state === 'typing') idle(); });
+    cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (CI.chatDone) { inp.blur(); return premiumNudge(); } if (!v || current.params.typing || !CI.q1Shown || (CI.answers && CI.answers.notFit)) return; CI.answers = CI.answers || {};
       if (!CI.answers.feelTrue) { CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
       else { CI.answers.notFit = v; current.params = {}; render(); } }); }
   if (current.name === 'rloading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'rloading') go('chat', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
@@ -1984,8 +2070,9 @@ function act(a, el) {
       if (!CI.thought.trim()) { toast('Write a few words first'); return; }
       if (CI.editId) { const e = S.entries.find(x => x.id === CI.editId); if (e) { e.thought = CI.thought.trim(); e.html = cleanHtml(CI.html || ''); e.mood = CI.mood; if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav !== undefined) e.fav = CI.fav; save(); } CI = null; toast('Changes saved'); return back(); }
       return nextStep('editor'); }
-    case 'promptNext': CI.sentence = ($app.querySelector('#promptIn').value || '').trim() || titleOf(CI.thought); return nextStep('prompt');
+    case 'promptNext': CI.sentence = (CI.sentence || '').trim() || titleOf(CI.thought); return nextStep('prompt');
     case 'finishReflect': return finishCheckIn();
+    case 'chatNext': if (CI) CI.chatLeft = true; return nextStep('chat');
     case 'jrView': current.params = { view: el.dataset.v }; return render();
     case 'jrSearch': current.params = { ...current.params, search: !current.params.search, q: '' }; render(); { const n = $app.querySelector('#jrQ'); if (n) n.focus(); } return;
     case 'jrMore': return toast('Long-press an entry for Edit, Favourite, Archive, Lock and Delete');
