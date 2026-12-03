@@ -17,7 +17,7 @@
     const off = async () => ({ ok: false, error: 'offline' });
     Object.assign(C, {
       init: () => C.ready, push: off, pull: off, backupNow: off, signUp: off, signIn: off, oauth: off,
-      sendResetCode: off, confirmReset: off, confirmSignup: off, resend: off, deleteAccount: off,
+      sendResetCode: off, confirmReset: off, confirmSignup: off, resend: off, deleteAccount: off, unlock: off, newRecoveryKey: off,
       signOut: async () => {}, signedIn: () => false,
     });
     return;
@@ -41,20 +41,93 @@
     return 'other';
   };
 
+  /* ---------- end-to-end encryption ----------
+   * Entry text never leaves the device in the clear. A random data key (DEK) encrypts it with AES-GCM.
+   * The DEK is stored in the cloud only wrapped: once with a key made from the password, once with a
+   * recovery key shown to the person. The server never sees the DEK, the password or the recovery key. */
+  const te = new TextEncoder(), td = new TextDecoder();
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const RK_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const newRecoveryKey = () => { let bits = '', out = ''; crypto.getRandomValues(new Uint8Array(20)).forEach((x) => { bits += x.toString(2).padStart(8, '0'); }); for (let i = 0; i < 160; i += 5) out += RK_ABC[parseInt(bits.slice(i, i + 5), 2)]; return out.match(/.{4}/g).join('-'); };
+  const cleanRK = (s) => (s || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  const kek = async (secret, salt) => { const base = await crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); };
+  const wrap = async (raw, secret) => { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await kek(secret, salt), raw)); return [salt, iv, ct].map(b64).join('.'); };
+  const unwrap = async (str, secret) => { const [salt, iv, ct] = str.split('.').map(unb64); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await kek(secret, salt), ct)); };
+  let dek = null;
+  const dekKey = (uid) => 'unknot.dek.' + uid;
+  const dekGet = (uid) => { try { return localStorage.getItem(dekKey(uid)); } catch (e) { return null; } };
+  const dekSet = (uid, v) => { try { v ? localStorage.setItem(dekKey(uid), v) : localStorage.removeItem(dekKey(uid)); } catch (e) {} };
+  const useDek = async (raw, uid) => { dek = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); dekSet(uid, b64(raw)); C.locked = false; };
+  const seal = async (u8) => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dek, u8)); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out; };
+  const open = async (u8) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.slice(0, 12) }, dek, u8.slice(12)));
+  const sealJson = async (o) => 'v1.' + b64(await seal(te.encode(JSON.stringify(o))));
+  const openJson = async (s) => JSON.parse(td.decode(await open(unb64(s.slice(3)))));
+
+  // Make sure this device holds the data key. Sets C.locked when only the recovery key can open it,
+  // and C.recovery (shown to the person once) when a brand new key was created.
+  const ensureKeys = async (password) => {
+    const uid = C.user.id; C.locked = false; dek = null;
+    const { data: row, error } = await sb.from('user_keys').select('*').eq('user_id', uid).maybeSingle();
+    if (error) throw error;
+    let raw = null; const local = dekGet(uid);
+    if (local) { try { raw = unb64(local); } catch (e) {} }
+    if (!row) {
+      raw = raw || crypto.getRandomValues(new Uint8Array(32));
+      const rk = newRecoveryKey();
+      const { error: e2 } = await sb.from('user_keys').insert({ user_id: uid, wrapped_rk: await wrap(raw, cleanRK(rk)), wrapped_pw: password ? await wrap(raw, password) : null });
+      if (e2) throw e2;
+      await useDek(raw, uid); C.recovery = rk; return;
+    }
+    if (!raw && password && row.wrapped_pw) { try { raw = await unwrap(row.wrapped_pw, password); } catch (e) {} }
+    if (!raw) { C.locked = true; return; }
+    await useDek(raw, uid);
+    if (password) { // keep the password copy of the key in step with the current password
+      let same = false;
+      if (row.wrapped_pw) { try { await unwrap(row.wrapped_pw, password); same = true; } catch (e) {} }
+      if (!same) await sb.from('user_keys').update({ wrapped_pw: await wrap(raw, password) }).eq('user_id', uid);
+    }
+  };
+  C.locked = false; C.recovery = null;
+  C.unlock = async (input) => {
+    if (!C.user) return { ok: false };
+    try {
+      const { data: row, error } = await sb.from('user_keys').select('*').eq('user_id', C.user.id).maybeSingle();
+      if (error) throw error;
+      if (!row) return { ok: false, error: 'other' };
+      let raw; try { raw = await unwrap(row.wrapped_rk, cleanRK(input)); } catch (e) { return { ok: false, error: 'bad_key' }; }
+      await useDek(raw, C.user.id);
+      return await C.pull();
+    } catch (err) { C.error = err; return { ok: false, error: nice(err) }; }
+  };
+  // a fresh recovery key (the old one stops working). Needs the key on this device.
+  C.newRecoveryKey = async () => {
+    if (!C.user || !dek) return { ok: false };
+    try {
+      const raw = unb64(dekGet(C.user.id)), rk = newRecoveryKey();
+      const { error } = await sb.from('user_keys').update({ wrapped_rk: await wrap(raw, cleanRK(rk)) }).eq('user_id', C.user.id);
+      if (error) throw error;
+      C.recovery = rk; return { ok: true };
+    } catch (err) { C.error = err; return { ok: false, error: nice(err) }; }
+  };
+
   /* ---------- row mapping ---------- */
-  const toRow = (e, uid) => ({
-    user_id: uid, id: String(e.id), at: e.at, mood: e.mood, thought: e.thought || '',
-    html: e.html || null, sentence: e.sentence || null, answers: e.answers || null, friend: e.friend || null,
-    light: e.light || null, after_shift: e.after || null, hidden: !!e.hidden, archived: !!e.archived, fav: !!e.fav,
+  const plainOf = (e) => ({ thought: e.thought || '', html: e.html || null, sentence: e.sentence || null, answers: e.answers || null, friend: e.friend || null, light: e.light || null, after: e.after || null });
+  const keyOf = (e) => hash({ at: e.at, mood: e.mood, hidden: !!e.hidden, archived: !!e.archived, fav: !!e.fav, ...plainOf(e) });
+  const toRow = async (e, uid) => ({
+    user_id: uid, id: String(e.id), at: e.at, mood: e.mood, hidden: !!e.hidden, archived: !!e.archived, fav: !!e.fav,
+    enc: await sealJson(plainOf(e)),
+    thought: '', html: null, sentence: null, answers: null, friend: null, light: null, after_shift: null, // plain columns stay empty
   });
-  const fromRow = (r) => {
-    const e = { id: r.id, at: r.at, mood: r.mood, thought: r.thought || '' };
-    if (r.html) e.html = r.html; if (r.sentence) e.sentence = r.sentence; if (r.answers) e.answers = r.answers;
-    if (r.friend) e.friend = r.friend; if (r.light) e.light = r.light; if (r.after_shift) e.after = r.after_shift;
+  const fromRow = (r, p) => {
+    const e = { id: r.id, at: r.at, mood: r.mood, thought: '' };
+    const src = p || { thought: r.thought, html: r.html, sentence: r.sentence, answers: r.answers, friend: r.friend, light: r.light, after: r.after_shift }; // p is null for old, unencrypted rows
+    e.thought = src.thought || '';
+    if (src.html) e.html = src.html; if (src.sentence) e.sentence = src.sentence; if (src.answers) e.answers = src.answers;
+    if (src.friend) e.friend = src.friend; if (src.light) e.light = src.light; if (src.after) e.after = src.after;
     if (r.hidden) e.hidden = true; if (r.archived) e.archived = true; if (r.fav) e.fav = true;
     return e;
   };
-  const rowKey = (r) => { const { user_id, ...rest } = r; return hash(rest); };
   const settingsOf = (S) => {
     const { photo, lastBackup, plan, since, ...rest } = S.st || {};
     return { settings: rest, reminders: S.rem || null, reminder: S.reminder || 'learn', reminder_on: S.reminderOn !== false };
@@ -66,20 +139,24 @@
   const blobToData = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
   async function pushPhoto(S) {
     const p = S.st && S.st.photo;
-    if (!p || !/^data:image\//.test(p) || p === last.photo) return;
-    const path = C.user.id + '/avatar.jpg';
-    const blob = await dataToBlob(p);
-    const { error } = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg' });
+    if (!dek || !p || !/^data:image\//.test(p) || p === last.photo) return;
+    const path = C.user.id + '/avatar.bin'; // encrypted bytes, not a readable image
+    const src = await dataToBlob(p);
+    const bytes = await seal(new Uint8Array(await src.arrayBuffer()));
+    const { error } = await sb.storage.from('avatars').upload(path, new Blob([bytes], { type: 'application/octet-stream' }), { upsert: true, contentType: 'application/octet-stream' });
     if (error) throw error;
     const { error: e2 } = await sb.from('profiles').update({ avatar_path: path }).eq('id', C.user.id);
     if (e2) throw e2;
+    try { await sb.storage.from('avatars').remove([C.user.id + '/avatar.jpg']); } catch (e) {} // old unencrypted copy
     last.photo = p;
   }
   async function pullPhoto(path, S) {
     if (!path) return;
     const { data, error } = await sb.storage.from('avatars').download(path);
     if (error || !data) return;
-    const d = await blobToData(data);
+    let blob = data;
+    if (/\.bin$/.test(path)) { if (!dek) return; try { blob = new Blob([await open(new Uint8Array(await data.arrayBuffer()))], { type: 'image/jpeg' }); } catch (e) { return; } }
+    const d = await blobToData(blob);
     S.st = S.st || {}; S.st.photo = d; last.photo = d;
   }
 
@@ -89,6 +166,7 @@
   C.push = async (force) => {
     if (!C.user || !H) return { ok: false };
     if (pushing) { dirty = true; return pushing; }
+    if (!dek && !C.locked) { try { await ensureKeys(null); } catch (e) {} } // the key setup failed earlier: try again
     pushing = (async () => {
       C.syncing = true; dirty = false;
       try {
@@ -97,14 +175,14 @@
         if (force || ph !== last.prof) { const { error } = await sb.from('profiles').update(prof).eq('id', uid); if (error) throw error; last.prof = ph; }
         const sett = { user_id: uid, ...settingsOf(S) }, sh = hash(sett);
         if (force || sh !== last.sett) { const { error } = await sb.from('user_settings').upsert(sett, { onConflict: 'user_id' }); if (error) throw error; last.sett = sh; }
-        const rows = (S.entries || []).filter((e) => !e.sample).map((e) => toRow(e, uid));
-        const now = new Set(rows.map((r) => r.id));
-        const changed = rows.filter((r) => force || last.entries.get(r.id) !== rowKey(r));
-        for (let i = 0; i < changed.length; i += 50) {
-          const chunk = changed.slice(i, i + 50);
-          const { error } = await sb.from('entries').upsert(chunk, { onConflict: 'user_id,id' });
+        const rows = (S.entries || []).filter((e) => !e.sample);
+        const now = new Set(rows.map((e) => String(e.id)));
+        const changed = dek ? rows.filter((e) => force || last.entries.get(String(e.id)) !== keyOf(e)) : []; // no key yet: nothing readable leaves the device
+        for (let i = 0; i < changed.length; i += 10) {
+          const chunk = changed.slice(i, i + 10), out = await Promise.all(chunk.map((e) => toRow(e, uid)));
+          const { error } = await sb.from('entries').upsert(out, { onConflict: 'user_id,id' });
           if (error) throw error;
-          chunk.forEach((r) => last.entries.set(r.id, rowKey(r)));
+          chunk.forEach((e) => last.entries.set(String(e.id), keyOf(e)));
         }
         const gone = [...last.entries.keys()].filter((id) => !now.has(id));
         if (gone.length) { const { error } = await sb.from('entries').delete().eq('user_id', uid).in('id', gone); if (error) throw error; gone.forEach((id) => last.entries.delete(id)); }
@@ -123,6 +201,7 @@
   /* ---------- pull (cloud -> local) ---------- */
   C.pull = async () => {
     if (!C.user || !H) return { ok: false };
+    if (C.locked) return { ok: false, error: 'locked' };
     try {
       if (pushing || dirty) await C.push();
       const uid = C.user.id;
@@ -133,10 +212,13 @@
       ]);
       if (p.error) throw p.error; if (s.error) throw s.error; if (e.error) throw e.error;
       const S = H.get();
-      const cloud = (e.data || []).map(fromRow), ids = new Set(cloud.map((x) => x.id));
+      const cloud = [], ids = new Set((e.data || []).map((r) => r.id)); let legacy = 0;
+      for (const r of e.data || []) {
+        if (r.enc) { if (!dek) continue; try { const x = fromRow(r, await openJson(r.enc)); cloud.push(x); last.entries.set(x.id, keyOf(x)); } catch (err) { /* not readable with this key */ } }
+        else { cloud.push(fromRow(r, null)); legacy++; } // old plain row: left out of last.entries so the next push encrypts it
+      }
       const localOnly = (S.entries || []).filter((x) => !x.sample && !ids.has(x.id) && !last.entries.has(x.id)); // never uploaded yet
       S.entries = [...cloud, ...localOnly];
-      cloud.forEach((x) => last.entries.set(x.id, rowKey(toRow(x, uid))));
       for (const id of [...last.entries.keys()]) if (!ids.has(id) && !localOnly.some((x) => x.id === id)) last.entries.delete(id);
       if (p.data) {
         S.name = p.data.name || S.name || ''; S.email = p.data.email || S.email || C.user.email || '';
@@ -153,7 +235,7 @@
       S.onboarded = true; // a signed-in person has finished onboarding
       last.prof = hash(profileOf(S)); last.sett = hash({ user_id: uid, ...settingsOf(S) });
       H.persist();
-      if (localOnly.length) C.schedulePush();
+      if (localOnly.length || legacy) C.schedulePush();
       return { ok: true };
     } catch (err) { C.error = err; return { ok: false, error: nice(err) }; }
   };
@@ -161,11 +243,12 @@
   /* ---------- auth ---------- */
   let manual = false; // a log out the person asked for (not one forced by an expired session)
   const setUser = (u) => { C.user = u || null; };
-  const adopt = async (session) => {
+  const adopt = async (session, password) => {
     setUser(session && session.user);
     if (!C.user) return;
     const S = H.get();
     S.entries = (S.entries || []).filter((e) => !e.sample); // demo data never goes to a real account
+    try { await ensureKeys(password); } catch (e) { C.error = e; }
     await C.pull();
   };
   C.signUp = async ({ email, password, name }) => {
@@ -176,13 +259,14 @@
     setUser(data.session.user);
     const S = H.get(); S.entries = (S.entries || []).filter((e) => !e.sample);
     S.onboarded = true; H.persist();
+    try { await ensureKeys(password); } catch (e) { C.error = e; }
     await C.push(true);
     return { ok: true };
   };
   C.signIn = async ({ email, password }) => {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return { ok: false, error: nice(error) };
-    await adopt(data.session);
+    await adopt(data.session, password);
     return { ok: true };
   };
   C.oauth = async (provider) => {
@@ -199,30 +283,35 @@
     if (error) return { ok: false, error: nice(error) };
     const { error: e2 } = await sb.auth.updateUser({ password });
     if (e2) return { ok: false, error: nice(e2) };
-    await adopt(data.session);
+    await adopt(data.session, password);
     return { ok: true };
   };
   C.resend = async (email, kind) => {
     const { error } = kind === 'signup' ? await sb.auth.resend({ type: 'signup', email }) : await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     return error ? { ok: false, error: nice(error) } : { ok: true };
   };
-  C.confirmSignup = async ({ email, code }) => {
+  C.confirmSignup = async ({ email, code, password }) => {
     const { data, error } = await sb.auth.verifyOtp({ email, token: code, type: 'signup' });
     if (error) return { ok: false, error: nice(error) };
-    await adopt(data.session); await C.push(true);
+    await adopt(data.session, password); await C.push(true);
     return { ok: true };
   };
   C.signOut = async () => {
     try { await C.push(); } catch (e) {}
+    const uid = C.user && C.user.id; // read before signOut: its event clears C.user
     manual = true; try { await sb.auth.signOut(); } finally { setTimeout(() => { manual = false; }, 500); }
+    if (uid) dekSet(uid, null);
+    dek = null; C.locked = false; C.recovery = null;
     setUser(null); last.prof = ''; last.sett = ''; last.photo = ''; last.entries = new Map();
   };
   C.deleteAccount = async () => {
     if (!C.user) return { ok: false };
-    try { await sb.storage.from('avatars').remove([C.user.id + '/avatar.jpg']); } catch (e) {}
+    try { await sb.storage.from('avatars').remove([C.user.id + '/avatar.jpg', C.user.id + '/avatar.bin']); } catch (e) {}
     const { error } = await sb.rpc('delete_my_account');
     if (error) return { ok: false, error: nice(error) };
+    const uid = C.user.id;
     manual = true; try { await sb.auth.signOut(); } catch (e) {} setTimeout(() => { manual = false; }, 500);
+    dekSet(uid, null); dek = null; C.locked = false; C.recovery = null;
     setUser(null); last.entries = new Map();
     return { ok: true };
   };

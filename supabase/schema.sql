@@ -58,12 +58,28 @@ create table if not exists public.user_settings (
   updated_at  timestamptz not null default now()
 );
 
+-- ---------- end-to-end encryption ----------
+-- Entry text is encrypted in the browser and stored in entries.enc; the plain columns above stay empty.
+alter table public.entries add column if not exists enc text check (enc is null or char_length(enc) <= 8000000);
+
+-- each person's data key, only ever stored wrapped (encrypted). The server never sees the key.
+create table if not exists public.user_keys (
+  user_id     uuid primary key references auth.users(id) on delete cascade,
+  wrapped_pw  text,                       -- wrapped with a key made from the password (null for Google sign-in)
+  wrapped_rk  text not null,              -- wrapped with the recovery key shown once to the person
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
 -- ---------- updated_at triggers ----------
 drop trigger if exists profiles_updated on public.profiles;
 create trigger profiles_updated before update on public.profiles
   for each row execute function public.set_updated_at();
 drop trigger if exists entries_updated on public.entries;
 create trigger entries_updated before update on public.entries
+  for each row execute function public.set_updated_at();
+drop trigger if exists user_keys_updated on public.user_keys;
+create trigger user_keys_updated before update on public.user_keys
   for each row execute function public.set_updated_at();
 drop trigger if exists settings_updated on public.user_settings;
 create trigger settings_updated before update on public.user_settings
@@ -133,6 +149,15 @@ create policy "settings: insert own" on public.user_settings for insert to authe
 create policy "settings: update own" on public.user_settings for update to authenticated using  ((select auth.uid()) = user_id)
                                                                               with check ((select auth.uid()) = user_id);
 
+alter table public.user_keys enable row level security;
+drop policy if exists "keys: read own" on public.user_keys;
+drop policy if exists "keys: insert own" on public.user_keys;
+drop policy if exists "keys: update own" on public.user_keys;
+create policy "keys: read own"   on public.user_keys for select to authenticated using  ((select auth.uid()) = user_id);
+create policy "keys: insert own" on public.user_keys for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "keys: update own" on public.user_keys for update to authenticated using  ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
 -- ---------- delete my account (Settings > Delete account) ----------
 create or replace function public.delete_my_account()
 returns void language plpgsql security definer set search_path = '' as $$
@@ -146,13 +171,14 @@ grant usage on schema public to anon, authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.entries to authenticated;
 grant select, insert, update on public.user_settings to authenticated;
+grant select, insert, update on public.user_keys to authenticated;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
 -- ---------- private bucket for profile photos ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avatars', 'avatars', false, 2097152, array['image/jpeg','image/png','image/webp'])
+values ('avatars', 'avatars', false, 2097152, array['image/jpeg','image/png','image/webp','application/octet-stream'])  -- photos are stored encrypted, as opaque bytes
 on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "avatars: read own"   on storage.objects;

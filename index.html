@@ -309,6 +309,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .otp { display: flex; justify-content: center; gap: 14px; margin-top: 70px; }
 .otp input { width: 40px; height: 40px; border-radius: 6px; border: 1px solid #2b2b2b; background: #1d1d1d; color: #fff; text-align: center; font: 600 18px var(--font-head); outline: none; letter-spacing: 0; }
 .otp input:focus { border-color: #fff; }
+.rk-box { margin-top: 36px; padding: 22px 16px; border-radius: 14px; background: #1d1d1d; border: 1px solid #2b2b2b; text-align: center; font: 600 18px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; color: #fdd319; user-select: all; }
+.rk-note { margin: 18px 0 0; font: 400 13px/1.55 var(--font-body); color: #8d8d8d; }
+.rk-in { width: 100%; text-transform: uppercase; letter-spacing: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .resend { text-align: center; margin-top: 40px; font: 500 16px var(--font-body); color: #bbb7b9; letter-spacing: 1px; }
 .resend button { color: #7ce4ea; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .nonet { text-align: center; padding-top: 220px; }
@@ -914,6 +917,8 @@ function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood
 const stepOf = n => CI && CI.ob ? { step: OB_STEPS.indexOf(n) + 1, total: 7 } : { step: flowSteps().indexOf(n), total: flowSteps().length - 1 };
 const AUTH = { email: '', pass: null, mode: 'reset', busy: false }; // kept in memory only, never stored
 const AUTH_MSG = { exists: 'That email already has an account. Try logging in.', weak: 'Choose a stronger password (at least 6 characters).', rate: 'Too many tries. Wait a minute and try again.', offline: 'No connection. Check your internet and try again.', bad_code: 'That code didn’t work. Check it or ask for a new one.', bad_credentials: 'Email or password is incorrect.', other: 'Something went wrong. Please try again.' };
+// after signing in: first the recovery key (new key made) or the unlock screen (key missing on this device), then on to `next`
+function afterAuth(next) { if (CL.locked) return go('unlock', {}, { reset: true }); if (CL.recovery) return go('recovery', {}, { reset: true }); return next(); }
 function setBusy(el, on) { if (!el) return; el.disabled = !!on; el.setAttribute('aria-busy', on ? 'true' : 'false'); el.style.opacity = on ? '.7' : ''; }
 const REM_DEFAULT = () => ({ on: true, smart: true, hour: 9, min: 0, pm: false, days: [0, 1, 2, 3, 4, 5, 6], style: 'soft' });
 const edDate = () => { const d = new Date(); return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' }).toLowerCase()} ${d.getFullYear()}`; };
@@ -1107,6 +1112,27 @@ const V = {
       <div class="otp" role="group" aria-label="6 digit code">${[0, 1, 2, 3, 4, 5].map(k => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${k + 1}" data-otp="${k}" placeholder="_">`).join('')}</div>
       <p class="resend">Didn't get it? <button data-act="resend">Resend code</button></p>
       <button class="btn" style="margin-top:80px" data-act="verifyNow">Verify Now</button>
+    </div>
+  </div>`,
+
+  recovery: () => `<div class="screen auth">
+    <div class="body" style="padding-top:70px">
+      <h1 class="h1">Save your recovery key</h1>
+      <p class="lead">Your entries are encrypted on this device before they sync, so no one else can read them, not even us.</p>
+      <div class="rk-box" id="rkBox" aria-label="Your recovery key">${esc(CL.recovery || '').replace(/^((?:[^-]+-){3}[^-]+)-/, '$1<br>')}</div>
+      <p class="rk-note">If you log in on a new device and your password doesn’t open your journal, this key will. We can’t recover it for you, so keep it somewhere safe, like a password manager.</p>
+      <button class="btn ghost" style="margin-top:28px" data-act="copyRk">Copy key</button>
+      <button class="btn" style="margin-top:12px" data-act="rkDone">I’ve saved it</button>
+    </div>
+  </div>`,
+
+  unlock: () => `<div class="screen auth">
+    <div class="body" style="padding-top:70px">
+      <h1 class="h1">Unlock your journal</h1>
+      <p class="lead">Your entries are encrypted. Enter your recovery key to open them on this device.</p>
+      <div class="fgroup" style="margin-top:36px"><label class="flabel" for="rkIn">Recovery key</label><div class="frow"><input id="rkIn" class="rk-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></div></div>
+      <button class="btn" style="margin-top:34px" data-act="unlockNow">Unlock</button>
+      <div class="auth-foot" style="margin-top:22px">Not you?<button data-act="logout">Log out</button></div>
     </div>
   </div>`,
 
@@ -1640,8 +1666,8 @@ const V = {
       <div class="st-sec">Auto backup</div>
       <div class="st-card">${stTog('autoBackup', 'Backup automatically', '')}<div class="st-block"><span class="lbl">Backup frequency</span>${stSeg('freq', [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']])}</div>${stRow('data-act="stSync"', 'Backup now', 'Wi-Fi only')}</div>
       <div class="st-sec">Manage Backup data</div>
-      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${CL.user ? stRow('data-act="stRestoreCloud"', 'Restore from backup', 'Pull your journals from your account') : stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
-      <p class="st-note">${CL.user ? 'Your journal is backed up to your account and syncs between your devices.' : CL.on ? 'Log in to back up your journal and use it on other devices.' : 'In this preview, your journal is saved in this browser only.'}</p>
+      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${CL.user ? stRow('data-act="stRestoreCloud"', 'Restore from backup', 'Pull your journals from your account') + (CL.locked ? '' : stRow('data-act="newRecovery"', 'New recovery key', 'The old key stops working', CHEV)) : stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
+      <p class="st-note">${CL.user ? 'Your journal is encrypted on this device, then backed up to your account and synced between your devices. Only you hold the key.' : CL.on ? 'Log in to back up your journal and use it on other devices.' : 'In this preview, your journal is saved in this browser only.'}</p>
     </div>
   </div>`; },
 };
@@ -1910,7 +1936,7 @@ function bind(p) {
 function act(a, el) {
   switch (a) {
     case 'back': return back();
-    case 'splashNext': if (current.name !== 'splash') return; return CL.ready.then(() => { if (current.name === 'splash') go(S.onboarded ? 'home' : 'makespace', {}, { reset: true }); });
+    case 'splashNext': if (current.name !== 'splash') return; return CL.ready.then(() => { if (current.name !== 'splash') return; if (CL.user && (CL.locked || CL.recovery)) return afterAuth(() => {}); go(S.onboarded ? 'home' : 'makespace', {}, { reset: true }); });
     case 'openEditor': return startCheckIn(HOME.mood, true);
     case 'edBack': if (CI && CI.editId) { CI = null; return back(); } return go('home', {}, { reset: true, anim: 'dissolve' });
     case 'edSave': {
@@ -1948,7 +1974,7 @@ function act(a, el) {
     case 'onbNext': return go('onboarding', { i: (current.params.i || 0) + 1 });
     case 'onbSkip': dropSamples(); return go('privacy');
     case 'toIntent': CI = { ob: true, mood: null, thought: '', answers: {}, friend: '', light: '', after: null }; return go('intentions', {}, { anim: 'fade-slow' });
-    case 'privacyNote': return toast('Your entries stay on this device. Nobody else can read them.');
+    case 'privacyNote': return toast(CL.user ? 'Your entries are encrypted on your device before they sync. Only you hold the key.' : 'Your entries stay on this device. Nobody else can read them.');
     case 'intentNext': return nextStep('intentions');
     case 'obSkip': { const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; dropSamples(); return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
     case 'remindNext': S.reminderOn = S.reminder !== 'none'; save(); return go('name');
@@ -1972,7 +1998,7 @@ function act(a, el) {
         CL.signIn({ email: em, password: pw }).then((r) => { AUTH.busy = false; setBusy(el, false);
           if (!r.ok) { if (r.error !== 'bad_credentials') toast(AUTH_MSG[r.error] || AUTH_MSG.other); current.params = { state: 'bad' }; return render(); }
           current.params = { state: 'ok' }; render();
-          setTimeout(() => { if (current.name === 'login') { HOME.mood = null; save(); go('home', {}, { reset: true }); } }, 700); });
+          setTimeout(() => { if (current.name === 'login') { HOME.mood = null; save(); afterAuth(() => go('home', {}, { reset: true })); } }, 700); });
         return; }
       const good = AUTH.pass ? pw === AUTH.pass : pw.length >= 6;
       current.params = { state: good ? 'ok' : 'bad' }; render();
@@ -1995,10 +2021,10 @@ function act(a, el) {
     case 'verifyNow': { const code = [...$app.querySelectorAll('[data-otp]')].map(i => i.value).join(''); if (code.length < 6) { toast('Enter all 6 digits'); return; }
       if (!CL.on) { toast('Password updated'); return act('finishOnb'); }
       if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
-      const job = AUTH.mode === 'signup' ? CL.confirmSignup({ email: AUTH.email, code }) : CL.confirmReset({ email: AUTH.email, code, password: AUTH.pass });
+      const job = AUTH.mode === 'signup' ? CL.confirmSignup({ email: AUTH.email, code, password: AUTH.pass }) : CL.confirmReset({ email: AUTH.email, code, password: AUTH.pass });
       job.then((r) => { AUTH.busy = false; setBusy(el, false);
         if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other);
-        toast(AUTH.mode === 'signup' ? 'You’re in. Welcome to Unknot' : 'Password updated'); HOME.mood = null; AUTH.pass = null; save(); go('home', {}, { reset: true }); });
+        toast(AUTH.mode === 'signup' ? 'You’re in. Welcome to Unknot' : 'Password updated'); HOME.mood = null; AUTH.pass = null; save(); afterAuth(() => go('home', {}, { reset: true })); });
       return; }
     case 'stGo': return go(el.dataset.to);
     case 'stInfo': return toast(el.dataset.msg);
@@ -2054,7 +2080,7 @@ function act(a, el) {
     case 'toName': return go('name', {}, { anim: 'fade-slow' });
     case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('signup'); }
     case 'toRemind': return go('remind');
-    case 'finishOnb': S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return go('home', {}, { reset: true });
+    case 'finishOnb': S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => go('home', {}, { reset: true }));
     case 'moodNext': return nextStep('mood');
     case 'tabText': current.params = {}; return render();
     case 'tabVoice': current.params = { voice: true }; return render();
@@ -2075,6 +2101,12 @@ function act(a, el) {
       return; }
     case 'toggleRem': S.reminderOn = !(S.reminderOn && S.reminder !== 'none'); if (S.reminderOn && S.reminder === 'none') S.reminder = 'learn'; save(); return render();
     case 'clearSamples': { const n = S.entries.filter(e => e.sample).length; if (!n) return toast('No sample entries left'); S.entries = S.entries.filter(e => !e.sample); save(); render(); return toast(`Removed ${n} sample entries`); }
+    case 'copyRk': { const k = CL.recovery || ''; const done = () => toast('Recovery key copied'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(k).then(done, () => toast('Press and hold the key to copy it')); else toast('Press and hold the key to copy it'); return; }
+    case 'rkDone': CL.recovery = null; return go('home', {}, { reset: true });
+    case 'unlockNow': { const v = $app.querySelector('#rkIn').value.trim(); if (v.replace(/[^A-Za-z2-7]/g, '').length < 32) return toast('That key looks too short. It has 32 letters and numbers.');
+      if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
+      CL.unlock(v).then((r) => { AUTH.busy = false; setBusy(el, false); if (!r.ok) return toast(r.error === 'bad_key' ? 'That recovery key didn’t work. Check it and try again.' : (AUTH_MSG[r.error] || AUTH_MSG.other)); S.onboarded = true; save(); toast('Journal unlocked'); go('home', {}, { reset: true }); }); return; }
+    case 'newRecovery': { setBusy(el, true); CL.newRecoveryKey().then((r) => { setBusy(el, false); if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other); go('recovery'); }); return; }
     case 'logout': { setBusy(el, true); CL.signOut().then(() => { HOME.mood = null; CI = null; S = fresh(); ensureSettings(); persistQuiet(); go('splash', {}, { reset: true }); }); return; }
     case 'askReset': { const signed = !!CL.user;
       const d = sheet(`<h2 class="h3">Start over?</h2><p class="small" style="font-size:14px;margin-top:6px">${signed ? 'This signs you out and clears this device. Your journal stays safe in your account.' : 'This clears your entries and name from this browser.'}</p><div class="row"><button class="btn" data-x="keep">Cancel</button><button class="btn danger" data-x="reset">Start over</button></div>${signed ? '<button class="btn danger" data-x="delacct" style="margin-top:10px">Delete account and cloud data</button>' : ''}`);
