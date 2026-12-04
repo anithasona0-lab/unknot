@@ -224,8 +224,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 /* voice (Figma 07 Voice Entry — Recording) */
 .voice { text-align: center; padding-top: 50px; }
 .voice-text .vph { color: #6d6d6d; }
-.voice-text { font: 400 16px/1.6 var(--font-body); color: #6d6d6d; margin: 0; letter-spacing: 1px; }
-.voice-text b { display: block; font-weight: 500; color: #fff; }
+.voice-text { font: 400 16px/1.6 var(--font-body); color: #e6e6e6; margin: 0; letter-spacing: 1px; max-height: 38vh; overflow-y: auto; cursor: pointer; }
+.voice-text b { display: inline; font-weight: 400; color: #8d8d8d; }
 .voice-dots { display: flex; justify-content: center; gap: 5px; margin: 26px 0 30px; }
 .voice-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: vdot 1s ease-in-out infinite; }
 .voice-dots i:nth-child(2) { animation-delay: .1s; } .voice-dots i:nth-child(3) { animation-delay: .2s; } .voice-dots i:nth-child(4) { animation-delay: .3s; } .voice-dots i:nth-child(5) { animation-delay: .4s; }
@@ -1986,21 +1986,31 @@ function startMotion() {
   // voice entry: live speech-to-text, nothing is recorded or uploaded
   const vbox = $app.querySelector('#voice');
   if (vbox) { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const txt = vbox.querySelector('#vText'), note = vbox.querySelector('#vNote'), st = vbox.querySelector('#vState');
-    let fin = '', interim = '', rec = null, paused = false, dead = false;
-    const paint = () => { const t = (fin + interim).trim(); txt.innerHTML = t ? `${esc(fin)}<b>${esc(interim)}</b>` : '<span class="vph">Listening… just start speaking.</span>'; };
-    const text = () => (fin + interim).trim();
+    // base = text from earlier recogniser sessions; sess/interim = the live session. The live text is rebuilt from the whole result list every
+    // time, because Android Chrome re-sends earlier phrases and only reliably finalises one phrase per session.
+    let base = '', sess = '', interim = '', rec = null, paused = false, dead = false, started = false, restarts = 0;
+    const android = /Android/i.test(navigator.userAgent);
+    const join = (...p) => p.map(x => (x || '').trim()).filter(Boolean).join(' ');
+    const all = () => join(base, sess, interim);
+    const paint = () => { const t = all(); txt.innerHTML = t ? `${esc(join(base, sess))} <b>${esc(interim)}</b>` : '<span class="vph">Listening… just start speaking.</span>'; txt.scrollTop = txt.scrollHeight; };
+    const text = () => all();
     const stopRec = () => { dead = true; try { rec && rec.stop(); } catch (e) {} };
+    const begin = () => { if (dead || paused || !rec) return; try { rec.start(); } catch (e) { if (!/already started/i.test(e.message || '')) note.textContent = 'Couldn’t start the microphone (' + (e.name || e.message) + '). Tap the text area to try again.'; } };
     voiceCtl = { kill: stopRec, text,
-      toggle: () => { paused = !paused; vbox.classList.toggle('paused', paused); st.textContent = paused ? 'Paused' : 'Recording'; if (!rec) return; if (paused) { try { rec.stop(); } catch (e) {} } else { try { rec.start(); } catch (e) {} } } };
-    if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser. Switch to Text and use your keyboard’s microphone key instead.'; st.textContent = 'Unavailable'; }
-    else { rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
-      rec.onresult = e => { interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t.trim() + ' '; else interim += t; } paint(); };
+      toggle: () => { paused = !paused; vbox.classList.toggle('paused', paused); st.textContent = paused ? 'Paused' : 'Recording'; if (!rec) return; if (paused) { try { rec.stop(); } catch (e) {} } else begin(); } };
+    if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser (in-app browsers and some iPhone browsers can’t do it). Open the site in Chrome or Safari, or tap Text and use your keyboard’s microphone key.'; st.textContent = 'Unavailable'; }
+    else { rec = new SR(); rec.continuous = !android; rec.interimResults = true; rec.maxAlternatives = 1; rec.lang = navigator.language || 'en-US';
+      rec.onstart = () => { started = true; st.textContent = paused ? 'Paused' : 'Listening'; };
+      rec.onresult = e => { let f = '', i2 = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) f += ' ' + r[0].transcript; else i2 += ' ' + r[0].transcript; } sess = f.trim(); interim = i2.trim(); note.textContent = ''; paint(); };
       rec.onaudiostart = () => { st.textContent = paused ? 'Paused' : 'Listening'; note.textContent = ''; };
       rec.onspeechstart = () => { st.textContent = 'Hearing you'; };
       rec.onspeechend = () => { if (!paused) st.textContent = 'Listening'; };
-      rec.onend = () => { if (!dead && !paused) setTimeout(() => { try { rec.start(); } catch (e) {} }, 150); };
-      rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dead = true; st.textContent = 'Mic blocked'; note.textContent = 'Microphone access is off. Allow it for this site in your browser settings, then try again.'; } else if (e.error === 'no-speech') { note.textContent = 'I can’t hear anything yet. Try speaking a little closer.'; } else if (e.error === 'audio-capture') { dead = true; st.textContent = 'No mic'; note.textContent = 'No microphone was found on this device.'; } else if (e.error === 'network') { dead = true; st.textContent = 'Offline'; note.textContent = 'The speech service can’t be reached. Check your connection and try again.'; } else if (e.error !== 'aborted') { note.textContent = 'Voice typing stopped (' + e.error + '). Tap Text and use your keyboard’s mic key instead.'; } };
-      try { rec.start(); } catch (e) {} } }
+      rec.onend = () => { base = join(base, sess, interim); sess = ''; interim = ''; paint(); // keep what was heard, then listen again for the next phrase
+        if (!dead && !paused) setTimeout(begin, android ? 350 : 150); };
+      rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dead = true; st.textContent = 'Mic blocked'; note.textContent = 'Microphone access is off. In Chrome tap the lock icon in the address bar → Permissions → Microphone → Allow, then reload.'; } else if (e.error === 'no-speech') { note.textContent = 'I can’t hear anything yet. Try speaking a little closer.'; } else if (e.error === 'audio-capture') { dead = true; st.textContent = 'No mic'; note.textContent = 'No microphone was found, or another app is using it.'; } else if (e.error === 'network') { dead = true; st.textContent = 'Offline'; note.textContent = 'The speech service can’t be reached. Check your connection and try again.'; } else if (e.error !== 'aborted') { note.textContent = 'Voice typing stopped (' + e.error + '). Tap Text and use your keyboard’s mic key instead.'; } };
+      txt.addEventListener('click', () => { if (!started || dead) { dead = false; begin(); } });
+      begin();
+      setTimeout(() => { if (!started && !dead && !note.textContent) note.textContent = 'The microphone hasn’t started. Tap here to start it, and allow microphone access if asked.'; }, 3000); } }
   const vt = $app.querySelector('#vt');
   if (vt) { let sec = 0; motionTimers.push(setInterval(() => { if ($app.querySelector('#voice.paused')) return; sec++; vt.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }, 1000)); }
   // Thought prompt: One thought -> Write -> Reflect -> Understand, 400ms hold + 300ms ease-in
