@@ -1069,7 +1069,7 @@ function go(name, params = {}, { replace = false, reset = false, anim = null } =
   go.at = Date.now();
   if (reset) stack = []; else if (current && !replace) stack.push(current);
   current = { name, params, anim };
-  if (window.track) track('screen_viewed', { screen: name });
+  if (window.track) { track('screen_viewed', { screen: name }); trackPage(name); }
   render();
 }
 function back() { if (stack.length) { current = stack.pop(); current.anim = null; render(); } }
