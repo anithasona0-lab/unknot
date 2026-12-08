@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="supabase-config.js"></script>
 <script src="cloud.js"></script>
+<script src="analytics.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1068,6 +1069,7 @@ function go(name, params = {}, { replace = false, reset = false, anim = null } =
   go.at = Date.now();
   if (reset) stack = []; else if (current && !replace) stack.push(current);
   current = { name, params, anim };
+  if (window.track) track('screen_viewed', { screen: name });
   render();
 }
 function back() { if (stack.length) { current = stack.pop(); current.anim = null; render(); } }
@@ -1126,6 +1128,7 @@ function finishCheckIn() {
   if (CI.ob) { e.friend = CI.friend.trim(); } else if (moodBy(CI.mood).light) e.light = CI.light.trim(); else { e.answers = { feelTrue: (CI.answers.feelTrue || '').trim(), notFit: (CI.answers.notFit || '').trim() }; e.friend = CI.friend.trim(); }
   if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav) e.fav = true;
   S.entries.push(e); save(); CI.saved = e.id;
+  if (window.track) track('entry_saved', { mood: e.mood, onboarding: !!CI.ob, voice: !!CI.voiced, has_formatting: !!e.html });
   if (!CI.ob && !moodBy(CI.mood).light) { CI = null; go('home', {}, { reset: true }); return toast('Saved to your journal'); }
   go('loading', {}, { replace: true });
 }
@@ -2319,7 +2322,7 @@ function act(a, el) {
       CL.signUp({ email: em, password: pw, name: S.name }).then((r) => { AUTH.busy = false; setBusy(el, false);
         if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other);
         if (r.needsConfirm) { AUTH.mode = 'signup'; save(); return go('verify'); }
-        toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); });
+        if (window.track) track('signup_completed'); toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); });
       return; }
     case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em; AUTH.failedPw = pw;
       if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Enter the email you signed up with'); return; }
@@ -2327,7 +2330,7 @@ function act(a, el) {
         if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
         CL.signIn({ email: em, password: pw }).then((r) => { AUTH.busy = false; setBusy(el, false);
           if (!r.ok) { if (r.error !== 'bad_credentials') toast(AUTH_MSG[r.error] || AUTH_MSG.other); current.params = { state: 'bad' }; return render(); }
-          current.params = { state: 'ok' }; render();
+          if (window.track) track('login_completed'); current.params = { state: 'ok' }; render();
           setTimeout(() => { if (current.name === 'login') { HOME.mood = null; save(); afterAuth(() => go('home', {}, { reset: true })); } }, 700); });
         return; }
       const good = AUTH.pass ? pw === AUTH.pass : pw.length >= 6;
