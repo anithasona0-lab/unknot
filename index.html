@@ -1271,7 +1271,7 @@ const V = {
       <div class="fgroup"><label class="flabel" for="suPass">Password</label><div class="frow ${err === 'pass' ? 'bad' : ''}" id="suPassRow"><input id="suPass" type="password" autocomplete="new-password" placeholder="Enter your password"><button class="ic" data-act="peek" data-for="suPass" aria-label="Show password">${EYE}</button></div><div id="suPassMsg">${err === 'pass' ? '<div class="fmsg bad"><i></i>Password must be at least 6 characters.</div>' : ''}</div></div>
       <button class="btn" style="margin-top:34px" data-act="doSignup">Sign Up</button>
       <div class="or">or</div>
-      <div class="social"><button data-act="social">${GOOGLE} Continue with Google</button><button data-act="social">${APPLE} Continue with Apple</button></div>
+      <div class="social"><button data-act="social">${GOOGLE} Continue with Google</button></div>
       <div class="auth-foot">Already have an account?<button data-act="toLogin">Log in</button></div>
     </div>
   </div>`,
@@ -1286,7 +1286,7 @@ const V = {
       <div class="frow-meta"><button class="chk" role="checkbox" aria-checked="${!!AUTH.remember}" data-act="remember"><span class="box"></span>Remember me</button><button class="muted-link" data-act="toForgot">Forgot password?</button></div>
       <button class="btn" style="margin-top:30px" data-act="doLogin">Login</button>
       <div class="or">or</div>
-      <div class="social"><button data-act="social">${GOOGLE} Continue with Google</button><button data-act="social">${APPLE} Continue with Apple</button></div>
+      <div class="social"><button data-act="social">${GOOGLE} Continue with Google</button></div>
       <div class="auth-foot" style="color:#5b5b59">Don't have an account?<button data-act="toSignup">Sign up</button></div>
     </div>
   </div>`; },
