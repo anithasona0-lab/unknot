@@ -955,6 +955,16 @@ const MOODS = [
   { id: 'angry',       label: 'Angry',       chip: 'Anger',        long: "I'm angry",       feel: "You're feeling angry.",              color: '#fe5800', light: false, score: 1 },
 ];
 const moodBy = id => MOODS.find(m => m.id === id) || MOODS[2];
+// wording for the friend step follows the mood picked (and so the kind of thing written)
+const FRIEND_COPY = {
+  excited: { ask: 'How would you share this joy<br>with a friend who was there?', h: 'What would you tell a friend?', ph: 'I would tell them how amazing it felt when…' },
+  happy: { ask: 'How would you tell a friend<br>about this good feeling?', h: 'What would you tell a friend?', ph: 'I would tell them what made me smile today…' },
+  unsure: { ask: 'What would you say to a friend<br>feeling unsure like this?', h: 'What would you tell a friend?', ph: 'I would tell them it’s okay not to have it all figured out…' },
+  sad: { ask: 'What would you say to a friend<br>feeling this sad?', h: 'What would you tell a friend?', ph: 'I would tell them that feeling low doesn’t mean…' },
+  overwhelmed: { ask: 'What would you say to a friend<br>who felt this overwhelmed?', h: 'What would you tell a friend?', ph: 'I would tell them that it’s okay to take one step at a time…' },
+  angry: { ask: 'What would you say to a friend<br>who felt this angry?', h: 'What would you tell a friend?', ph: 'I would tell them that their anger makes sense, and…' },
+};
+const friendCopy = () => FRIEND_COPY[CI && CI.mood] || FRIEND_COPY.unsure;
 const face = id => `${A}face-${id}.svg`;
 const SHIFT = [ // heavier -> lighter (mood after sharing, Figma "Mood Change Selector")
   { label: 'Much heavier', mood: 'sad', line: 'That is okay. Some days, writing stirs things up.' },
@@ -1459,17 +1469,17 @@ const V = {
     <h1 class="h1 pe-h">Let's look at it differently.</h1>
     <p class="pe-hint"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.6L20 15.5M20 20v-4.5h-4.5"/></svg>Same thought, new angle</p>
     <div class="persp"><div class="pe-label">The thought you wrote</div><p class="quote">“${esc(CI.thought.trim())}”</p></div>
-    <p class="pe-ask">How would you respond if a friend<br>shared this exact feeling with you?</p>
+    <p class="pe-ask">${friendCopy().ask}</p>
     <button class="btn pe-btn" data-act="perspNext">Think differently? Share</button>
   </div></div>`; },
 
   friend: ({ voice }) => { const s = stepOf('friend'); return `<div class="screen">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
-      <h1 class="h1">What would you tell a friend?</h1>
+      <h1 class="h1">${friendCopy().h}</h1>
       <div class="tabs-wrap"><div class="tabs sm" role="tablist"><button role="tab" aria-selected="${!voice}" data-act="tabText">Text</button><button role="tab" aria-selected="${!!voice}" data-act="tabVoice">Voice</button></div></div>
       ${voice ? VOICE_UI
-      : `<label for="friendIn" style="position:absolute;left:-9999px">What you would say</label><textarea id="friendIn" class="write fr-in" placeholder="I would tell them that one hard moment doesn’t mean…">${esc(CI.friend)}</textarea>`}
+      : `<label for="friendIn" style="position:absolute;left:-9999px">What you would say</label><textarea id="friendIn" class="write fr-in" placeholder="${friendCopy().ph}">${esc(CI.friend)}</textarea>`}
     </div>
     <div class="foot"><button class="btn" data-act="friendNext" ${CI.friend.trim() ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
@@ -1616,7 +1626,7 @@ const V = {
       <div class="quote rich" style="margin-top:24px;color:#fff">${richOf(e)}</div>
       ${e.sentence ? `<div class="en-box" style="margin-top:18px"><div class="small">The sentence bothering you most</div><p class="quote">“${esc(e.sentence)}”</p></div>` : ''}
       ${e.answers ? `<dl class="qa card" style="margin-top:24px"><dt>Why does this feel true?</dt><dd>${esc(e.answers.feelTrue || '—')}</dd><dt>Could there be another side to this?</dt><dd style="margin-bottom:0">${esc(e.answers.notFit || '—')}</dd></dl>` : ''}
-      ${e.friend ? `<div class="en-box" style="margin-top:14px"><div class="small">What you'd tell a friend</div><p class="quote">“${esc(e.friend)}”</p></div>` : ''}
+      ${e.friend ? `<div class="en-box" style="margin-top:14px"><div class="small">${moodBy(e.mood).light ? 'What you’d share with a friend' : 'What you’d tell a friend'}</div><p class="quote">“${esc(e.friend)}”</p></div>` : ''}
       ${e.light ? `<div class="card" style="margin-top:20px"><div class="small">What you wanted to remember</div><p style="margin:8px 0 0;font:400 16px/1.55 var(--font-body);letter-spacing:1px">${esc(e.light)}</p></div>` : ''}
       ${e.after ? `<div class="card shift" style="margin-top:14px"><img src="${face(e.mood)}" alt=""><span class="small">→</span><img src="${face(SHIFT[e.after - 1].mood)}" alt=""><span style="font:500 14px var(--font-body);color:var(--fg-soft);letter-spacing:1px">${SHIFT[e.after - 1].label} after writing</span></div>` : ''}
     </div>
