@@ -29,6 +29,13 @@ h2 .it{font-size:80px;letter-spacing:0}
 @keyframes fadeout{to{opacity:0}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 .stp{display:flex;gap:22px;align-items:center;opacity:.35;transition:opacity .5s}.stp.on{opacity:1}.stp b{width:62px;height:62px;border-radius:50%;background:#EDE7FF;display:grid;place-items:center;font:700 28px Poppins;flex:none;transition:background .5s}.stp.on b{background:var(--y)}.stp div{font:700 30px/1.25 Poppins}.stp small{display:block;font:600 24px/1.4 Manrope;color:var(--mute);margin-top:2px}
+@keyframes race{0%{opacity:0;transform:translateX(520px) rotate(8deg)}65%{opacity:1;transform:translateX(-18px) rotate(-1deg)}100%{opacity:1;transform:none}}
+@keyframes lab{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rc{position:absolute;width:284px;opacity:0;animation:race .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
+.rph{animation:sway 5s ease-in-out infinite;animation-delay:calc(var(--d) + 1s)}
+.rl{display:flex;gap:14px;align-items:flex-start;margin-top:26px;opacity:0;animation:lab .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d) + .7s)}
+.rl b{width:46px;height:46px;border-radius:50%;background:var(--y);display:grid;place-items:center;font:700 22px Poppins;flex:none}
+.rl div{font:700 26px/1.2 Poppins}.rl small{display:block;font:600 20px/1.35 Manrope;color:var(--mute);margin-top:4px}
 @keyframes halo{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .in{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
 .pop{opacity:0;animation:pop .7s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:var(--d,0s)}
@@ -118,14 +125,15 @@ S[7]=`${tp(7)}<h2 class="in" style="--d:.2s;position:absolute;left:84px;right:84
 <p class="sub in" style="--d:.6s;position:absolute;left:84px;right:84px;top:380px">Watch your days turn into a pattern you can see.</p>
 <div class="halo" style="left:140px;top:560px;width:800px;height:800px"></div>
 ${ph('reflections',140,500,350,.8,0)}${ph('calendar',590,560,350,1.1,1.2)}`;
-S[8]=`${tp(8)}<div class="halo" style="left:470px;top:230px;width:720px;height:720px"></div>
-<h2 class="in" style="--d:.3s;position:absolute;left:84px;top:200px;font-size:56px;line-height:1.3;width:420px">Reminders,<br><span class="it" style="font-size:66px">your way.</span></h2>
-<div id="steps" style="position:absolute;left:84px;top:520px;width:400px;display:flex;flex-direction:column;gap:38px">
-<div class="stp"><b>1</b><div>Wake the bell<small>Turn on Remind me</small></div></div>
-<div class="stp"><b>2</b><div>Tap to preview<small>See your nudge</small></div></div>
-<div class="stp"><b>3</b><div>Smart reminder<small>Learns when you write</small></div></div>
-<div class="stp"><b>4</b><div>Reminder setup<small>Time, days and style</small></div></div></div>
-<div class="phw" style="left:520px;top:150px;width:430px;--d:.6s"><div class="ph" style="animation:none"><div style="width:410px;height:887px;border-radius:46px;background:#000"></div></div></div>`;
+S[8]=`${tp(8)}<div class="halo" style="left:140px;top:500px;width:800px;height:800px"></div>
+<div class="abs in" style="--d:.1s;left:84px;top:190px;font:700 22px Manrope;letter-spacing:4px;color:var(--mute)">REMINDER</div>
+<h2 class="in" style="--d:.2s;position:absolute;left:84px;right:84px;top:235px;font-size:64px">Reminders, <span class="it" style="font-size:74px">your way.</span></h2>
+<div class="rc" style="left:56px;top:430px;--d:0.6s"><div class="ph rph"><img src="img/r_on.png"></div>
+<div class="rl"><b>1</b><div>Remind me<small>A gentle nudge to write</small></div></div></div>
+<div class="rc" style="left:398px;top:500px;--d:1.5s"><div class="ph rph"><img src="img/r_smart.png"></div>
+<div class="rl"><b>2</b><div>Smart reminder<small>Picks a good time</small></div></div></div>
+<div class="rc" style="left:740px;top:570px;--d:2.4s"><div class="ph rph"><img src="img/r_setup.png"></div>
+<div class="rl"><b>3</b><div>Reminder setup<small>Time, days and style</small></div></div></div>`;
 S[9]=`${tp(9)}<div class="icon abs pop" style="--d:.3s;left:482px;top:190px"></div>
 <div class="abs" style="left:84px;right:84px;top:360px;text-align:center"><h2 class="in" style="--d:.7s">Ready to <span class="it">unknot</span><br>your mind?</h2>
 <p class="sub in" style="--d:1.2s;margin-top:20px">Unknot is live. Free to try. Your thoughts stay yours.</p>
