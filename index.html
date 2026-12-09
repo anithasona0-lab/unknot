@@ -1264,7 +1264,7 @@ function startCheckIn(mood, fromHome = false) {
   if (window.track) track('checkin_started', { mood: mood || null, from_home: !!fromHome });
   const keep = CI && !CI.saved && CI.thought.trim() ? CI : null; // reopen an unsaved draft
   CI = keep || { mood: null, thought: '', answers: {}, friend: '', light: '', after: null };
-  if (keep) Object.assign(CI, { answers: {}, sentence: '', after: null, q1Shown: false, chatDone: false, nudges: [], ack1: '', ack2: '' }); // a reopened draft starts its reflection fresh
+  if (keep) Object.assign(CI, { answers: {}, sentence: '', after: null, q1Shown: false, chatDone: false, nudges: [], ack1: '', ack2: '', usedAck: [] }); // a reopened draft starts its reflection fresh
   if (mood) CI.mood = mood; CI.moodFromHome = !!(fromHome && mood);
   go('editor', {}, { anim: 'dissolve' });
 }
@@ -1693,7 +1693,7 @@ const V = {
   chat: ({ typing }) => { const a = CI.answers || {}; const q1 = ['Why does this feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'], q2 = ['Could there be another side to this?', 'Think of a way this thought might not be entirely true, or what someone who cares about you might say.'];
     const msg = (q) => `<div class="bot"><span class="who">unknot</span><div class="bubble"><b>${q[0]}</b><span>${q[1]}</span></div></div>`;
     const me = t => `<div class="me"><span class="who">You</span><div class="bubble">${esc(t)}</div></div>`;
-    const say = t => `<div class="bot"><span class="who">unknot</span><div class="bubble"><span>${esc(t)}</span></div></div>`;
+    const say = t => !t ? "" : `<div class="bot"><span class="who">unknot</span><div class="bubble"><span>${esc(t)}</span></div></div>`;
     const nud = n => (CI.nudges || []).filter(x => x.stage === n).map(x => me(x.me) + say(x.bot)).join('');
     const k = topicOf(CI.thought); if (k && TOPIC_Q2[k]) q2[1] = TOPIC_Q2[k];
     const dots = '<div class="bot"><span class="who">unknot</span><div class="typing-dots" role="status" aria-label="unknot is typing"><i></i><i></i><i></i></div></div>';
@@ -2322,18 +2322,22 @@ function replyKind(v) {
   if (letters.length < 3) return 'short';
   if (/[ഀ-ൿ]/.test(letters)) return 'ok'; // Malayalam script
   if (MLWORD.test(t)) return 'ok'; // Manglish
+  if (words.length === 1 && !COMMON_ONE.has(words[0]) && !EMO.some(([re]) => re.test(t)) && !topicOf(t)) return 'noise'; // one unknown word: ask for a clearer answer
   const vow = (letters.match(/[aeiou]/gi) || []).length;
   if (vow / letters.length < 0.22 || /(.)\1{3,}/.test(letters) || (words.length > 1 && new Set(words).size === 1) || /^(bla|blah|la|na|ha|hm+|um+)+$/i.test(letters) || /\b(bla+h?|blah|asdf\w*|qwer\w*|zxcv\w*|hjkl\w*|lorem|ipsum)\b/i.test(t) || (words.length === 1 && letters.length > 5 && !/[aeiou]{1}/i.test(letters.slice(1, 3)) && vow < 2)) return 'noise';
   return 'ok';
 }
 const NUDGES = ['Hmm, I couldn’t quite make that out. Could you say a little about what happened, in your own words?', 'I want to understand you properly. Try a few real words about how it felt?', 'That one went over my head. What’s the thing that keeps coming back?'];
 const ACK_PLAIN = ['Thank you for putting that into words.', 'That makes sense. I hear you.', 'I’m glad you said that out loud.'];
+// each acknowledgement line is said once per check-in, so it never repeats
 function ackFor(v) {
-  const t = (v || '').trim();
-  if (isML(t)) { const m = EMO_ML.find(([re]) => re.test(t)); return m ? m[1] : ACK_ML[t.length % ACK_ML.length]; }
+  const t = (v || '').trim(), used = (CI && (CI.usedAck = CI.usedAck || [])) || [];
+  const pick = (first, pool) => { const c = [first, ...pool].filter(Boolean).find(x => !used.includes(x)) || ''; if (c) used.push(c); return c; };
+  if (isML(t)) { const m = EMO_ML.find(([re]) => re.test(t)); return pick(m && m[1], ACK_ML.slice(t.length % ACK_ML.length).concat(ACK_ML)); }
   const e = EMO.find(([re]) => re.test(t)), k = topicOf(t);
-  return (e ? e[1] : k ? TOPIC_ACK[k] : ACK_PLAIN[t.length % ACK_PLAIN.length]);
+  return pick(e ? e[1] : k ? TOPIC_ACK[k] : '', ACK_PLAIN.slice(t.length % ACK_PLAIN.length).concat(ACK_PLAIN));
 }
+const COMMON_ONE = new Set('yes no maybe nothing nothin idk work family exams exam study school college money health friends friend people lonely alone tired stress stressed sad angry happy anxious anxiety fear scared worried worry boss job life love breakup death home sleep nothing everything somebody someone'.split(' '));
 // reflection card: drag away to see another card for the same mood
 function rcSwipe(card, dir) {
   const set = reflectCards(CI && CI.mood); CI.rcIdx = ((CI.rcIdx || 0) + 1) % set.length;
@@ -2704,7 +2708,7 @@ function act(a, el) {
     case 'toOnb': if (current.name === 'onboarding') return; if (window.track) track('onboarding_started'); return go('onboarding', { i: 0 });
     case 'onbNext': return go('onboarding', { i: (current.params.i || 0) + 1 });
     case 'onbSkip': dropSamples(); if (window.track) track('onboarding_intro_done', { step: current.params.i || 0 }); return go('privacy');
-    case 'toIntent': CI = { ob: true, mood: null, thought: '', answers: {}, friend: '', light: '', after: null }; return go('intentions', {}, { anim: 'fade-slow' });
+    case 'toIntent': CI = { ob: true, mood: null, thought: '', answers: {}, friend: '', light: '', after: null, usedAck: [] }; return go('intentions', {}, { anim: 'fade-slow' });
     case 'privacyNote': return toast(CL.user ? 'Your entries are encrypted on your device before they sync. Only you hold the key.' : 'Your entries stay on this device. Nobody else can read them.');
     case 'intentNext': return nextStep('intentions');
     case 'obSkip': { if (window.track) track('onboarding_skipped', { at: current.name }); const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; dropSamples(); return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
