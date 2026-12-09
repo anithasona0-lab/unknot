@@ -1626,8 +1626,8 @@ const V = {
     <div class="cp-foot"><button class="btn" data-act="doneCheckIn">${CI && CI.ob ? 'Continue' : 'Save this thought'}</button></div>
   </div></div>`; },
 
-  journal: ({ view = 'list', q = '', search = false, sel }) => { const now = new Date();
-    const all = sorted(); const list = q ? all.filter(e => (e.thought + ' ' + (e.sentence || '')).toLowerCase().includes(q.toLowerCase())) : all;
+  journal: ({ view = 'list', q = '', search = false, sel, fav = false }) => { const now = new Date();
+    const all = sorted().filter(e => !fav || e.fav); const list = q ? all.filter(e => (e.thought + ' ' + (e.sentence || '')).toLowerCase().includes(q.toLowerCase())) : all;
     const head = `<div class="jr-head"><div class="jr-tools">${view === 'list' ? `<button class="round" data-act="jrSearch" aria-label="Search entries" aria-pressed="${search}">${I.search}</button>` : ''}<button class="round" data-act="jrMore" aria-label="More">${I.more}</button></div><h1 class="h1" style="margin:6px 0 4px">My Journal</h1><p class="lead" style="margin:0 auto;color:#fffbfb;font-size:14px">Everything you’ve put into words.</p></div>
       <div class="jr-switch"><div role="radiogroup" aria-label="View"><button data-act="jrView" data-v="list" aria-pressed="${view === 'list'}" aria-label="List view">${I.list}</button><button data-act="jrView" data-v="cal" aria-pressed="${view === 'cal'}" aria-label="Calendar view">${I.cal}</button></div></div>`;
     let content;
@@ -1658,7 +1658,7 @@ const V = {
 
   entry: ({ id }) => { const e = S.entries.find(x => x.id === id); if (!e) return V.journal(); const m = moodBy(e.mood); const d = new Date(e.at);
     return `<div class="screen">
-    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="askDelete" aria-label="Delete entry">${I.trash}</button></div>
+    <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span><button class="round" data-act="entMenu" aria-label="More options" aria-haspopup="menu">${I.more}</button></div>
     <div class="body">
       <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><img src="${face(e.mood)}" width="44" height="44" alt=""><div><div style="font:600 16px var(--font-head)">${m.long}</div><div class="small">${fmtDate(d)} · ${FMT[S.st.dateFmt](d)} · ${fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</div></div></div>
       <div class="quote rich" style="margin-top:24px;color:#fff">${richOf(e)}</div>
@@ -2073,6 +2073,26 @@ function startMotion() {
     motionTimers.push(setInterval(() => { label.classList.add('out'); setTimeout(() => { k = (k + 1) % words.length; label.textContent = words[k][0]; pr.style.setProperty('--c', words[k][1]); label.classList.remove('out'); }, 300); }, 700)); }
 }
 
+/* three-dot menu: items = [{ label, icon, fn, danger }] */
+function dotMenu(items) {
+  const scr = $app.querySelector('.screen'); if (!scr) return;
+  const old = scr.querySelector('.menu'); if (old) { old.remove(); scr.querySelectorAll('.jr-dim').forEach(n => n.remove()); return; }
+  const dim = document.createElement('div'); dim.className = 'jr-dim'; scr.appendChild(dim);
+  const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = items.map((it, k) => `<button role="menuitem" data-k="${k}"${it.danger ? ' class="danger"' : ''}>${it.label} ${it.icon || ''}</button>`).join('');
+  scr.appendChild(m); m.querySelector('button').focus();
+  const shut = () => { m.remove(); dim.remove(); };
+  dim.onclick = shut; m.addEventListener('keydown', ev => { if (ev.key === 'Escape') shut(); });
+  m.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { shut(); items[+b.dataset.k].fn(); }; });
+}
+function askDeleteEntry(id) {
+  const d = document.createElement('div'); d.className = 'scrim center';
+  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h2 class="h3">Ready to let this one go?</h2><p class="small" style="font-size:13px;margin:8px auto 0;max-width:24ch">This will permanently remove it from your journal.</p><div class="row"><button class="btn keep" data-x="keep">Keep it</button><button class="btn danger" data-x="del">Delete</button></div></div>`;
+  d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d);
+  d.querySelector('[data-x=keep]').onclick = () => d.remove();
+  d.querySelector('[data-x=del]').onclick = () => { S.entries = S.entries.filter(x => x.id !== id); save(); d.remove(); go('journal', {}, { reset: true }); toast('Entry deleted'); };
+}
+
 /* My Journal: Figma 22 entry actions (Edit / Favourite / Archive / Lock / Delete) */
 function entryMenu(card) {
   const scr = $app.querySelector('.screen'); scr.querySelectorAll('.jr-dim,.jr-menu').forEach(n => n.remove());
@@ -2330,7 +2350,18 @@ function act(a, el) {
     case 'chatNext': if (CI) CI.chatLeft = true; return nextStep('chat');
     case 'jrView': current.params = { view: el.dataset.v }; return render();
     case 'jrSearch': current.params = { ...current.params, search: !current.params.search, q: '' }; render(); { const n = $app.querySelector('#jrQ'); if (n) n.focus(); } return;
-    case 'jrMore': return toast('Long-press an entry for Edit, Favourite, Archive, Lock and Delete');
+    case 'jrMore': return dotMenu([
+      { label: current.params.fav ? 'Show all entries' : 'Favourites only', icon: I.heart, fn: () => { current.params = { ...current.params, fav: !current.params.fav }; render(); } },
+      { label: 'Archived journals', icon: I.archive, fn: () => go('stArchived') },
+      { label: 'Hidden journals', icon: I.lock, fn: () => go('stHidden') },
+      { label: 'Reminders', icon: I.bell, fn: () => act('toReminders') },
+      { label: 'Settings', icon: '', fn: () => go('profile', {}, { reset: true }) }]);
+    case 'entMenu': { const e = S.entries.find(x => x.id === current.params.id); if (!e) return; return dotMenu([
+      { label: 'Edit', icon: I.edit, fn: () => { CI = { editId: e.id, mood: e.mood, thought: e.thought, html: e.html || '', answers: {}, friend: '', light: '', after: null, moodFromHome: false, fav: e.fav }; go('editor', {}, { anim: 'dissolve' }); } },
+      { label: e.fav ? 'Unfavourite' : 'Favourite', icon: I.heart, fn: () => { e.fav = !e.fav; save(); toast(e.fav ? 'Added to favourites' : 'Removed from favourites'); } },
+      { label: 'Archive', icon: I.archive, fn: () => { e.archived = true; save(); go('journal', {}, { reset: true }); toast('Archived. Find it in Settings › Privacy & security.'); } },
+      { label: 'Lock', icon: I.lock, fn: () => { e.hidden = true; save(); go('journal', {}, { reset: true }); toast('Moved to Hidden journals'); } },
+      { label: 'Delete', icon: I.trash, danger: true, fn: () => askDeleteEntry(e.id) }]); }
     case 'jrPick': { const cur = current.params.sel ? new Date(current.params.sel) : new Date(); return monthPicker(cur.getFullYear(), cur.getMonth(), (y, mo) => { const dd = Math.min(cur.getDate(), new Date(y, mo + 1, 0).getDate()); current.params = { ...current.params, sel: new Date(y, mo, dd, 12).toISOString() }; render(); }); }
     case 'calPick': { const now = new Date(); const p = current.params; return monthPicker(p.y ?? now.getFullYear(), p.mo ?? now.getMonth(), (y, mo) => { current.params = { y, mo }; render(); }); }
     case 'jrDay': current.params = { ...current.params, sel: el.dataset.d }; return render();
