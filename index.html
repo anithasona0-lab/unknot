@@ -78,6 +78,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .body::-webkit-scrollbar { display: none; }
 .foot { flex: none; padding: 12px 24px 32px; display: flex; flex-direction: column; gap: 12px; }
 
+/* short phones (iPhone Safari with toolbars): tighten spacing so main screens fit without scrolling */
+.screen.ed-lite { overflow: hidden; }
+.home-body > .home-comp { flex-shrink: 1; min-height: 0; object-fit: contain; }
+@media (max-height: 720px) {
+  .screen .opts.plain { gap: 12px; margin-top: 22px; }
+  .screen .opt.plain { padding: 8px 2px; }
+  .screen .fr-in { min-height: 120px; }
+  .screen .rm-art, .screen .rm-art-btn { width: min(290px, 22vh); }
+  .screen .rm-hint { margin-bottom: 12px; }
+  .screen.rm .title { margin-top: 0; }
+  .home-body .home-comp { max-height: 150px; }
+}
 /* header */
 .top { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 24px 0; height: 56px; }
 .round { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
