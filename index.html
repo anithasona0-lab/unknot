@@ -783,6 +783,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .persp .quote { position: absolute; left: 23px; top: 78px; width: 326px; margin: 0; text-align: center; font: 500 18px/33px var(--font-head); letter-spacing: .18px; text-wrap: pretty; max-height: 160px; overflow: hidden; }
 .pe-ask { position: absolute; left: 24px; top: 552px; width: 372px; margin: 0; text-align: center; font: 400 14px/27.4px var(--font-body); letter-spacing: .56px; color: #bbb7b9; text-wrap: pretty; }
 .pe-btn { position: absolute; left: 24px; top: 763px; width: 372px; height: 49px; padding: 0; font: 600 18px var(--font-head); letter-spacing: .36px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
+.cp-stack { position: absolute; inset: 0; z-index: 1; }
+.cp-card { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; will-change: transform; }
+.cp-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cp-card img { pointer-events: none; -webkit-user-drag: none; }
+.cp-card.snap { transition: transform .28s ease, opacity .28s ease; }
+.cp-back { transform: scale(.92) rotate(-3deg); opacity: .45; filter: saturate(.8); }
+.cp-more { position: absolute; left: 0; right: 0; top: 548px; text-align: center; font: 500 13px var(--font-body); letter-spacing: .5px; color: #9a96a0; z-index: 2; }
 .cp-art { position: absolute; left: 22px; top: 104px; width: 377px; height: 436px; }
 .cp-h { position: absolute; left: 52px; top: 317px; width: 315px; margin: 0; text-align: center; font: 700 28px/36px var(--font-head); letter-spacing: .56px; color: #1e1240; text-wrap: pretty; }
 .cp-h span { font-style: italic; font-weight: 600; }
@@ -996,6 +1003,39 @@ const MOODS = [
 ];
 const moodBy = id => MOODS.find(m => m.id === id) || MOODS[2];
 // wording for the friend step follows the mood picked (and so the kind of thing written)
+const REFLECT = {
+  sad: [['You just did the<br><span>hardest part.</span>', 'Thoughts often feel heavier when they stay in your head. You let this one out.'],
+    ['It’s okay to<br><span>feel this.</span>', 'You didn’t push it away. You sat with it and put it into words, and that takes care.'],
+    ['You showed up<br><span>for yourself.</span>', 'On a low day, even opening this page is a kind thing to do.'],
+    ['Heavy days<br><span>pass.</span>', 'They don’t last forever, and you don’t have to hurry them along.'],
+    ['Be as gentle with you<br><span>as you’d be with a friend.</span>', 'You said it yourself a moment ago. It applies to you too.']],
+  overwhelmed: [['One thing<br><span>at a time.</span>', 'You don’t have to solve it all tonight. Writing it down already made some room.'],
+    ['You put it<br><span>down for now.</span>', 'It’s on the page, not only in your head. That’s a little lighter to carry.'],
+    ['Look what<br><span>you’re holding.</span>', 'No wonder it feels like a lot. You’ve been carrying plenty and still showed up.'],
+    ['Breathe.<br><span>You’re doing okay.</span>', 'Pick the smallest next step. Everything else can wait a little.'],
+    ['Slow is<br><span>still moving.</span>', 'Taking a pause to write is part of getting through it, not a delay.']],
+  unsure: [['Not knowing<br><span>is allowed.</span>', 'You don’t need the answer today. Naming the question is a real start.'],
+    ['You looked at it<br><span>honestly.</span>', 'That’s hard when things feel foggy. Clarity often comes a little at a time.'],
+    ['Let it<br><span>stay open.</span>', 'Some things settle on their own once you’ve given them space on the page.'],
+    ['You took<br><span>a first step.</span>', 'Putting a blurry feeling into words makes it easier to see.'],
+    ['You don’t have to<br><span>figure it out tonight.</span>', 'Come back to this thought tomorrow. It may look different then.']],
+  angry: [['Your anger<br><span>makes sense.</span>', 'You said what you felt instead of swallowing it. That’s healthy.'],
+    ['You let it out<br><span>safely.</span>', 'The page can hold what you couldn’t say out loud. Nothing here needs fixing.'],
+    ['Something mattered<br><span>to you.</span>', 'Anger often points at something you care about. That says something good about you.'],
+    ['Take a breath.<br><span>You’re allowed.</span>', 'You can feel this and still choose what you do next, at your own pace.'],
+    ['You stayed<br><span>with it.</span>', 'You didn’t lash out or look away. You wrote it down. That’s steady.']],
+  happy: [['Saved for a<br><span>good day.</span>', 'Coming back to moments like this one helps on the heavier days.'],
+    ['Hold on to<br><span>this one.</span>', 'Good moments slip by fast. You caught this one.'],
+    ['That’s worth<br><span>remembering.</span>', 'Future you will be glad you wrote it down.'],
+    ['Notice what<br><span>helped.</span>', 'The small things that made today good are worth doing again.'],
+    ['A good<br><span>little moment.</span>', 'Thank you for slowing down enough to enjoy it.']],
+  excited: [['Saved for a<br><span>good day.</span>', 'Coming back to moments like this one helps on the heavier days.'],
+    ['Look at you<br><span>glowing.</span>', 'Write it down while it still feels this bright.'],
+    ['What a<br><span>great feeling.</span>', 'You’ll love reading this back someday.'],
+    ['Keep this<br><span>spark.</span>', 'Remember what lit you up. It’s a clue to what you love.'],
+    ['This is yours<br><span>to keep.</span>', 'You made space for the happy stuff too. That counts.']],
+};
+const reflectCards = mood => REFLECT[mood] || REFLECT.unsure;
 const FRIEND_PH = {
   excited: 'Tell them like they’re right in front of you, grinning…',
   happy: 'Say it the way you’d say it over a cup of tea…',
@@ -1684,10 +1724,16 @@ const V = {
     <div class="foot"><button class="btn" data-act="welcomeDone">Take me to Home</button></div>
   </div>` : `<div class="screen"><div class="body center" style="display:flex;flex-direction:column;justify-content:center;position:relative"><h1 class="h3" style="font-size:22px">Setting up your space…</h1><p class="lead" style="margin:8px auto 0;font-size:14px">Just a moment.</p><div class="spinner" role="status" aria-label="Loading"></div></div></div>`,
 
-  complete: () => { const light = CI && moodBy(CI.mood).light; return `<div class="screen cp fit"><div class="fitbox">
-    <img class="cp-art" src="${A}complete.svg" width="377" height="436" alt="">
-    <h1 class="cp-h">${light ? 'Saved for a<br><span>good day.</span>' : 'You just did the<br><span>hardest part.</span>'}</h1>
-    <p class="cp-b">${light ? 'Coming back to moments like this one helps on the heavier days.' : 'Thought often feel heavier when they stay in your head . You let this one out'}</p>
+  complete: () => { const light = CI && moodBy(CI.mood).light; const set = reflectCards(CI && CI.mood); if (CI && CI.rcIdx == null) CI.rcIdx = Math.floor(Math.random() * set.length); const i = (CI && CI.rcIdx) || 0, c = set[i % set.length]; return `<div class="screen cp fit"><div class="fitbox">
+    <div class="cp-stack" data-n="${set.length}">
+      <img class="cp-art cp-back" src="${A}complete.svg" width="377" height="436" alt="" aria-hidden="true">
+      <div class="cp-card" data-i="${i}" role="group" aria-label="Reflection card. Swipe for another.">
+        <img class="cp-art" src="${A}complete.svg" width="377" height="436" alt="">
+        <h1 class="cp-h">${c[0]}</h1>
+        <p class="cp-b">${c[1]}</p>
+      </div>
+    </div>
+    <button class="cp-more" data-act="rcNext">Swipe for another ↻</button>
     <p class="cp-c">This is what it's like, every time you write here.</p>
     <div class="cp-foot"><button class="btn" data-act="doneCheckIn">${CI && CI.ob ? 'Continue' : 'Save this thought'}</button></div>
   </div></div>`; },
@@ -2208,6 +2254,20 @@ function ackFor(v) {
   const t = (v || '').trim(), e = EMO.find(([re]) => re.test(t)), k = topicOf(t);
   return (e ? e[1] : k ? TOPIC_ACK[k] : ACK_PLAIN[t.length % ACK_PLAIN.length]);
 }
+// reflection card: drag away to see another card for the same mood
+function rcSwipe(card, dir) {
+  const set = reflectCards(CI && CI.mood); CI.rcIdx = ((CI.rcIdx || 0) + 1) % set.length;
+  card.classList.add('snap'); card.style.transform = `translateX(${dir * 460}px) rotate(${dir * 14}deg)`; card.style.opacity = '0';
+  setTimeout(() => { const c = set[CI.rcIdx]; card.querySelector('.cp-h').innerHTML = c[0]; card.querySelector('.cp-b').innerHTML = c[1]; card.classList.remove('snap'); card.style.transform = 'scale(.94)'; card.style.opacity = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { card.classList.add('snap'); card.style.transform = ''; card.style.opacity = ''; })); }, 280);
+}
+function bindReflectCard() {
+  const c = $app.querySelector('.cp-card'); if (!c) return; let x0 = null, dx = 0;
+  c.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; c.classList.remove('snap'); c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (x0 == null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`; c.style.opacity = String(Math.max(.4, 1 - Math.abs(dx) / 500)); });
+  const up = () => { if (x0 == null) return; x0 = null; if (Math.abs(dx) > 70) rcSwipe(c, dx > 0 ? 1 : -1); else { c.classList.add('snap'); c.style.transform = ''; c.style.opacity = ''; } };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+}
 function dotMenu(items) {
   const scr = $app.querySelector('.screen'); if (!scr) return;
   const old = scr.querySelector('.menu'); if (old) { old.remove(); scr.querySelectorAll('.jr-dim').forEach(n => n.remove()); return; }
@@ -2289,6 +2349,7 @@ function takeVoice() { const t = voiceCtl ? voiceCtl.text() : ''; if (voiceCtl) 
   if (t && CI) { if (current.name === 'friend') CI.friend = ((CI.friend || '') + ' ' + t).trim(); else { CI.thought = ((CI.thought || '') + '\n' + t).trim(); CI.html = CI.html ? cleanHtml(CI.html + '<div>' + esc(t) + '</div>') : ''; } }
   return t; }
 function bind(p) {
+  bindReflectCard();
   { const ds = document.querySelector('.dstrip'), on = ds && ds.querySelector('[aria-pressed="true"]'); if (on) ds.scrollLeft = on.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
   const on = (sel, fn) => $app.querySelectorAll(sel).forEach(el => el.addEventListener('click', ev => fn(el, ev)));
   on('[data-tab]', el => go(el.dataset.tab, {}, { reset: true }));
@@ -2661,6 +2722,7 @@ function act(a, el) {
     case 'tabText': { const t = takeVoice(); current.params = {}; render(); if (t) toast('Added what you said'); return; }
     case 'tabVoice': current.params = { voice: true }; return render();
     case 'friendHint': { const t = $app.querySelector('#friendIn'); if (!t) return; const h = friendCopy().ph.replace('…', ' '); t.value = t.value ? t.value.replace(/\s*$/, ' ') + h : h; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event('input')); return; }
+    case 'rcNext': { const c = $app.querySelector('.cp-card'); if (c) rcSwipe(c, 1); return; }
     case 'usePrompt': { const ed = $app.querySelector('#thought'); if (!ed) return; const q = moodPrompt(); ed.textContent = q + ' '; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ed.dispatchEvent(new Event('input')); return; }
     case 'nextPrompt': { CI.phIdx = (CI.phIdx || 0) + 1; const ed = $app.querySelector('#thought'); if (ed) ed.setAttribute('data-ph', moodPrompt()); return; }
     case 'vLang': setVLang(el.dataset.v); return render();
