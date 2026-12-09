@@ -19,6 +19,12 @@
 body { margin: 0; }
 [hidden] { display: none !important; }
 img { max-width: 100%; }
+/* Light theme: the dark UI is inverted, then pictures and brand colours are flipped back */
+html[data-theme="light"] { color-scheme: light; background: #fdfdfd; }
+html[data-theme="light"] body, html[data-theme="light"] .stage { background: #fdfdfd; }
+html[data-theme="light"] .device { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="light"] .device img, html[data-theme="light"] .device video, html[data-theme="light"] .device canvas, html[data-theme="light"] .device .lthumb, html[data-theme="light"] .device .rm-svg, html[data-theme="light"] .device .ph-use, html[data-theme="light"] .device .cp-card { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="light"] .device .cp-card img, html[data-theme="light"] .device .cp-card .cp-art { filter: none; }
 /* Layout: one phone-sized column. On desktop it sits in a device frame; on phones it fills the screen. Single dark theme by design (evening journaling). */
 :root {
   --bg: #020202;
@@ -2342,6 +2348,14 @@ function keepCaretVisible() {
 document.addEventListener('input', () => requestAnimationFrame(keepCaretVisible));
 // when reminders are switched on, ask for notification access inside the app
 async function needNotif() { const st = await permState('notifications'); if (st === 'granted' || st === 'unsupported') return; if (st === 'denied') return permBlocked('notifications'); const r = await askPerm('notifications'); toast(r === 'granted' ? 'Notifications are on' : 'Notifications are off. You can change this in Settings.'); }
+// Light / Dark / System. Light re-colours the whole UI; pictures and mood colours are flipped back so they keep their look.
+const sysDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const t = (S.st && S.st.theme) || 'dark', light = t === 'light' || (t === 'system' && sysDark && !sysDark.matches);
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', light ? '#fdfdfd' : '#020202');
+}
+if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', () => applyTheme());
 function refreshPerms() { $app.querySelectorAll('[data-pv]').forEach(async el => { const st = await permState(el.dataset.pv); el.textContent = { granted: 'Allowed', denied: 'Not allowed', ask: 'Ask', unsupported: 'Unavailable' }[st] || 'Ask'; }); }
 function dotMenu(items) {
   const scr = $app.querySelector('.screen'); if (!scr) return;
@@ -2425,6 +2439,7 @@ function takeVoice() { const t = voiceCtl ? voiceCtl.text() : ''; if (voiceCtl) 
   if (t && CI) { if (current.name === 'friend') CI.friend = ((CI.friend || '') + ' ' + t).trim(); else { CI.thought = ((CI.thought || '') + '\n' + t).trim(); CI.html = CI.html ? cleanHtml(CI.html + '<div>' + esc(t) + '</div>') : ''; } }
   return t; }
 function bind(p) {
+  applyTheme();
   refreshPerms();
   bindReflectCard();
   { const ds = document.querySelector('.dstrip'), on = ds && ds.querySelector('[aria-pressed="true"]'); if (on) ds.scrollLeft = on.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
@@ -2566,8 +2581,7 @@ function bind(p) {
     card.addEventListener('click', e => { if (card.dataset.held) { e.stopImmediatePropagation(); e.preventDefault(); delete card.dataset.held; } }, true); });
   on('[data-st]', el => { const k = el.dataset.st; S.st[k] = !S.st[k]; save(); el.setAttribute('aria-checked', S.st[k]); });
   on('[data-seg]', el => { const k = el.dataset.seg, v = el.dataset.val;
-    if (k === 'theme' && v !== 'dark') { toast('Only the dark theme is available for now'); return; }
-    S.st[k] = v; save(); if (k === 'weekStart') return render(); el.parentElement.querySelectorAll('[data-seg]').forEach(b => { b.setAttribute('aria-pressed', b === el); b.setAttribute('aria-checked', b === el); }); });
+    S.st[k] = v; save(); if (k === 'theme') applyTheme(); if (k === 'weekStart') return render(); el.parentElement.querySelectorAll('[data-seg]').forEach(b => { b.setAttribute('aria-pressed', b === el); b.setAttribute('aria-checked', b === el); }); });
   const ph = $app.querySelector('#stPhoto');
   if (ph) ph.addEventListener('change', () => { const f = ph.files && ph.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 224; const s = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 224, 224); S.st.photo = c.toDataURL('image/jpeg', .82); save(); render(); toast('Photo updated'); }; img.src = r.result; }; r.readAsDataURL(f); });
   on('[data-rem]', el => { const was = S.reminder; S.reminder = el.dataset.rem; save(); if ((was === 'choose') !== (S.reminder === 'choose')) return render(); $app.querySelectorAll('[data-rem]').forEach(b => b.setAttribute('aria-checked', b.dataset.rem === S.reminder)); });
