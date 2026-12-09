@@ -37,7 +37,10 @@ img { max-width: 100%; }
   --font-brand: "Righteous", "Poppins", sans-serif;
   color-scheme: dark;
 }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { height: 100%; overscroll-behavior: none; background: #000; }
+/* iOS Safari and in-app browsers zoom the page when a field is under 16px, which shifts and overlaps the layout */
+@supports (-webkit-touch-callout: none) { input, textarea, select, [contenteditable="true"] { font-size: 16px !important; } }
 body { background: #000; color: var(--fg); font-family: var(--font-body); letter-spacing: 1px; -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -2248,6 +2251,7 @@ function entryMenu(card) {
     $app.classList.toggle('kb-open', open);
     const cb = document.getElementById('chatBody'); if (open && cb) cb.scrollTop = cb.scrollHeight;
     if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
+
   vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); window.addEventListener('resize', kb);
   document.addEventListener('focusin', () => { kb(); setTimeout(kb, 120); setTimeout(kb, 400); }); document.addEventListener('focusout', () => { setTimeout(kb, 60); setTimeout(kb, 350); });
   window.addEventListener('orientationchange', () => { base = 0; setTimeout(kb, 400); }); kb(); })();
