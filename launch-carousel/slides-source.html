@@ -1,101 +1,98 @@
 <!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Poppins:wght@600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#16181d;--mute:#6b6f7b;--y:#FFD84D;--lil:#EFE9FF;--pea:#FFEBDD}
+:root{--ink:#16181d;--mute:#6b6f7b;--y:#FFD84D}
 *{box-sizing:border-box;margin:0}
-html,body{margin:0;background:#fff}
-body{font-family:Manrope,sans-serif;color:var(--ink)}
-.s{display:none;width:1080px;height:1350px;position:relative;overflow:hidden;padding:84px;
- background:radial-gradient(700px 520px at 100% 0,var(--lil),transparent 70%),radial-gradient(760px 560px at 0 100%,var(--pea),transparent 70%),#FFFFFF}
-.s.on{display:block}
-.top{display:flex;justify-content:space-between;align-items:center;font:700 32px Poppins}
-.top .n{font:600 24px Manrope;color:var(--mute);letter-spacing:1px}
-h2{font:700 80px/1.22 Poppins;letter-spacing:-1.8px;margin-top:64px}
-mark{background:linear-gradient(transparent 60%,var(--y) 60% 92%,transparent 92%);color:inherit;padding:0 6px;margin:0 -6px}
-p.sub{font:600 36px/1.5 Manrope;color:var(--mute);margin-top:26px;max-width:912px}
-/* motion */
-@keyframes up{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{opacity:0;transform:scale(.2) rotate(-12deg)}70%{transform:scale(1.1) rotate(2deg)}100%{opacity:1;transform:none}}
-@keyframes letter{to{opacity:1;transform:none}}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-16px) rotate(1.6deg)}}
-@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-14px)}}
-@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
-@keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.1);opacity:0}}
-@keyframes drop{0%{opacity:0;transform:translateY(-260px)}60%{opacity:1;transform:translateY(14px)}100%{opacity:1;transform:none}}
-@keyframes ringbell{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(7deg)}30%{transform:rotate(-5deg)}40%{transform:rotate(3deg)}50%{transform:rotate(0)}}
-@keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-@keyframes toggle{0%,40%{transform:translateX(0)}50%,90%{transform:translateX(100%)}100%{transform:translateX(0)}}
-.in{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
-.pop{opacity:0;animation:pop .7s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:var(--d,0s)}
-.mas{position:absolute;opacity:0;animation:up 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,.6s)}
-.mas img{display:block;width:100%;transform-origin:50% 100%;animation:bob 4.4s ease-in-out infinite;animation-delay:var(--d,.6s);filter:drop-shadow(0 14px 18px rgba(40,30,80,.12))}
-.sp{position:absolute;width:44px;height:44px;animation:twinkle 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
-.sp svg{width:100%;height:100%;fill:var(--y)}
+body{font-family:Manrope,sans-serif;color:var(--ink);background:#ccc}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden}
+.brand{position:absolute;left:72px;top:64px;font:700 30px Poppins;display:flex;align-items:center;gap:12px}
+.cnt{position:absolute;right:72px;top:60px;background:rgba(22,24,29,.08);border-radius:999px;padding:10px 22px;font:700 24px Manrope;color:var(--ink)}
+.it{font-family:'Playfair Display',serif;font-style:italic;font-weight:600}
+h2{font:700 78px/1.2 Poppins;letter-spacing:-1.8px}
+.lab{font:700 24px Manrope;letter-spacing:4px;color:var(--mute);text-transform:uppercase}
+.ph{position:absolute;border:11px solid #1b1d22;border-radius:64px;background:#000;overflow:hidden;box-shadow:0 50px 80px -30px rgba(40,30,80,.45),inset 0 0 0 2px #444}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.mas{position:absolute}.mas img{display:block;width:100%;filter:drop-shadow(0 14px 18px rgba(40,30,80,.14))}
+.card{position:absolute;background:#fff;border-radius:34px;box-shadow:0 26px 50px -20px rgba(40,30,80,.3)}
 .chip{position:absolute;background:#fff;border-radius:999px;padding:18px 32px;font:700 30px Manrope;box-shadow:0 14px 34px -10px rgba(40,30,80,.22);display:flex;gap:12px;align-items:center;white-space:nowrap}
 .chip i{width:16px;height:16px;border-radius:50%;background:var(--y);display:block}
-.card{background:#fff;border-radius:40px;box-shadow:0 30px 60px -24px rgba(40,30,80,.28)}
-.ph{position:absolute;width:376px;height:790px;border:11px solid #1b1d22;border-radius:62px;background:#000;overflow:hidden;box-shadow:0 40px 70px -24px rgba(40,30,80,.4)}
-.ph img{display:block;width:100%;height:100%;object-fit:cover}
-.wm{display:flex;font:700 210px/1 Poppins;letter-spacing:-6px}
-.wm span{display:inline-block;opacity:0;transform:rotate(-90deg) scale(0);animation:letter .45s cubic-bezier(0,0,.42,2) forwards;animation-delay:calc(.25s + var(--i)*.26s)}
+.icon{width:120px;height:120px;border-radius:30px;background:var(--y);position:relative;flex:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.3)}
+.icon:before{content:"";position:absolute;left:30px;top:26px;width:60px;height:74px;border-radius:30px 30px 6px 6px;background:#16181d}
+.icon:after{content:"";position:absolute;left:44px;top:50px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:16px 0 #fff}
 </style>
-<script>
-const SP='<svg viewBox="0 0 24 24"><path d="M12 0c.7 6.6 4.6 10.5 12 12-7.4 1.5-11.3 5.4-12 12-.7-6.6-4.6-10.5-12-12C7.400 10.500 11.300 6.600 12 0z"/></svg>';
-function sp(x,y,d,s=44){return `<div class="sp" style="left:${x}px;top:${y}px;--d:${d}s;width:${s}px;height:${s}px">${SP}</div>`}
-const tp=n=>`<div class="top"><span>Unknot.</span><span class="n">0${n} / 08 ${n<8?'→':''}</span></div>`;
-const wm=(sz)=>`<div class="wm" style="font-size:${sz}px">${[...'Unknot.'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div>`;
-const mas=(f,css,d,w)=>`<div class="mas" style="${css};width:${w}px;--d:${d}s"><img src="img/v${f}.svg"></div>`;
-const S=[];
-S[1]=`<div style="position:absolute;left:0;right:0;top:170px;display:flex;justify-content:center">${wm(220)}</div>
-<h2 class="in" style="--d:2.4s;text-align:center;margin-top:0;position:absolute;left:84px;right:84px;top:470px;font-size:68px">Same thought. <mark>47th time.</mark><br>Sound familiar?</h2>
-${mas(2938,'left:110px;bottom:70px',3.1,860)}${sp(120,760,3.4)}${sp(930,880,3.8,56)}${sp(860,720,4.1,34)}`;
-S[2]=`${tp(2)}<h2 class="in" style="--d:.2s">A journal made for <mark>overthinkers.</mark></h2><p class="sub in" style="--d:.5s">Catch the loop. Question it. See it differently.</p>
-<div class="ph" style="left:110px;top:500px;opacity:0;transform-origin:50% 100%;animation:up 1.1s cubic-bezier(.2,.8,.2,1) .8s forwards"><img src="img/home.png"></div>
-${mas(2907,'right:60px;bottom:90px',1.4,500)}
-<div class="chip pop" style="--d:2s;right:84px;top:640px"><i></i>Catch the loop</div>
-<div class="chip pop" style="--d:2.4s;right:140px;top:740px"><i style="background:#FF1F8E"></i>Question it</div>
-<div class="chip pop" style="--d:2.8s;right:84px;top:840px"><i style="background:#2A44F0"></i>Reframe it</div>${sp(560,580,2)}${sp(940,460,2.6,34)}`;
-const faces=['excited','happy','unsure','sad','overwhelmed','angry'];
-S[3]=`${tp(3)}<h2 class="in" style="--d:.2s">Start with how you <mark>feel.</mark></h2><p class="sub in" style="--d:.5s">Six moods. Questions that adapt to you.</p>
-<div style="position:absolute;left:84px;right:84px;top:490px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px">
-${faces.map((f,i)=>`<div class="card pop" style="--d:${.9+i*.18}s;padding:26px 0 22px;display:flex;flex-direction:column;align-items:center;gap:12px;font:700 28px Manrope;text-transform:capitalize"><img src="/home/user/unknot/assets/face-${f}.svg" style="width:128px;height:128px;clip-path:circle(50%)">${f}</div>`).join('')}</div>
-${mas(2856,'right:50px;bottom:30px',2.2,400)}${sp(90,1130,2.4,52)}${sp(560,1230,2.8,34)}`;
-S[4]=`${tp(4)}<h2 class="in" style="--d:.2s">One gentle question <mark>at a time.</mark></h2><p class="sub in" style="--d:.5s">Built on CBT ideas. No lectures, no pressure.</p>
-<div class="card" style="position:absolute;left:84px;top:560px;width:640px;height:500px;overflow:hidden;opacity:0;animation:up 1s cubic-bezier(.2,.8,.2,1) .8s forwards;background:#000"><img src="img/chat.png" style="width:640px;display:block;margin-top:-6px"></div>
-<div style="position:absolute;left:84px;top:826px;width:640px;height:216px;pointer-events:none"><div style="position:absolute;left:26px;right:92px;top:0;bottom:0;border:5px solid var(--y);border-radius:28px;opacity:0;animation:pop .6s 1.8s forwards"></div></div>
-<div class="chip pop" style="--d:2.3s;left:84px;top:1110px"><i></i>CBT-inspired</div>
-<div class="chip pop" style="--d:2.6s;left:360px;top:1110px"><i style="background:#2A44F0"></i>No lectures</div>
-${mas(2882,'right:30px;bottom:50px',1.4,430)}${sp(930,560,2.2,50)}${sp(790,650,2.6,30)}`;
-S[5]=`${tp(5)}<h2 class="in" style="--d:.2s">Two minutes. <mark>Type it</mark> or say it.</h2><p class="sub in" style="--d:.5s">Get the thought out of your head, fast.</p>
-<div class="card pop" style="--d:.9s;position:absolute;right:84px;top:560px;width:430px;padding:14px;border-radius:999px">
- <div style="position:relative;display:grid;grid-template-columns:1fr 1fr;font:700 34px Manrope;text-align:center">
- <div style="position:absolute;left:0;top:0;width:50%;height:100%;background:var(--y);border-radius:999px;animation:toggle 4s ease-in-out infinite 1.5s"></div>
- <div style="position:relative;padding:22px 0">Type</div><div style="position:relative;padding:22px 0">Voice</div></div></div>
-<div class="card pop" style="--d:1.3s;position:absolute;right:84px;top:720px;width:430px;height:260px;display:flex;align-items:center;justify-content:center;gap:14px">
- ${[60,110,170,90,140,200,120,70,150,100,60].map((h,i)=>`<i style="display:block;width:16px;height:${h}px;border-radius:9px;background:${i%3==1?'#FF1F8E':'#16181d'};transform-origin:50% 50%;animation:bar 1.1s ease-in-out infinite;animation-delay:${i*.09}s"></i>`).join('')}</div>
-<div class="chip pop" style="--d:1.8s;right:84px;top:1020px"><i style="background:#e5252a"></i>0:42 recording</div>
-${mas(2870,'left:60px;bottom:50px',1.2,580)}${sp(560,1180,2.2,40)}`;
-S[6]=`${tp(6)}<h2 class="in" style="--d:.2s">See your days, <mark>not just your thoughts.</mark></h2><p class="sub in" style="--d:.5s">A mood calendar that shows how you move.</p>
-<div class="ph" style="right:110px;top:500px;opacity:0;transform:rotate(5deg);animation:up 1.1s cubic-bezier(.2,.8,.2,1) .8s forwards"><img src="img/calendar.png">
- <div style="position:absolute;left:127px;top:268px;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:5px solid var(--y);animation:ring 1.8s ease-out infinite 1.8s;opacity:0"></div></div>
-${mas(2916,'left:30px;bottom:90px',1.3,520)}
-<div class="chip pop" style="--d:2s;left:84px;top:640px"><i></i>Spot patterns</div>
-<div class="chip pop" style="--d:2.4s;left:84px;top:740px"><i style="background:#FF1F8E"></i>Track every mood</div>${sp(560,600,2.2,40)}`;
-S[7]=`${tp(7)}<h2 class="in" style="--d:.2s">Gentle nudges, <mark>never guilt.</mark></h2><p class="sub in" style="--d:.5s">A reminder when you need one. Private by default.</p>
-<div class="card" style="position:absolute;left:84px;right:84px;top:560px;padding:30px 34px;display:flex;gap:26px;align-items:center;border-radius:48px;opacity:0;animation:drop 1s cubic-bezier(.2,.8,.2,1) 1s forwards">
- <div style="width:96px;height:96px;border-radius:26px;background:var(--y);display:grid;place-items:center;font:700 50px Poppins;flex:none">U</div>
- <div style="flex:1"><div style="display:flex;justify-content:space-between;font:600 24px Manrope;color:var(--mute)"><span>UNKNOT</span><span>now</span></div>
- <div style="font:700 36px/1.3 Poppins;margin-top:6px">A gentle nudge</div><div style="font:600 30px Manrope;color:var(--mute)">What's on your mind today?</div></div></div>
-<div class="chip pop" style="--d:2.2s;left:84px;top:800px"><i></i>Private by default</div>
-<div class="chip pop" style="--d:2.6s;left:84px;top:900px"><i style="background:#2A44F0"></i>Smart timing</div>
-${mas(2953,'right:60px;bottom:50px',1.6,560)}${sp(560,850,2.4,44)}${sp(900,1000,2.8,30)}`;
-S[8]=`<div class="chip pop" style="--d:.2s;left:50%;top:84px;transform:translateX(-50%);animation-name:pop"><i style="background:#2bd16b"></i>Now live</div>
-<div style="position:absolute;left:0;right:0;top:190px;display:flex;justify-content:center">${wm(190)}</div>
-<h2 class="in" style="--d:2.4s;text-align:center;position:absolute;left:84px;right:84px;top:470px;margin:0;font-size:62px;white-space:nowrap">Give your mind <mark>some space.</mark></h2>
-<p class="sub in" style="--d:2.7s;position:absolute;left:84px;right:84px;top:660px;text-align:center;margin:0">Free to try. Your thoughts stay yours.</p>
-<div class="pop" style="--d:3s;position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center"><div style="background:var(--ink);color:#fff;border-radius:999px;padding:28px 56px;font:700 40px Manrope;box-shadow:0 20px 40px -14px rgba(22,24,29,.5)">unknot-olive.vercel.app</div></div>
-<div style="position:absolute;left:0;right:0;top:920px;display:flex;justify-content:center;gap:18px"><div class="chip pop" style="--d:3.4s;position:static"><i></i>Save for later</div><div class="chip pop" style="--d:3.7s;position:static"><i style="background:#FF1F8E"></i>Send to an overthinker</div></div>
-${mas(2907,'left:40px;bottom:30px',3.2,430)}${mas(2882,'right:40px;bottom:30px',3.5,400)}${sp(520,1150,3.8,46)}${sp(500,1250,4.1,30)}${sp(90,860,4,34)}${sp(950,830,4.2,38)}`;
-const n=+(new URLSearchParams(location.search).get('s')||1);
-document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement('section');d.className='s on';d.id='slide';d.innerHTML=S[n];document.body.appendChild(d)});
-</script>
+<body>
+
+<!-- 1 cover -->
+<section class="s" id="s1" style="background:linear-gradient(180deg,#FFE9DA,#FFF7F1 70%,#fff)">
+ <div class="brand">Unknot.</div><div class="cnt">1/7</div>
+ <div style="position:absolute;left:64px;top:150px;font:700 232px/1 Poppins;letter-spacing:-9px">unknot<span style="color:#FF6A1F">.</span></div>
+ <div class="lab" style="position:absolute;left:84px;top:410px">Journal for overthinkers</div>
+ <div class="ph" style="left:530px;top:480px;width:420px;height:790px;transform:rotate(8deg)"><img src="img/home.png"></div>
+ <div class="mas" style="left:50px;bottom:60px;width:430px"><img src="img/v2907.svg"></div>
+ <div class="chip" style="left:84px;top:1000px"><i style="background:#2bd16b"></i>Now live</div>
+</section>
+
+<!-- 2 what is -->
+<section class="s" id="s2" style="background:#fff">
+ <div class="brand">Unknot.</div><div class="cnt">2/7</div>
+ <div class="ph" style="left:402px;top:130px;width:276px;height:580px;border-radius:44px;border-width:9px"><img src="img/mood.png"></div>
+ <div style="position:absolute;left:0;right:0;top:760px;text-align:center"><div class="lab">The idea</div>
+ <div style="font:700 56px Poppins;margin-top:22px">What is Unknot?</div>
+ <p style="font:600 40px/1.5 Manrope;max-width:880px;margin:30px auto 0">Unknot is a <span class="it">journaling app</span> that turns looping thoughts into gentle questions. Instead of replaying the same worry, you pick a mood, write it down, and see it from a <span class="it">kinder angle.</span></p></div>
+</section>
+
+<!-- 3 mascot + cards -->
+<section class="s" id="s3" style="background:linear-gradient(160deg,#EFE9FF,#F8F5FF)">
+ <div class="brand">Unknot.</div><div class="cnt">3/7</div>
+ <h2 style="position:absolute;left:84px;right:84px;top:170px">Write the thought <span class="it" style="font-size:88px">before it loops.</span></h2>
+ <div class="mas" style="left:250px;top:640px;width:600px"><img src="img/v2882.svg"></div>
+ <div class="card" style="left:70px;top:520px;width:300px;padding:22px 26px;transform:rotate(-6deg);display:flex;gap:18px;align-items:center"><img src="/home/user/unknot/assets/face-happy.svg" style="width:84px;height:84px;clip-path:circle(50%)"><div style="font:700 30px Manrope">I'm happy</div></div>
+ <div class="card" style="right:60px;top:560px;width:400px;padding:28px 32px;transform:rotate(5deg)"><div class="lab" style="font-size:18px;letter-spacing:2px">Today · 8:30 PM</div><div style="font:700 32px/1.3 Poppins;margin-top:10px">Did I say the wrong thing at lunch?</div></div>
+ <div class="card" style="left:90px;top:1040px;width:370px;padding:22px 26px;transform:rotate(4deg);display:flex;gap:18px;align-items:center"><img src="/home/user/unknot/assets/face-unsure.svg" style="width:84px;height:84px;clip-path:circle(50%)"><div style="font:700 30px Manrope">I'm not sure</div></div>
+ <div class="chip" style="right:80px;top:1010px"><i></i>Takes 2 minutes</div>
+</section>
+
+<!-- 4 tilted phone -->
+<section class="s" id="s4" style="background:linear-gradient(180deg,#FFF8DC,#fff)">
+ <div class="brand">Unknot.</div><div class="cnt">4/7</div>
+ <div style="position:absolute;left:560px;top:360px;width:640px;height:640px;border-radius:50%;background:#FFE9A0;opacity:.7"></div>
+ <div class="lab" style="position:absolute;left:84px;top:200px">How it helps</div>
+ <h2 style="position:absolute;left:84px;top:250px;font-size:66px">One gentle<br>question<br><span class="it" style="font-size:76px">at a time.</span></h2>
+ <p style="position:absolute;left:84px;top:690px;width:360px;font:600 30px/1.5 Manrope;color:var(--mute)">Built on CBT ideas. No lectures, no pressure. Just the next small question.</p>
+ <div style="position:absolute;left:500px;top:230px;width:440px;height:880px;transform:perspective(1800px) rotateY(-24deg) rotateX(6deg) rotateZ(5deg)"><div class="ph" style="left:0;top:0;width:440px;height:880px"><img src="img/chat.png"></div></div>
+</section>
+
+<!-- 5 store listing -->
+<section class="s" id="s5" style="background:#FFF3C9">
+ <div class="brand">Unknot.</div><div class="cnt">5/7</div>
+ <h2 style="position:absolute;left:84px;right:84px;top:170px;font-size:72px">Unknot in <span class="it" style="font-size:80px">your pocket.</span></h2>
+ <div style="position:absolute;left:84px;right:84px;top:400px;bottom:0;background:#fff;border-radius:56px 56px 0 0;box-shadow:0 -20px 60px -30px rgba(0,0,0,.25);padding:48px 48px 0;overflow:hidden">
+  <div style="display:flex;gap:30px;align-items:center"><div class="icon"></div>
+   <div style="flex:1"><div style="font:700 44px Poppins">Unknot</div><div style="font:600 26px Manrope;color:var(--mute)">Journal for overthinkers</div></div>
+   <div style="background:#16181d;color:#fff;border-radius:999px;padding:16px 44px;font:700 28px Manrope">Open</div></div>
+  <div style="display:flex;justify-content:space-between;margin:34px 0;padding:22px 20px;border-top:2px solid #eee;border-bottom:2px solid #eee;text-align:center;font:600 22px Manrope;color:var(--mute)">
+   <div><b style="display:block;font:700 30px Poppins;color:var(--ink)">Free</b>to try</div><div><b style="display:block;font:700 30px Poppins;color:var(--ink)">Private</b>by default</div><div><b style="display:block;font:700 30px Poppins;color:var(--ink)">2 min</b>a day</div><div><b style="display:block;font:700 30px Poppins;color:var(--ink)">CBT</b>inspired</div></div>
+  <div style="display:flex;gap:22px"><div style="flex:1;height:640px;border-radius:34px;overflow:hidden;background:#000"><img src="img/mood.png" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1;height:640px;border-radius:34px;overflow:hidden;background:#000"><img src="img/chat.png" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1;height:640px;border-radius:34px;overflow:hidden;background:#000"><img src="img/calendar.png" style="width:100%;height:100%;object-fit:cover"></div></div>
+ </div>
+</section>
+
+<!-- 6 two phones -->
+<section class="s" id="s6" style="background:#fff">
+ <div class="brand">Unknot.</div><div class="cnt">6/7</div>
+ <h2 style="position:absolute;left:84px;right:84px;top:160px;font-size:76px">Discover calm <span class="it" style="font-size:86px">in seconds.</span></h2>
+ <p style="position:absolute;left:84px;top:380px;width:820px;font:600 34px/1.5 Manrope;color:var(--mute)">Pick a mood, write it out, and watch your days turn into a pattern you can actually see.</p>
+ <div style="position:absolute;left:0;right:0;top:560px;bottom:0;background:linear-gradient(180deg,#FFE9DA,#EFE9FF)"></div>
+ <div class="ph" style="left:140px;top:560px;width:340px;height:720px"><img src="img/reflections.png"></div>
+ <div class="ph" style="left:600px;top:610px;width:340px;height:720px"><img src="img/calendar.png"></div>
+</section>
+
+<!-- 7 end -->
+<section class="s" id="s7" style="background:linear-gradient(180deg,#fff,#FFF1E8)">
+ <div class="brand">Unknot.</div><div class="cnt">7/7</div>
+ <div class="icon" style="position:absolute;left:480px;top:180px"></div>
+ <div style="position:absolute;left:84px;right:84px;top:360px;text-align:center"><h2 style="font-size:84px">Ready to <span class="it" style="font-size:96px">unknot</span> your mind?</h2>
+ <p style="font:600 36px/1.5 Manrope;color:var(--mute);margin-top:26px">Unknot is live. Free to try. Your thoughts stay yours.</p>
+ <div style="display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:28px 56px;font:700 40px Manrope;margin-top:44px;box-shadow:0 20px 40px -14px rgba(22,24,29,.5)">unknot-olive.vercel.app</div></div>
+ <div class="mas" style="left:40px;bottom:40px;width:470px"><img src="img/v2907.svg"></div>
+ <div class="mas" style="right:40px;bottom:40px;width:440px"><img src="img/v2882.svg"></div>
+</section>
