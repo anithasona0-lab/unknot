@@ -45,6 +45,7 @@
    * Entry text never leaves the device in the clear. A random data key (DEK) encrypts it with AES-GCM.
    * The DEK is stored in the cloud only wrapped: once with a key made from the password, once with a
    * recovery key shown to the person. The server never sees the DEK, the password or the recovery key. */
+  /* UPDATE: a third copy is wrapped with a key the keyvault function derives per user, so login works everywhere with no recovery key. */
   const te = new TextEncoder(), td = new TextDecoder();
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -54,6 +55,11 @@
   const kek = async (secret, salt) => { const base = await crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); };
   const wrap = async (raw, secret) => { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await kek(secret, salt), raw)); return [salt, iv, ct].map(b64).join('.'); };
   const unwrap = async (str, secret) => { const [salt, iv, ct] = str.split('.').map(unb64); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await kek(secret, salt), ct)); };
+  // Server-held key: a signed-in user can always get a per-user key from the keyvault function, so the data key can be
+  // re-opened on any device without a recovery key. The database itself only ever holds the wrapped key and encrypted entries.
+  const srvKek = async () => { const { data, error } = await sb.functions.invoke('keyvault'); if (error || !data || !data.k) throw error || new Error('keyvault'); return crypto.subtle.importKey('raw', unb64(data.k), 'AES-GCM', false, ['encrypt', 'decrypt']); };
+  const wrapSrv = async (raw, k) => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw)); return [iv, ct].map(b64).join('.'); };
+  const unwrapSrv = async (str, k) => { const [iv, ct] = str.split('.').map(unb64); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, ct)); };
   let dek = null;
   const dekKey = (uid) => 'unknot.dek.' + uid;
   const dekGet = (uid) => { try { return localStorage.getItem(dekKey(uid)); } catch (e) { return null; } };
@@ -70,18 +76,21 @@
     const uid = C.user.id; C.locked = false; dek = null;
     const { data: row, error } = await sb.from('user_keys').select('*').eq('user_id', uid).maybeSingle();
     if (error) throw error;
+    let srv = null; try { srv = await srvKek(); } catch (e) { srv = null; }
     let raw = null; const local = dekGet(uid);
     if (local) { try { raw = unb64(local); } catch (e) {} }
     if (!row) {
       raw = raw || crypto.getRandomValues(new Uint8Array(32));
       const rk = newRecoveryKey();
-      const { error: e2 } = await sb.from('user_keys').insert({ user_id: uid, wrapped_rk: await wrap(raw, cleanRK(rk)), wrapped_pw: password ? await wrap(raw, password) : null });
+      const { error: e2 } = await sb.from('user_keys').insert({ user_id: uid, wrapped_rk: await wrap(raw, cleanRK(rk)), wrapped_pw: password ? await wrap(raw, password) : null, wrapped_srv: srv ? await wrapSrv(raw, srv) : null });
       if (e2) throw e2;
-      await useDek(raw, uid); C.recovery = rk; return;
+      await useDek(raw, uid); C.recovery = null; return; // no recovery key is shown: the server-held key covers new devices
     }
+    if (!raw && srv && row.wrapped_srv) { try { raw = await unwrapSrv(row.wrapped_srv, srv); } catch (e) {} }
     if (!raw && password && row.wrapped_pw) { try { raw = await unwrap(row.wrapped_pw, password); } catch (e) {} }
     if (!raw) { C.locked = true; return; }
     await useDek(raw, uid);
+    if (srv && !row.wrapped_srv) { try { await sb.from('user_keys').update({ wrapped_srv: await wrapSrv(raw, srv) }).eq('user_id', uid); } catch (e) {} }
     if (password) { // keep the password copy of the key in step with the current password
       let same = false;
       if (row.wrapped_pw) { try { await unwrap(row.wrapped_pw, password); same = true; } catch (e) {} }

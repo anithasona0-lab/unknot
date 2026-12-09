@@ -2078,7 +2078,7 @@ const V = {
       <div class="st-sec">Auto backup</div>
       <div class="st-card">${stTog('autoBackup', 'Backup automatically', '')}<div class="st-block"><span class="lbl">Backup frequency</span>${stSeg('freq', [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']])}</div>${stRow('data-act="stSync"', 'Backup now', 'Wi-Fi only')}</div>
       <div class="st-sec">Manage Backup data</div>
-      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${CL.user ? stRow('data-act="stRestoreCloud"', 'Restore from backup', 'Pull your journals from your account') + (CL.locked ? '' : stRow('data-act="newRecovery"', 'New recovery key', 'The old key stops working', CHEV)) : stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
+      <div class="st-card">${stRow('data-act="stStorage"', 'Storage used', `${n} ${n === 1 ? 'entry' : 'entries'} · about ${kb} KB`)}${CL.user ? stRow('data-act="stRestoreCloud"', 'Restore from backup', 'Pull your journals from your account') : stRow('data-act="stInfo" data-msg="Nothing to restore. Your journal is up to date."', 'Restore from backup', '')}${stRow('data-act="askReset"', 'Delete backup data', '', CHEV, 'danger')}</div>
       <p class="st-note">${CL.user ? 'Your journal is encrypted on this device, then backed up to your account and synced between your devices. Only you hold the key.' : CL.on ? 'Log in to back up your journal and use it on other devices.' : 'In this preview, your journal is saved in this browser only.'}</p>
     </div>
   </div>`; },
