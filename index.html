@@ -2268,6 +2268,16 @@ function bindReflectCard() {
   const up = () => { if (x0 == null) return; x0 = null; if (Math.abs(dx) > 70) rcSwipe(c, dx > 0 ? 1 : -1); else { c.classList.add('snap'); c.style.transform = ''; c.style.opacity = ''; } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
 }
+// keep the line being typed above the Continue button / keyboard (iOS does not scroll inner containers for you)
+function keepCaretVisible() {
+  const a = document.activeElement, body = a && a.closest && a.closest('.body'); if (!body) return;
+  let r = null; if (a.isContentEditable) { const sel = getSelection(); if (sel.rangeCount) { const rg = sel.getRangeAt(0); r = rg.getClientRects()[0]; if (!r || !r.height) { const n = rg.startContainer, el = n.nodeType === 1 ? (n.childNodes[rg.startOffset] && n.childNodes[rg.startOffset].nodeType === 1 ? n.childNodes[rg.startOffset] : n) : n.parentElement; r = el && el !== a ? el.getBoundingClientRect() : null; } } } else r = a.getBoundingClientRect();
+  if (!r || (!r.height && !r.width)) return;
+  const bb = body.getBoundingClientRect(), pad = 24;
+  if (r.bottom > bb.bottom - pad) body.scrollTop += r.bottom - bb.bottom + pad;
+  else if (r.top < bb.top + pad) body.scrollTop -= bb.top + pad - r.top;
+}
+document.addEventListener('input', () => requestAnimationFrame(keepCaretVisible));
 function dotMenu(items) {
   const scr = $app.querySelector('.screen'); if (!scr) return;
   const old = scr.querySelector('.menu'); if (old) { old.remove(); scr.querySelectorAll('.jr-dim').forEach(n => n.remove()); return; }
@@ -2322,6 +2332,7 @@ function entryMenu(card) {
     $app.style.setProperty('--kbh', open ? Math.max(0, base - vv.height - vv.offsetTop) + 'px' : '0px');
     $app.classList.toggle('kb-open', open);
     const cb = document.getElementById('chatBody'); if (open && cb) cb.scrollTop = cb.scrollHeight;
+    if (open) keepCaretVisible();
     if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
 
   vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); window.addEventListener('resize', kb);
