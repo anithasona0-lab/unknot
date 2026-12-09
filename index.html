@@ -1891,7 +1891,7 @@ const V = {
       <div class="st-sec">Account</div>
       <div class="st-card">${stRow('data-act="stGo" data-to="stAccount"', 'Your account', 'Profile, email, password')}${S.st.plan ? stRow('data-act="toPremium"', 'Manage premium', 'Plan, payment, billing') : stRow('data-act="toPremium"', 'Unknot Plus', 'Try it free for 7 days', '<span class="pw-plus">Plus</span>')}</div>
       <div class="st-sec">Personalise</div>
-      <div class="st-card">${stRow('data-act="toReminders"', 'Reminders', 'Time, days, pause')}${stRow('data-act="stGo" data-to="stPrefs"', 'Preference', 'Appearance, calendar, language')}</div>
+      <div class="st-card">${stRow('data-act="toReminders"', 'Reminders', 'Time, days, pause')}${stRow('data-act="stGo" data-to="stPrefs"', 'Preference', 'Appearance, calendar, language')}${isStandalone() ? '' : stRow('data-act="installApp"', 'Install Unknot', isIOS ? 'Add it to your Home Screen' : 'Get the app on your phone')}</div>
       <div class="st-sec">Protect</div>
       <div class="st-card">${stRow('data-act="stGo" data-to="stPrivacy"', 'Privacy and security', 'App lock, hidden entries')}${stRow('data-act="stGo" data-to="stBackup"', 'Backup & sync', 'Auto backup, restore')}</div>
       <div class="st-sec">Support</div>
@@ -2043,8 +2043,6 @@ const V = {
         <div class="st-block"><span class="lbl" style="color:#8a8a8a">Week starts on</span><span class="val" style="display:block;font:500 16px var(--font-head);margin:-4px 0 12px">${{ sun: 'Sunday', mon: 'Monday', tue: 'Tuesday' }[S.st.weekStart]}</span>${stSeg('weekStart', [['sun', 'Sun'], ['mon', 'Mon'], ['tue', 'Tue']])}</div>
         ${stRow('data-act="stDateFmt"', `<span class="lbl" style="font-family:var(--font-body);font-weight:400;letter-spacing:1px">Date format</span>[${S.st.dateFmt}]`, '')}
       </div>
-      <div class="st-sec">App</div>
-      <div class="st-card">${stRow('data-act="installApp"', 'Install Unknot', isStandalone() ? 'Already on your Home Screen' : 'Add it to your Home Screen')}</div>
       <div class="st-sec">Language</div>
       <div class="st-card">${stRow('data-act="stInfo" data-msg="More languages are on the way"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400;letter-spacing:1px">App language</span>English', '')}${stRow('data-act="stInfo" data-msg="Region follows your phone’s settings"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400;letter-spacing:1px">Region</span>India', '')}</div>
     </div>
@@ -2293,13 +2291,14 @@ const inAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|Snapchat|TikTok|Line\//i.test(n
 function installOffer(after, force) {
   const done = () => { after && after(); };
   if (isStandalone()) { if (force) toast('Unknot is already installed on this phone'); return done(); }
+  if (force && installEvt) { const e = installEvt; installEvt = null; return void (async () => { try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') toast('Unknot is being added to your Home Screen'); } catch (x) {} })(); }
   if (!force && S.st.installAsked) return done();
   if (!force && !installEvt && !isIOS && !inAppBrowser) return done();
   S.st.installAsked = true; save();
   let body, btn = 'Got it';
   if (inAppBrowser) body = 'You’re inside another app’s browser, which can’t install apps.<br>1. Tap the ••• menu at the top right<br>2. Choose “Open in browser” (Safari or Chrome)<br>3. Then install Unknot from there';
   else if (installEvt) { body = 'Install Unknot for a full-screen app on your phone, with reminders that arrive like any other app.'; btn = 'Install'; }
-  else if (isIOS) body = 'Add Unknot to your Home Screen for the full app and reminders.<br>1. Tap the Share button (the square with an arrow)<br>2. Scroll and choose “Add to Home Screen”<br>3. Tap Add, then open Unknot from your Home Screen';
+  else if (isIOS) body = 'Add Unknot to your Home Screen for the full app and reminders.<br>1. Tap the Share button (the square with an arrow, next to the address bar)<br>2. Tap “More” or scroll down the list until you see “Add to Home Screen”<br>3. Tap it, then tap “Add” (top right) to save<br>4. Open Unknot from your Home Screen';
   else body = 'Open your browser’s menu (⋮) and choose “Install app” or “Add to Home screen”.';
   const d = sheet(`<h2 class="h3" style="margin:0 0 8px">Install Unknot</h2><p class="small" style="font-size:14px;line-height:1.6;margin:0 0 14px">${body}</p><button class="btn" data-x="ok">${btn}</button>${installEvt ? '<button class="btn ghost" data-x="no" style="margin-top:8px">Not now</button>' : ''}`);
   const close = () => { d.remove(); done(); };
