@@ -633,6 +633,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .wl-tips div { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #141414; border: 1px solid #1e1e1e; font: 400 14px/1.4 var(--font-body); color: #e6e6e6; }
 .wl-tips b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fad311; color: #111; display: grid; place-items: center; font: 600 14px var(--font-head); }
 .perm-list { display: grid; gap: 8px; margin: 0 0 16px; } .perm-list div { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); } .perm-list b { display: block; font: 600 14px var(--font-body); } .perm-list span { font: 400 13px var(--font-body); color: #aaa; }
+.pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; } .pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #777; } .pin-dots i.on { background: #fff; border-color: #fff; }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .pin-keys button { height: 54px; border-radius: 14px; background: rgba(255,255,255,.07); font: 600 22px var(--font-head); } .pin-keys .pin-x { background: none; font: 500 14px var(--font-body); color: #aaa; }
+.pin-forgot { display: block; margin: 14px auto 0; color: #a6c1fb; font: 500 13px var(--font-body); }
 .ph-tools { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .ph-tools[hidden] { display: none; }
 .ph-tools button { padding: 9px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #2d2b2c; color: #e6e6e6; font: 500 13px var(--font-body); letter-spacing: .5px; }
@@ -1226,6 +1229,7 @@ function toast(msg) { document.querySelectorAll('.toast').forEach(t => t.remove(
 let stack = [];
 let current = null;
 function go(name, params = {}, { replace = false, reset = false, anim = null } = {}) {
+  if (!['stHidden', 'entry'].includes(name)) vaultOpen = false;
   go.at = Date.now(); if (typeof dictCtl !== 'undefined' && dictCtl) dictCtl.stop();
   if (reset) stack = []; else if (current && !replace) stack.push(current);
   current = { name, params, anim };
@@ -1762,7 +1766,7 @@ const V = {
 
   journal: ({ view = 'list', q = '', search = false, sel, fav = false }) => { const now = new Date();
     const all = sorted().filter(e => !fav || e.fav); const list = q ? all.filter(e => (e.thought + ' ' + (e.sentence || '')).toLowerCase().includes(q.toLowerCase())) : all;
-    const head = `<div class="jr-head"><div class="jr-tools">${view === 'list' ? `<button class="round" data-act="jrSearch" aria-label="Search entries" aria-pressed="${search}">${I.search}</button>` : ''}<button class="round" data-act="jrMore" aria-label="More">${I.more}</button></div><h1 class="h1" style="margin:6px 0 4px">My Journal</h1><p class="lead" style="margin:0 auto;color:#fffbfb;font-size:14px">Everything you’ve put into words.</p></div>
+    const head = `<div class="jr-head"><div class="jr-tools">${view === 'list' ? `<button class="round" data-act="jrSearch" aria-label="Search entries" aria-pressed="${search}">${I.search}</button>` : ''}<button class="round" data-act="vaultOpen" aria-label="Vault">${I.lock}</button><button class="round" data-act="jrMore" aria-label="More">${I.more}</button></div><h1 class="h1" style="margin:6px 0 4px">My Journal</h1><p class="lead" style="margin:0 auto;color:#fffbfb;font-size:14px">Everything you’ve put into words.</p></div>
       <div class="jr-switch"><div role="radiogroup" aria-label="View"><button data-act="jrView" data-v="list" aria-pressed="${view === 'list'}" aria-label="List view">${I.list}</button><button data-act="jrView" data-v="cal" aria-pressed="${view === 'cal'}" aria-label="Calendar view">${I.cal}</button></div></div>`;
     let content;
     if (view === 'cal') {
@@ -1988,20 +1992,22 @@ const V = {
       <div class="st-sec">Lock After</div>
       <div class="st-card">${stSeg('lockAfter', [['0', 'Instantly'], ['1m', '1 Minute'], ['5m', '5 Minutes']])}</div>
       <div class="st-sec">Require Biometrics For</div>
-      <div class="st-card">${stTog('reqHidden', 'Hidden entries', 'Ask again before opening')}${stTog('reqExport', 'Exporting data', 'Authenticate before exporting')}</div>
+      <div class="st-card">${stTog('reqExport', 'Exporting data', 'Authenticate before exporting')}</div>
       <p class="st-note">Your biometric data stays on your device and is never shared with us.</p>
     </div>
     <div class="foot"><button class="btn" data-act="stSaved">Save Changes</button></div>
   </div>`,
 
-  stHidden: () => { const list = S.entries.filter(e => e.hidden).sort((a, b) => new Date(b.at) - new Date(a.at)); return `<div class="screen">
-    ${stTop('Hidden journal')}
+  stHidden: () => { if (!vaultOpen) return `<div class="screen">${stTop('Vault')}<div class="body st-body"><div class="st-hero"><h2>Your Vault is locked</h2><p>Hidden journals live here, behind your PIN.</p></div></div><div class="foot"><button class="btn" data-act="vaultOpen">Unlock with PIN</button></div></div>`;
+    const list = S.entries.filter(e => e.hidden).sort((a, b) => new Date(b.at) - new Date(a.at)); return `<div class="screen">
+    ${stTop('Vault')}
     <div class="body st-body">
-      <div class="st-hero"><h2>Private by design</h2><p>Hidden journals stay out of your timeline, search and reminders. They only open after you unlock.</p></div>
-      <div class="st-card" style="margin-top:12px">${stTog('hiddenUnlock', 'Required unlock to view', 'Biometric or passcode')}</div>
+      <div class="st-hero"><h2>Private by design</h2><p>Hidden journals stay out of your timeline, search and reminders. They only open with your PIN.</p></div>
       <div class="st-sec">Hidden journals</div>
       ${list.length ? `<div class="st-card">${list.map(e => `<div class="st-row"><button class="st-t" style="text-align:left" data-act="stOpenHidden" data-id="${e.id}"><b>${esc(titleOf(e.thought))}</b><small>${fmtLong(e.at)}</small></button><button class="rv" data-act="stUnhide" data-id="${e.id}">Unhide</button></div>`).join('')}</div>
-      <p class="st-note">Unhiding returns a journal to its original date in your timeline.</p>` : '<p class="st-note">Nothing hidden. Lock an entry in the editor to keep it here.</p>'}
+      <p class="st-note">Unhiding returns a journal to its original date in your timeline.</p>` : '<p class="st-note">Nothing hidden yet. Use Lock on any entry to move it here.</p>'}
+      <div class="st-sec">PIN</div>
+      <div class="st-card">${stRow('data-act="vaultChange"', 'Change PIN', '')}${stRow('data-act="vaultLock"', 'Lock Vault now', '')}</div>
     </div>
     ${list.length ? '<div class="foot"><button class="btn ghost" data-act="stUnhideAll">Unhide All</button></div>' : ''}
   </div>`; },
@@ -2047,7 +2053,7 @@ const V = {
       <div class="st-sec">App Lock</div>
       <div class="st-card">${stTog('appLock', 'App lock', 'Ask to unlock on open')}${stRow('data-act="stGo" data-to="stBio"', 'Unlock method', 'Passcode / biometrics')}${stRow('data-act="stPass"', 'Change passcode', '')}</div>
       <div class="st-sec">Your Journals</div>
-      <div class="st-card">${stRow('data-act="stGo" data-to="stHidden"', 'Hidden journals', `Locked with biometrics · ${nh}`)}${stRow('data-act="stGo" data-to="stArchived"', 'Archived journals', `Out of sight, not deleted · ${na}`)}</div>
+      <div class="st-card">${stRow('data-act="stGo" data-to="stArchived"', 'Archived journals', `Out of sight, not deleted · ${na}`)}</div>
       <div class="st-sec">Notifications</div>
       <div class="st-card">${stTog('notifPrivacy', 'Notification privacy', 'Hide hidden content on lock screen')}</div>
       <div class="st-sec">Manage permissions</div>
@@ -2227,6 +2233,45 @@ function manglish(t) { let o = ''; const c = [...(t || '')];
     else if (ML[ch]) o += ML[ch]; else if (MLEND[ch]) o += MLEND[ch]; else o += ch; }
   return o.replace(/njnj/g, 'nj').replace(/ngk/g, 'nk').replace(/ngg/g, 'ng').replace(/ththa/g, 'tha'); }
 const speechText = t => vLang() === 'mg' ? manglish(t) : t;
+/* ---------- Vault: hidden journals behind a PIN (a lock on this device, not encryption) ---------- */
+let vaultOpen = false;
+async function pinHash(p) { const salt = S.st.pinSalt || (S.st.pinSalt = Math.random().toString(36).slice(2) + Date.now().toString(36)); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// 4-digit pad in a sheet. Resolves with the digits, 'forgot', or null when cancelled.
+function pinPad(title, sub, { forgot = false } = {}) {
+  return new Promise(res => {
+    const d = sheet(`<h2 class="h3" style="margin:0">${title}</h2><p class="small" style="font-size:14px;margin:6px 0 16px">${sub || ''}</p><div class="pin-dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+      <div class="pin-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" class="pin-x" data-x="cancel">Cancel</button><button type="button" data-n="0">0</button><button type="button" class="pin-x" data-x="del" aria-label="Delete">⌫</button></div>${forgot ? '<button type="button" class="pin-forgot" data-x="forgot">Forgot PIN?</button>' : ''}`);
+    let v = ''; const dots = [...d.querySelectorAll('.pin-dots i')], paint = () => dots.forEach((x, i) => x.classList.toggle('on', i < v.length));
+    const done = r => { d.remove(); res(r); };
+    d.addEventListener('click', ev => { if (ev.target === d) done(null); });
+    d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (v.length < 4) v += b.dataset.n; paint(); if (v.length === 4) setTimeout(() => done(v), 120); });
+    d.querySelector('[data-x=del]').onclick = () => { v = v.slice(0, -1); paint(); };
+    d.querySelector('[data-x=cancel]').onclick = () => done(null);
+    const f = d.querySelector('[data-x=forgot]'); if (f) f.onclick = () => done('forgot');
+  });
+}
+async function vaultOpenFlow() {
+  if (!S.st.pinHash) {
+    const a = await pinPad('Create your Vault PIN', 'Choose 4 digits. You’ll need them to open hidden journals.'); if (!a || a === 'forgot') return;
+    const b = await pinPad('Confirm your PIN', 'Enter the same 4 digits once more.'); if (!b) return;
+    if (a !== b) return toast('Those didn’t match. Try again.');
+    S.st.pinHash = await pinHash(a); save(); vaultOpen = true; toast('Vault ready'); return go('stHidden');
+  }
+  for (;;) {
+    const p = await pinPad('Enter your PIN', 'Your Vault is locked.', { forgot: true }); if (!p) return;
+    if (p === 'forgot') { const d = sheet(`<h2 class="h3" style="margin:0 0 8px">Reset your PIN?</h2><p class="small" style="font-size:14px;line-height:1.5;margin:0 0 14px">Your hidden journals stay hidden and safe. You’ll choose a new PIN right now.</p><button class="btn" data-x="ok">Reset PIN</button><button class="btn ghost" data-x="no" style="margin-top:8px">Cancel</button>`);
+      const ok = await new Promise(r => { d.querySelector('[data-x=ok]').onclick = () => { d.remove(); r(true); }; d.querySelector('[data-x=no]').onclick = () => { d.remove(); r(false); }; }); if (!ok) return;
+      S.st.pinHash = ''; save(); return vaultOpenFlow(); }
+    if (await pinHash(p) === S.st.pinHash) { vaultOpen = true; return go('stHidden'); }
+    toast('That PIN isn’t right.');
+  }
+}
+async function vaultChangePin() {
+  const o = await pinPad('Current PIN', 'Enter it to change it.'); if (!o || o === 'forgot') return;
+  if (await pinHash(o) !== S.st.pinHash) return toast('That PIN isn’t right.');
+  const a = await pinPad('New PIN', 'Choose 4 digits.'); if (!a) return; const b = await pinPad('Confirm new PIN', 'Enter it once more.'); if (!b) return;
+  if (a !== b) return toast('Those didn’t match.'); S.st.pinHash = await pinHash(a); save(); toast('PIN changed');
+}
 /* ---------- permissions: ask inside the app first, explain only if the browser has blocked it ---------- */
 const PERM_INFO = {
   microphone: { name: 'Microphone', why: 'to turn your voice into text' },
@@ -2409,7 +2454,7 @@ function entryMenu(card) {
   m.querySelector('[data-m=edit]').onclick = () => { close(); CI = { editId: e.id, mood: e.mood, thought: e.thought, html: e.html || '', answers: {}, friend: '', light: '', after: null, moodFromHome: false, fav: e.fav }; go('editor', {}, { anim: 'dissolve' }); };
   m.querySelector('[data-m=fav]').onclick = () => { e.fav = !e.fav; save(); close(); render(); toast(e.fav ? 'Added to favourites' : 'Removed from favourites'); };
   m.querySelector('[data-m=arc]').onclick = () => { e.archived = true; save(); close(); render(); toast('Archived. Find it in Settings › Privacy & security.'); };
-  m.querySelector('[data-m=lock]').onclick = () => { e.hidden = true; save(); close(); render(); toast('Moved to Hidden journals'); };
+  m.querySelector('[data-m=lock]').onclick = () => { e.hidden = true; save(); close(); render(); toast('Moved to your Vault (lock icon in My Journal)'); };
   m.querySelector('[data-m=del]').onclick = () => { close(); const d = document.createElement('div'); d.className = 'scrim center';
     d.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delT2"><svg class="peek" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="33" fill="#fad311"/><ellipse cx="24" cy="30" rx="3" ry="3.5" fill="#030303"/><ellipse cx="42" cy="30" rx="3" ry="3.5" fill="#030303"/><path d="M25 44q8-6 16 0" stroke="#030303" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><h2 class="h3" id="delT2">Ready to let this one go?</h2><p class="small" style="font-size:13px;margin:8px auto 0;max-width:24ch">This will permanently remove it from your journal.</p><div class="row"><button class="btn keep" data-x="keep">Keep it</button><button class="btn danger" data-x="del">Delete</button></div></div>`;
     $app.appendChild(d); d.querySelector('[data-x=keep]').onclick = () => d.remove(); d.querySelector('[data-x=del]').onclick = () => { S.entries = S.entries.filter(x => x.id !== e.id); save(); d.remove(); render(); toast('Entry deleted'); }; };
@@ -2660,7 +2705,7 @@ function act(a, el) {
     case 'jrMore': return dotMenu([
       { label: current.params.fav ? 'Show all entries' : 'Favourites only', icon: I.heart, fn: () => { current.params = { ...current.params, fav: !current.params.fav }; render(); } },
       { label: 'Archived journals', icon: I.archive, fn: () => go('stArchived') },
-      { label: 'Hidden journals', icon: I.lock, fn: () => go('stHidden') },
+      { label: 'Vault', icon: I.lock, fn: () => vaultOpenFlow() },
       { label: 'Reminders', icon: I.bell, fn: () => act('toReminders') },
       { label: 'Settings', icon: I.gear, fn: () => go('profile', {}, { reset: true }) }]);
     case 'entMenu': { const e = S.entries.find(x => x.id === current.params.id); if (!e) return; return dotMenu([
@@ -2793,9 +2838,10 @@ function act(a, el) {
     case 'stUnhideAll': S.entries.forEach(e => { e.hidden = false; }); save(); render(); return toast('All journals unhidden');
     case 'stRestore': { const e = S.entries.find(x => x.id === el.dataset.id); if (e) e.archived = false; save(); render(); return toast('Restored to your timeline'); }
     case 'stRestoreAll': S.entries.forEach(e => { e.archived = false; }); save(); render(); return toast('All journals restored');
-    case 'stOpenHidden': { const id = el.dataset.id; if (!S.st.hiddenUnlock) return go('entry', { id });
-      const d = sheet(`${FP.replace('stroke="#fff"', 'stroke="#fad311"').replace('width="28" height="28"', 'width="44" height="44"')}<h2 class="h3" style="margin-top:10px">Unlock to view</h2><p class="small" style="font-size:14px;margin-top:6px">Use Face ID or your passcode to open this hidden journal.</p><div class="row"><button class="btn ghost" data-x="no">Cancel</button><button class="btn" data-x="ok">Unlock</button></div>`);
-      d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); go('entry', { id }); }; return; }
+    case 'stOpenHidden': return go('entry', { id: el.dataset.id });
+    case 'vaultOpen': return vaultOpenFlow();
+    case 'vaultChange': return vaultChangePin();
+    case 'vaultLock': vaultOpen = false; toast('Vault locked'); return back();
     case 'stDateFmt': { const ks = Object.keys(FMT); S.st.dateFmt = ks[(ks.indexOf(S.st.dateFmt) + 1) % ks.length]; save(); render(); return toast(`Dates now show as ${FMT[S.st.dateFmt](new Date())}`); }
     case 'stFaq': { const k = +el.dataset.k; current.params = { open: current.params.open === k ? undefined : k }; return render(); }
     case 'stSync': { const b = $app.querySelector('.st-sync'); if (b) { b.classList.add('busy'); b.disabled = true; }
