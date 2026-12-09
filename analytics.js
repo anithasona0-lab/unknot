@@ -2,7 +2,7 @@
    Privacy: never sends journal text, names, emails or passwords. Only screen names,
    coarse feature events and the mood id. Honour Do Not Track. */
 (function () {
-  var KEY = 'phc_xfMXfX8vJ4ARYMhgEz8fkWmD6enF5YDL2wEqBAcSwBag'; // public project key (write-only)
+  var KEY = 'phc_vU5LS48idwdz8DW7AcManRYGH7usSLgbsSGDY2FYYZGK'; // public project key (write-only)
   var HOST = 'https://us.i.posthog.com';
   var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
   var id;
