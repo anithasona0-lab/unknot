@@ -86,7 +86,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 
 /* short phones (iPhone Safari with toolbars): tighten spacing so main screens fit without scrolling */
 .screen.ed-lite { overflow: hidden; }
-.home-body > .home-comp { flex-shrink: 1; min-height: 0; object-fit: contain; }
 @media (max-height: 720px) {
   .screen .opts.plain { gap: 12px; margin-top: 22px; }
   .screen .opt.plain { padding: 8px 2px; }
@@ -94,7 +93,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   .screen .rm-art, .screen .rm-art-btn { width: min(290px, 22vh); }
   .screen .rm-hint { margin-bottom: 12px; }
   .screen.rm .title { margin-top: 0; }
-  .home-body .home-comp { max-height: 150px; }
 }
 /* header */
 .top { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 24px 0; height: 56px; }
@@ -813,20 +811,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .persp .quote { position: absolute; left: 23px; top: 78px; width: 326px; margin: 0; text-align: center; font: 500 18px/33px var(--font-head); letter-spacing: .18px; text-wrap: pretty; max-height: 160px; overflow: hidden; }
 .pe-ask { position: absolute; left: 24px; top: 552px; width: 372px; margin: 0; text-align: center; font: 400 14px/27.4px var(--font-body); letter-spacing: .56px; color: #bbb7b9; text-wrap: pretty; }
 .pe-btn { position: absolute; left: 24px; top: 763px; width: 372px; height: 49px; padding: 0; font: 600 18px var(--font-head); letter-spacing: .36px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
-.cp-stack { position: absolute; inset: 0; z-index: 1; }
-.cp-card { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; will-change: transform; }
-.cp-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.screen.cp { align-items: stretch; }
+.cp-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 8px 20px 0; }
+.cp-stack { position: relative; width: min(340px, 100%, calc((100dvh - 290px) * .865)); aspect-ratio: 377 / 436; container-type: inline-size; flex: none; }
+.cp-card, .cp-back { position: absolute; inset: 0; }
+.cp-card { touch-action: pan-y; cursor: grab; will-change: transform; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .cp-card img { pointer-events: none; -webkit-user-drag: none; }
 .cp-card.snap { transition: transform .28s ease, opacity .28s ease; }
+.cp-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cp-back { transform: scale(.92) rotate(-3deg); opacity: .45; filter: saturate(.8); }
-.cp-more { position: absolute; left: 0; right: 0; top: 548px; text-align: center; font: 500 13px var(--font-body); letter-spacing: .5px; color: #9a96a0; z-index: 2; }
-.cp-art { position: absolute; left: 22px; top: 104px; width: 377px; height: 436px; }
-.cp-h { position: absolute; left: 52px; top: 317px; width: 315px; margin: 0; text-align: center; font: 700 28px/36px var(--font-head); letter-spacing: .56px; color: #1e1240; text-wrap: pretty; }
+.cp-txt { position: absolute; left: 10%; right: 10%; top: 31%; height: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; text-align: center; color: #1e1240; }
+.cp-h { margin: 0; font: 700 26px/1.2 var(--font-head); font: 700 7.6cqw/1.2 var(--font-head); letter-spacing: .02em; text-wrap: balance; }
 .cp-h span { font-style: italic; font-weight: 600; }
-.cp-b { position: absolute; left: 74px; top: 405px; width: 271px; margin: 0; text-align: center; font: 500 16px/22.4px var(--font-body); letter-spacing: .64px; color: #1e1240; text-wrap: pretty; }
-.cp-c { position: absolute; left: 50px; top: 580px; width: 320px; margin: 0; text-align: center; font: 400 14px/20px var(--font-body); color: #bbb7b9; text-wrap: pretty; }
-.cp-foot { position: absolute; left: 24px; top: 758px; width: 372px; display: flex; flex-direction: column; gap: 10px; }
-.cp-foot .btn:not(.ghost) { height: 54px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
+.cp-b { margin: 0; font: 500 15px/1.4 var(--font-body); font: 500 4.5cqw/1.4 var(--font-body); letter-spacing: .03em; text-wrap: pretty; }
+.cp-more { font: 500 13px var(--font-body); letter-spacing: .5px; color: #9a96a0; }
+.cp-c { margin: 0; text-align: center; font: 400 14px/1.4 var(--font-body); color: #bbb7b9; text-wrap: pretty; max-width: 320px; }
+.screen.cp .foot { position: relative; z-index: 3; }
+.screen.cp .foot .btn { height: 54px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
 .tabs.sm button { height: 33px; font-size: 12px; line-height: 14px; }
 .fr-in { margin-top: 14px; min-height: 260px; font: 400 16px/24.4px var(--font-body); letter-spacing: .64px; color: #bbb7b9; }
 .fr-hint { display: block; width: 100%; text-align: left; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); font: 400 13px/1.5 var(--font-body); letter-spacing: .5px; color: #aaa; }
@@ -1756,19 +1757,20 @@ const V = {
     <div class="foot"><button class="btn" data-act="welcomeDone">Take me to Home</button></div>
   </div>` : `<div class="screen"><div class="body center" style="display:flex;flex-direction:column;justify-content:center;position:relative"><h1 class="h3" style="font-size:22px">Setting up your space…</h1><p class="lead" style="margin:8px auto 0;font-size:14px">Just a moment.</p><div class="spinner" role="status" aria-label="Loading"></div></div></div>`,
 
-  complete: () => { const light = CI && moodBy(CI.mood).light; const set = reflectCards(CI && CI.mood); if (CI && CI.rcIdx == null) CI.rcIdx = Math.floor(Math.random() * set.length); const i = (CI && CI.rcIdx) || 0, c = set[i % set.length]; return `<div class="screen cp fit"><div class="fitbox">
-    <div class="cp-stack" data-n="${set.length}">
-      <img class="cp-art cp-back" src="${A}complete.svg" width="377" height="436" alt="" aria-hidden="true">
-      <div class="cp-card" data-i="${i}" role="group" aria-label="Reflection card. Swipe for another.">
-        <img class="cp-art" src="${A}complete.svg" width="377" height="436" alt="">
-        <h1 class="cp-h">${c[0]}</h1>
-        <p class="cp-b">${c[1]}</p>
+  complete: () => { const set = reflectCards(CI && CI.mood); if (CI && CI.rcIdx == null) CI.rcIdx = Math.floor(Math.random() * set.length); const i = (CI && CI.rcIdx) || 0, c = set[i % set.length]; return `<div class="screen cp">
+    <div class="cp-wrap">
+      <div class="cp-stack">
+        <img class="cp-art cp-back" src="${A}complete.svg" alt="" aria-hidden="true">
+        <div class="cp-card" role="group" aria-label="Reflection card. Swipe for another.">
+          <img class="cp-art" src="${A}complete.svg" alt="">
+          <div class="cp-txt"><h1 class="cp-h">${c[0]}</h1><p class="cp-b">${c[1]}</p></div>
+        </div>
       </div>
+      <button class="cp-more" data-act="rcNext">Swipe for another ↻</button>
+      <p class="cp-c">This is what it's like, every time you write here.</p>
     </div>
-    <button class="cp-more" data-act="rcNext">Swipe for another ↻</button>
-    <p class="cp-c">This is what it's like, every time you write here.</p>
-    <div class="cp-foot"><button class="btn" data-act="doneCheckIn">${CI && CI.ob ? 'Continue' : 'Save this thought'}</button></div>
-  </div></div>`; },
+    <div class="foot"><button class="btn" data-act="doneCheckIn">${CI && CI.ob ? 'Continue' : 'Save this thought'}</button></div>
+  </div>`; },
 
   journal: ({ view = 'list', q = '', search = false, sel, fav = false }) => { const now = new Date();
     const all = sorted().filter(e => !fav || e.fav); const list = q ? all.filter(e => (e.thought + ' ' + (e.sentence || '')).toLowerCase().includes(q.toLowerCase())) : all;
