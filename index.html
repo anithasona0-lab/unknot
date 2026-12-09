@@ -66,7 +66,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .statusbar svg { display: block; }
 @media (max-width: 520px), (max-height: 520px) { /* phones, including landscape: no device frame */
   html, body { position: fixed; inset: 0; width: 100%; overflow: hidden; }
-  .stage { position: fixed; inset: 0; height: 100vh; height: 100dvh; min-height: 0; padding: 0; place-items: stretch; overflow: hidden; }
+  .stage { position: fixed; inset: 0; height: 100vh; height: 100dvh; height: var(--ah, 100dvh); min-height: 0; padding: 0; place-items: stretch; overflow: hidden; }
   .device { width: 100%; max-width: 520px; margin: 0 auto; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
   .statusbar { display: none; }
   #app { --sab: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--sab); }
@@ -94,6 +94,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   .screen .rm-hint { margin-bottom: 12px; }
   .screen.rm .title { margin-top: 0; }
 }
+html.short .home-body { overflow-y: hidden; }
+html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 /* header */
 .top { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 24px 0; height: 56px; }
 .round { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
@@ -1582,7 +1584,7 @@ const V = {
       <div class="greet"><div><div class="small">${fmtDate(now)}</div><h1 class="h2" style="margin-top:4px">${greeting()}, ${esc(S.name || 'friend')}</h1></div><button class="avatar-btn" data-act="toReminders" aria-label="Reminders"><img src="${A}avatar.svg" alt="" width="50" height="52"><img class="badge" src="${A}bell.svg" alt="" width="18" height="20"></button></div>
       <div class="section-label" style="font-weight:500;color:#d6d6d6;margin-top:40px">How are you feeling today ?</div>
       <div class="mood-row ${hm ? 'picked' : ''}" role="radiogroup" aria-label="How are you feeling today">${MOODS.map(x => `<button class="mood-chip" role="radio" aria-checked="${HOME.mood === x.id}" data-hmood="${x.id}"><img src="${face(x.id)}" alt="" width="40" height="40"><span>${x.chip}</span></button>`).join('')}</div>
-      <button class="today ${hm ? 'on' : ''}" data-act="openEditor" style="--bar:#fad311;margin-top:clamp(28px, 8dvh, 72px)" aria-label="Write today's entry">
+      <button class="today ${hm ? 'on' : ''}" data-act="openEditor" style="--bar:#fad311;margin-top:clamp(14px, calc((var(--ah, 100dvh) - 560px) * .35), 72px)" aria-label="Write today's entry">
         <span class="eyebrow">Today, in Your Words</span>
         <span class="h3 today-title">${hm ? hm.feel : 'Write the thought before it loops.'}</span>
         <span class="small" style="font-size:12px">Put it into words, just as it feels right now.</span>
@@ -2041,6 +2043,8 @@ const V = {
         <div class="st-block"><span class="lbl" style="color:#8a8a8a">Week starts on</span><span class="val" style="display:block;font:500 16px var(--font-head);margin:-4px 0 12px">${{ sun: 'Sunday', mon: 'Monday', tue: 'Tuesday' }[S.st.weekStart]}</span>${stSeg('weekStart', [['sun', 'Sun'], ['mon', 'Mon'], ['tue', 'Tue']])}</div>
         ${stRow('data-act="stDateFmt"', `<span class="lbl" style="font-family:var(--font-body);font-weight:400;letter-spacing:1px">Date format</span>[${S.st.dateFmt}]`, '')}
       </div>
+      <div class="st-sec">App</div>
+      <div class="st-card">${stRow('data-act="installApp"', 'Install Unknot', isStandalone() ? 'Already on your Home Screen' : 'Add it to your Home Screen')}</div>
       <div class="st-sec">Language</div>
       <div class="st-card">${stRow('data-act="stInfo" data-msg="More languages are on the way"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400;letter-spacing:1px">App language</span>English', '')}${stRow('data-act="stInfo" data-msg="Region follows your phone’s settings"', '<span class="lbl" style="font-family:var(--font-body);font-weight:400;letter-spacing:1px">Region</span>India', '')}</div>
     </div>
@@ -2276,6 +2280,27 @@ pushSync.flush = async () => { const sub = await pushSub(); if (!sub) return; co
 function iosInstallHelp() {
   const d = sheet(`<h2 class="h3" style="margin:0 0 8px">Add Unknot to your Home Screen</h2><p class="small" style="font-size:14px;line-height:1.6;margin:0 0 14px">iPhone only sends reminders to apps on your Home Screen.<br>1. Tap the Share button in Safari<br>2. Choose “Add to Home Screen”<br>3. Open Unknot from there, then switch reminders on</p><button class="btn" data-x="ok">Got it</button>`);
   d.querySelector('[data-x=ok]').onclick = () => d.remove();
+}
+/* ---------- install as an app (Android/Chrome prompt, iPhone Add to Home Screen steps, in-app browser hint) ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; S.st.installAsked = true; save(); });
+const inAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|Snapchat|TikTok|Line\//i.test(navigator.userAgent);
+function installOffer(after, force) {
+  const done = () => { after && after(); };
+  if (isStandalone()) { if (force) toast('Unknot is already installed on this phone'); return done(); }
+  if (!force && S.st.installAsked) return done();
+  if (!force && !installEvt && !isIOS && !inAppBrowser) return done();
+  S.st.installAsked = true; save();
+  let body, btn = 'Got it';
+  if (inAppBrowser) body = 'You’re inside another app’s browser, which can’t install apps.<br>1. Tap the ••• menu at the top right<br>2. Choose “Open in browser” (Safari or Chrome)<br>3. Then install Unknot from there';
+  else if (installEvt) { body = 'Install Unknot for a full-screen app on your phone, with reminders that arrive like any other app.'; btn = 'Install'; }
+  else if (isIOS) body = 'Add Unknot to your Home Screen for the full app and reminders.<br>1. Tap the Share button (the square with an arrow)<br>2. Scroll and choose “Add to Home Screen”<br>3. Tap Add, then open Unknot from your Home Screen';
+  else body = 'Open your browser’s menu (⋮) and choose “Install app” or “Add to Home screen”.';
+  const d = sheet(`<h2 class="h3" style="margin:0 0 8px">Install Unknot</h2><p class="small" style="font-size:14px;line-height:1.6;margin:0 0 14px">${body}</p><button class="btn" data-x="ok">${btn}</button>${installEvt ? '<button class="btn ghost" data-x="no" style="margin-top:8px">Not now</button>' : ''}`);
+  const close = () => { d.remove(); done(); };
+  d.querySelector('[data-x=ok]').onclick = async () => { if (installEvt) { const e = installEvt; installEvt = null; d.remove(); try { e.prompt(); await e.userChoice; } catch (x) {} return done(); } close(); };
+  const no = d.querySelector('[data-x=no]'); if (no) no.onclick = close;
 }
 /* ---------- Vault: hidden journals behind a PIN (a lock on this device, not encryption) ---------- */
 let vaultOpen = false;
@@ -2525,6 +2550,9 @@ function entryMenu(card) {
     if (open) keepCaretVisible();
     if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
 
+  // the real visible height, frozen while a field is focused so the keyboard doesn't resize the whole stage
+  const setAh = () => { if (editing()) return; const h = Math.round(Math.min(window.innerHeight, vv.height + vv.offsetTop) || window.innerHeight); document.documentElement.style.setProperty('--ah', h + 'px'); document.documentElement.classList.toggle('short', h < 720); };
+  setAh(); window.addEventListener('resize', setAh); vv.addEventListener('resize', setAh); window.addEventListener('orientationchange', () => setTimeout(setAh, 350)); window.addEventListener('pageshow', setAh);
   vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); window.addEventListener('resize', kb);
   document.addEventListener('focusin', () => { kb(); setTimeout(kb, 120); setTimeout(kb, 400); }); document.addEventListener('focusout', () => { setTimeout(kb, 60); setTimeout(kb, 350); });
   window.addEventListener('orientationchange', () => { base = 0; setTimeout(kb, 400); }); kb(); })();
@@ -2890,6 +2918,7 @@ function act(a, el) {
     case 'stRestore': { const e = S.entries.find(x => x.id === el.dataset.id); if (e) e.archived = false; save(); render(); return toast('Restored to your timeline'); }
     case 'stRestoreAll': S.entries.forEach(e => { e.archived = false; }); save(); render(); return toast('All journals restored');
     case 'stOpenHidden': return go('entry', { id: el.dataset.id });
+    case 'installApp': return installOffer(null, true);
     case 'vaultOpen': return vaultOpenFlow();
     case 'vaultChange': return vaultChangePin();
     case 'vaultLock': vaultOpen = false; toast('Vault locked'); return back();
@@ -2922,7 +2951,7 @@ function act(a, el) {
     case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('signup'); }
     case 'toRemind': return go('remind');
     case 'finishOnb': { const first = !S.onboarded; if (window.track) track('onboarding_completed', { via: current.name }); S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => first ? go('welcome', {}, { reset: true, anim: 'fade-slow' }) : go('home', {}, { reset: true })); }
-    case 'welcomeDone': go('home', {}, { reset: true, anim: 'dissolve' }); return setTimeout(permIntro, 700);
+    case 'welcomeDone': go('home', {}, { reset: true, anim: 'dissolve' }); return setTimeout(() => installOffer(permIntro), 700);
     case 'moodNext': return nextStep('mood');
     case 'tabText': { const t = takeVoice(); current.params = {}; render(); if (t) toast('Added what you said'); return; }
     case 'tabVoice': current.params = { voice: true }; return render();
