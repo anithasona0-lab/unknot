@@ -1572,7 +1572,7 @@ const V = {
     <div class="foot"><button class="btn" data-act="moodNext" ${CI.mood ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
 
-  write: ({ voice }) => { const s = stepOf('write'); const m = moodBy(CI.mood); return `<div class="screen ed-lite">
+  write: ({ voice }) => { const s = stepOf('write'); const m = moodBy(CI.mood); return `<div class="screen ed-lite${voice ? '' : ' fmt'}">
     ${top({ ...s, skip: CI && CI.ob ? 'obSkip' : null })}
     <div class="body">
       <h1 class="h1">${m.light ? 'What made today feel this way?' : "What’s on your mind ?"}</h1>
@@ -1581,6 +1581,7 @@ const V = {
       : `<div id="thought" class="write ed-write rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your thought" data-ph="${esc(moodPrompt())}">${CI.html ? cleanHtml(CI.html) : esc(CI.thought).replace(/\n/g, '<br>')}</div>${PROMPT_TOOLS()}`}
     </div>
     <div class="foot"><button class="btn" data-act="writeNext" ${CI.thought.trim() ? '' : 'disabled'}>Continue</button></div>
+    ${voice ? '' : `<div class="ed-panel" id="edPanel" hidden></div>${EDFMT}`}
   </div>`; },
 
   feelTrue: () => qScreen('feelTrue', 'What makes it feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'),
@@ -2285,10 +2286,24 @@ const TOPIC_Q2 = {
   future: 'What do you know for sure right now, even if it’s small?',
 };
 const topicOf = t => (TOPICS.find(x => x.re.test(t || '')) || {}).k;
+// Malayalam: script or Manglish (Malayalam typed in English letters) gets a Malayalam reply
+const MLWORD = /\b(njan|nan|ente|enikku|enikk|aanu|alla|illa|undu|pedi|pedichu|sangadam|santhosham|dheshyam|desham|ksheenam|kshinam|vishamam|thonnunnu|cheyyan|cheythu|ayirunnu|aayirunnu|oru|ippo|innu|innale|ninte|avan|aval|ayal|athu|ithu|entha|enthu|evide|evideyum|pinne|alle|poyi|vannu|paranju|ishtam|orupad|valare|nannayi|bhayankara\w*)\b/i;
+const isML = t => /[ഀ-ൿ]/.test(t || '') || (MLWORD.test(t || '') && (t.match(MLWORD) || []).length >= 1 && (t || '').split(/\s+/).filter(w => MLWORD.test(w)).length >= 2);
+const EMO_ML = [
+  [/ക്ഷീണ|തളർ|ksheena|kshina|ksheen|thalar|exhaust|tired/i, 'ആ ക്ഷീണം ശരിക്കും ഉള്ളതാണ്. അത് പറഞ്ഞതിന് നന്ദി.'],
+  [/ഒറ്റ|ഒറ്റപ്പെ|ottak|ottappe|lonely|alone/i, 'ഒറ്റപ്പെട്ടതായി തോന്നുന്നത് വളരെ ഭാരമുള്ളതാണ്. ഇത് തുറന്നു പറഞ്ഞതിൽ സന്തോഷം.'],
+  [/പേടി|ഭയ|ടെൻഷൻ|ആശങ്ക|വിഷമിക്ക|pedi|bhaya|tension|aashanka|worry/i, 'ആശങ്ക എല്ലാം കൂടുതൽ ഉച്ചത്തിലാക്കും. എല്ലാം ഇപ്പോൾ തന്നെ പരിഹരിക്കേണ്ടതില്ല.'],
+  [/ദേഷ്യ|കലി|ദേഷ്യം|dheshy|deshy|kali|angry/i, 'അന്യായമായി തോന്നുമ്പോൾ അങ്ങനെ തോന്നുന്നത് സ്വാഭാവികമാണ്.'],
+  [/സങ്കട|വിഷമ|കരഞ്ഞ|കരച്ചിൽ|ദുഃഖ|sankad|sangad|vishama|karanj|karach|sad\b|cry/i, 'അത് വേദനിപ്പിക്കുന്നതായി തോന്നുന്നു. ഞാൻ കൂടെയുണ്ട്.'],
+  [/സന്തോഷ|സുഖ|നന്നായി|ഇഷ്ട|santhosh|nannayi|ishtam|happy|proud/i, 'കേൾക്കാൻ നല്ല സന്തോഷം. ഈ നിമിഷം കുറച്ചുനേരം പിടിച്ചുനിർത്താം.'],
+];
+const ACK_ML = ['ഇത് വാക്കുകളിലാക്കിയതിന് നന്ദി.', 'എനിക്ക് മനസ്സിലാകുന്നു. ഞാൻ കേൾക്കുന്നുണ്ട്.', 'ഇത് തുറന്നു പറഞ്ഞതിൽ സന്തോഷം.'];
+const NUDGES_ML = ['എനിക്ക് അത് ശരിക്ക് മനസ്സിലായില്ല. എന്താണ് സംഭവിച്ചതെന്ന് സ്വന്തം വാക്കുകളിൽ കുറച്ച് പറയാമോ?', 'നിങ്ങളെ ശരിയായി മനസ്സിലാക്കണം. എങ്ങനെ തോന്നി എന്ന് കുറച്ച് വാക്കുകളിൽ പറയാമോ?'];
 function replyKind(v) {
   const t = (v || '').trim(), letters = t.replace(/[^\p{L}]/gu, ''), words = t.toLowerCase().split(/\s+/).filter(Boolean);
   if (letters.length < 3) return 'short';
   if (/[ഀ-ൿ]/.test(letters)) return 'ok'; // Malayalam script
+  if (MLWORD.test(t)) return 'ok'; // Manglish
   const vow = (letters.match(/[aeiou]/gi) || []).length;
   if (vow / letters.length < 0.22 || /(.)\1{3,}/.test(letters) || (words.length > 1 && new Set(words).size === 1) || /^(bla|blah|la|na|ha|hm+|um+)+$/i.test(letters) || /\b(bla+h?|blah|asdf\w*|qwer\w*|zxcv\w*|hjkl\w*|lorem|ipsum)\b/i.test(t) || (words.length === 1 && letters.length > 5 && !/[aeiou]{1}/i.test(letters.slice(1, 3)) && vow < 2)) return 'noise';
   return 'ok';
@@ -2296,7 +2311,9 @@ function replyKind(v) {
 const NUDGES = ['Hmm, I couldn’t quite make that out. Could you say a little about what happened, in your own words?', 'I want to understand you properly. Try a few real words about how it felt?', 'That one went over my head. What’s the thing that keeps coming back?'];
 const ACK_PLAIN = ['Thank you for putting that into words.', 'That makes sense. I hear you.', 'I’m glad you said that out loud.'];
 function ackFor(v) {
-  const t = (v || '').trim(), e = EMO.find(([re]) => re.test(t)), k = topicOf(t);
+  const t = (v || '').trim();
+  if (isML(t)) { const m = EMO_ML.find(([re]) => re.test(t)); return m ? m[1] : ACK_ML[t.length % ACK_ML.length]; }
+  const e = EMO.find(([re]) => re.test(t)), k = topicOf(t);
   return (e ? e[1] : k ? TOPIC_ACK[k] : ACK_PLAIN[t.length % ACK_PLAIN.length]);
 }
 // reflection card: drag away to see another card for the same mood
@@ -2534,7 +2551,7 @@ function bind(p) {
     inp.addEventListener('blur', () => { if (ch && ch.dataset.state === 'typing') idle(); });
     cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (CI.chatDone) { inp.blur(); return premiumNudge(); } if (!v || current.params.typing || !CI.q1Shown || (CI.answers && CI.answers.notFit)) return; CI.answers = CI.answers || {};
       const kind = replyKind(v);
-      if (kind !== 'ok') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1; CI.nudges.push({ stage: st, me: v, bot: kind === 'short' ? 'Could you tell me a little more? A few words is enough.' : NUDGES[CI.nudges.length % NUDGES.length] }); inp.value = ''; return render(); }
+      if (kind !== 'ok') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1; CI.nudges.push({ stage: st, me: v, bot: kind === 'short' ? (isML(v) ? 'കുറച്ചുകൂടി പറയാമോ? ഏതാനും വാക്കുകൾ മതി.' : 'Could you tell me a little more? A few words is enough.') : (isML(v) ? NUDGES_ML : NUDGES)[CI.nudges.length % NUDGES.length] }); inp.value = ''; return render(); }
       if (!CI.answers.feelTrue) { CI.ack1 = ackFor(v); CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
       else { CI.ack2 = ackFor(v); CI.answers.notFit = v; current.params = {}; render(); } }); }
   if (current.name === 'welcome' && !current.params.ready) { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'welcome') { current.params = { ready: true }; render(); } }, reduceMotion() ? 900 : 1800); }
