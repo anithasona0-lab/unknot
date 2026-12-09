@@ -302,6 +302,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .opt.plain { background: none; border: 0; padding: 14px 2px; gap: 18px; }
 .opt.plain[aria-checked="true"] { background: none; }
 .opts.plain { gap: 26px; margin-top: 40px; }
+@media (max-height: 760px) { .opts.plain.remind-opts { gap: 8px; margin-top: 14px; } .remind-opts .opt.plain { padding: 8px 2px; } .remind-opts .time-pick { margin-top: -4px !important; } }
 .remind-opts .opt.plain b { font: 700 18px/1.3 var(--font-head); letter-spacing: 0; }
 .remind-opts .opt.plain small { font: 400 14px/1.6 var(--font-body); color: rgba(255,255,255,.57); letter-spacing: 1px; }
 .time-pick { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
@@ -353,7 +354,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 /* reminders section (Figma Reminders 01-07) */
 .rm .title { text-align: center; font: 700 28px var(--font-head); color: #e6e6e6; margin: 10px 0 6px; letter-spacing: 0; }
 .rm .sub { text-align: center; font: 400 14px/1.5 var(--font-body); color: #bbb7b9; margin: 0 auto; max-width: 30ch; letter-spacing: 1px; }
-.rm-art { display: block; margin: 6px auto 0; width: 290px; max-width: 100%; }
+.rm-art { display: block; margin: 6px auto 0; width: min(290px, 30vh); max-width: 100%; }
 .rm-art-btn { display: block; margin: 0 auto; }
 .rm-hint { text-align: center; font: 400 12px var(--font-body); color: #bbb7b9; margin: 4px 0 26px; letter-spacing: 1px; }
 .rcard { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 22px 20px; border-radius: 18px; background: #0e0e0e; border: 1px solid #1d1d1d; transition: opacity .3s; }
@@ -395,7 +396,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 
 /* reminders: Figma motion (Reminders 01-07) */
 .rm-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.rm-art-btn { width: 290px; max-width: 100%; }
+.rm-art-btn { width: min(290px, 30vh); max-width: 100%; }
 .rb-bell, .rb-sp1, .rb-sp2, .rb-eye, .rb-zs, .rb-z2, .rs-d1, .rs-d2, .rs-d3, .rs-sp, .rs-bub { transform-box: fill-box; transform-origin: 50% 50%; }
 .rb-bell { animation: bellRing 3s cubic-bezier(.5,0,.5,1) infinite alternate; }
 .rm-art-btn.ring .rb-bell { animation: bellRing .9s cubic-bezier(.5,0,.5,1) 1; }
@@ -420,10 +421,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 @media (prefers-reduced-motion: reduce) { .rm-svg *, .rm-art-btn * { animation: none !important; } }
 /* time picker (Reminder Setup) */
 .tpick { display: flex; align-items: center; gap: 4px; }
-.tcol { height: 132px; width: 84px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 44px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.tcol { height: 120px; width: 76px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 40px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
 .tcol::-webkit-scrollbar { display: none; }
-.tcol span { display: block; height: 44px; line-height: 44px; font: 600 40px/44px var(--font-head); color: #55535a; scroll-snap-align: center; transition: color .2s, transform .2s; letter-spacing: 0; }
-.tcol span[aria-current="true"] { color: #fff; transform: scale(1.18); }
+.tcol span { display: block; height: 40px; line-height: 40px; font: 600 32px/40px var(--font-head); color: #55535a; scroll-snap-align: center; scroll-snap-stop: always; transition: color .15s; letter-spacing: 0; }
+.tcol span[aria-current="true"] { color: #fff; }
+.tcol { overscroll-behavior: contain; touch-action: pan-y; }
 .tcol:focus-visible { outline: 2px solid var(--unsure); border-radius: 12px; }
 .tsep { font: 600 40px var(--font-head); color: #fff; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1403,7 +1405,7 @@ const V = {
     <div class="body">
       <h1 class="h1" style="font-size:24px;color:#f8f7f7">When should we check in?</h1>
       <p class="lead" style="color:rgba(255,255,255,.57)">We can learn when it hits hardest or you choose.</p>
-      <div class="opts plain remind-opts" role="radiogroup" aria-label="Reminder preference">${REMINDERS.map(x => `<button class="opt plain" role="radio" aria-checked="${S.reminder === x.id}" data-rem="${x.id}"><span class="box radio"></span><span><b>${x.b}</b><small>${x.s}</small></span></button>${x.id === 'choose' && S.reminder === 'choose' ? `<div class="time-pick" style="margin:-14px 0 0 40px"><select id="rHour" aria-label="Hour">${Array.from({ length: 12 }, (_, k) => k + 1).map(h => `<option ${h === r.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('')}</select><b style="font:600 22px var(--font-head)">:</b><select id="rMin" aria-label="Minute">${[0, 15, 30, 45].map(m => `<option value="${m}" ${m === r.min ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select><span class="ampm"><button data-ampm="am" aria-pressed="${!r.pm}">AM</button><button data-ampm="pm" aria-pressed="${r.pm}">PM</button></span></div>` : ''}`).join('')}</div>
+      <div class="opts plain remind-opts" role="radiogroup" aria-label="Reminder preference">${REMINDERS.map(x => `<button class="opt plain" role="radio" aria-checked="${S.reminder === x.id}" data-rem="${x.id}"><span class="box radio"></span><span><b>${x.b}</b><small>${x.s}</small></span></button>${x.id === 'choose' && S.reminder === 'choose' ? `<div class="time-pick" style="margin:-14px 0 0 40px"><select id="rHour" aria-label="Hour">${Array.from({ length: 12 }, (_, k) => k + 1).map(h => `<option ${h === r.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('')}</select><b style="font:600 22px var(--font-head)">:</b><select id="rMin" aria-label="Minute">${Array.from({ length: 60 }, (_, m) => m).map(m => `<option value="${m}" ${m === r.min ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select><span class="ampm"><button data-ampm="am" aria-pressed="${!r.pm}">AM</button><button data-ampm="pm" aria-pressed="${r.pm}">PM</button></span></div>` : ''}`).join('')}</div>
     </div>
     <div class="foot"><button class="btn" data-act="remindNext">Continue</button></div>
   </div>`; },
@@ -1521,7 +1523,7 @@ const V = {
       <h1 class="title">Reminder Setup</h1>
       <p class="sub">Choose a time that feels right for you</p>
       <div class="stepper"><button class="round" data-act="timeDown" aria-label="Earlier">${I.minus}</button>
-        <div class="tpick" role="group" aria-label="Reminder time"><div class="tcol" id="twH" tabindex="0" role="spinbutton" aria-label="Hour" aria-valuenow="${r.hour}">${Array.from({ length: 12 }, (_, i) => `<span data-h="${i + 1}">${i + 1}</span>`).join('')}</div><span class="tsep">:</span><div class="tcol" id="twM" tabindex="0" role="spinbutton" aria-label="Minute" aria-valuenow="${r.min}">${Array.from({ length: 12 }, (_, i) => `<span data-m="${i * 5}">${String(i * 5).padStart(2, '0')}</span>`).join('')}</div><output id="rmTime" class="sr-only" aria-live="polite">${r.hour}:${String(r.min).padStart(2, '0')}</output></div>
+        <div class="tpick" role="group" aria-label="Reminder time"><div class="tcol" id="twH" tabindex="0" role="spinbutton" aria-label="Hour" aria-valuenow="${r.hour}">${Array.from({ length: 12 }, (_, i) => `<span data-h="${i + 1}">${i + 1}</span>`).join('')}</div><span class="tsep">:</span><div class="tcol" id="twM" tabindex="0" role="spinbutton" aria-label="Minute" aria-valuenow="${r.min}">${Array.from({ length: 60 }, (_, i) => `<span data-m="${i}">${String(i).padStart(2, '0')}</span>`).join('')}</div><output id="rmTime" class="sr-only" aria-live="polite">${r.hour}:${String(r.min).padStart(2, '0')}</output></div>
         <button class="round" data-act="timeUp" aria-label="Later">${I.plus}</button></div>
       <div class="seg2"><button data-ampm="am" aria-pressed="${!r.pm}">AM</button><button data-ampm="pm" aria-pressed="${r.pm}">PM</button></div>
       <div class="rbox"><h3>Days</h3><div class="days">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, k) => `<button data-day7="${k}" aria-pressed="${r.days.includes(k)}" aria-label="${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][k]}">${d}</button>`).join('')}</div></div>
@@ -2321,6 +2323,8 @@ function keepCaretVisible() {
   else if (r.top < bb.top + pad) body.scrollTop -= bb.top + pad - r.top;
 }
 document.addEventListener('input', () => requestAnimationFrame(keepCaretVisible));
+// when reminders are switched on, ask for notification access inside the app
+async function needNotif() { const st = await permState('notifications'); if (st === 'granted' || st === 'unsupported') return; if (st === 'denied') return permBlocked('notifications'); const r = await askPerm('notifications'); toast(r === 'granted' ? 'Notifications are on' : 'Notifications are off. You can change this in Settings.'); }
 function refreshPerms() { $app.querySelectorAll('[data-pv]').forEach(async el => { const st = await permState(el.dataset.pv); el.textContent = { granted: 'Allowed', denied: 'Not allowed', ask: 'Ask', unsupported: 'Unavailable' }[st] || 'Ask'; }); }
 function dotMenu(items) {
   const scr = $app.querySelector('.screen'); if (!scr) return;
@@ -2431,7 +2435,7 @@ function bind(p) {
       r[key] = key === 'hour' ? ((r.hour - 1 + (d > 0 ? 1 : -1) + 12) % 12) + 1 : (r.min + d + max) % max; save(); centre(r[key], true); });
     items.forEach(it => it.addEventListener('click', () => { r[key] = +(it.dataset.h || it.dataset.m); save(); centre(r[key], true); }));
     requestAnimationFrame(() => requestAnimationFrame(() => centre(r[key], false))); col.sync = v => centre(v, true); };
-  tw('#twH', 'hour', 1, 12); tw('#twM', 'min', 5, 60);
+  tw('#twH', 'hour', 1, 12); tw('#twM', 'min', 1, 60);
   on('[data-ampm]', el => { S.rem = S.rem || REM_DEFAULT(); S.rem.pm = el.dataset.ampm === 'pm'; save(); el.parentElement.querySelectorAll('[data-ampm]').forEach(b => b.setAttribute('aria-pressed', b === el)); });
   on('[data-day7]', el => { const d = +el.dataset.day7, r = S.rem; r.days = r.days.includes(d) ? r.days.filter(x => x !== d) : [...r.days, d].sort(); save(); el.setAttribute('aria-pressed', r.days.includes(d)); });
   on('[data-style]', el => { S.rem.style = el.dataset.style; save(); render(); });
@@ -2661,7 +2665,7 @@ function act(a, el) {
     case 'privacyNote': return toast(CL.user ? 'Your entries are encrypted on your device before they sync. Only you hold the key.' : 'Your entries stay on this device. Nobody else can read them.');
     case 'intentNext': return nextStep('intentions');
     case 'obSkip': { if (window.track) track('onboarding_skipped', { at: current.name }); const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; dropSamples(); return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
-    case 'remindNext': S.reminderOn = S.reminder !== 'none'; save(); return go('name');
+    case 'remindNext': S.reminderOn = S.reminder !== 'none'; save(); if (S.reminderOn) needNotif(); return go('name');
     case 'toSignup': return go('signup', {}, { replace: current.name === 'login' });
     case 'toLogin': return go('login', {}, { replace: current.name === 'signup' });
     case 'doSignup': { const em = $app.querySelector('#suEmail').value.trim(), pw = $app.querySelector('#suPass').value;
@@ -2755,7 +2759,7 @@ function act(a, el) {
     case 'stStorage': { const n = S.entries.filter(e => e.sample).length; const d = sheet(`<h2 class="h3">Storage used</h2><p class="small" style="font-size:14px;margin-top:6px">${S.entries.length} entries, ${n} of them samples that came with the app.</p><div class="row"><button class="btn ghost" data-x="no">Close</button><button class="btn" data-x="ok" ${n ? '' : 'disabled'}>Remove samples</button></div>`);
       d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); act('clearSamples'); }; return; }
     case 'toReminders': S.rem = S.rem || REM_DEFAULT(); return go('reminders');
-    case 'remToggle': S.rem.on = !S.rem.on; save(); return render();
+    case 'remToggle': S.rem.on = !S.rem.on; save(); render(); if (S.rem.on) needNotif(); return;
     case 'ringBell': { const art = el && el.closest('.rm-art-btn');
       if (art) { art.classList.remove('ring'); void art.offsetWidth; art.classList.add('ring'); }
       clearTimeout(bind.n); clearTimeout(bind.nb);
@@ -2765,7 +2769,7 @@ function act(a, el) {
     case 'toSmart': return go('remSmart');
     case 'toSetup': return go('remSetup');
     case 'smartToggle': S.rem.smart = !S.rem.smart; save(); return render();
-    case 'timeUp': case 'timeDown': { const r = S.rem; let t = (r.hour % 12) * 60 + r.min + (r.pm ? 720 : 0) + (a === 'timeUp' ? 5 : -5); t = (t + 1440) % 1440; r.pm = t >= 720; r.hour = Math.floor(t / 60) % 12 || 12; r.min = t % 60; save();
+    case 'timeUp': case 'timeDown': { const r = S.rem; let t = (r.hour % 12) * 60 + r.min + (r.pm ? 720 : 0) + (a === 'timeUp' ? 1 : -1); t = (t + 1440) % 1440; r.pm = t >= 720; r.hour = Math.floor(t / 60) % 12 || 12; r.min = t % 60; save();
       const H = $app.querySelector('#twH'), M = $app.querySelector('#twM');
       if (H && H.sync) { H.sync(r.hour); M.sync(r.min); $app.querySelectorAll('[data-ampm]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ampm === 'pm') === r.pm)); return; }
       return render(); }
