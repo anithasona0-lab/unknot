@@ -604,6 +604,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .jr-search { margin-top: 14px; display: flex; align-items: center; gap: 8px; border-radius: 14px; background: #121212; border: 1px solid #222; padding: 0 12px; }
 .jr-search input { flex: 1; background: none; border: 0; outline: none; color: #fff; font: 500 15px var(--font-body); padding: 12px 0; letter-spacing: 1px; }
 .lcard { position: relative; width: 100%; text-align: left; padding: 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #1e1e1e; display: flex; flex-direction: column; gap: 4px; transition: opacity .2s, background .2s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lcard.has-ph { padding-right: 92px; min-height: 84px; }
+.lcard .lthumb { position: absolute; right: 14px; top: 14px; width: 62px; height: 62px; border-radius: 12px; object-fit: cover; background: #222; }
+.lcard .phn { position: absolute; right: 14px; bottom: 10px; font: 500 11px var(--font-body); color: #fff; background: rgba(0,0,0,.55); border-radius: 8px; padding: 1px 6px; }
+.mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.mp-head b { font: 600 18px var(--font-head); }
+.mp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mp-grid button { padding: 14px 0; border-radius: 14px; background: #1a1a1a; border: 1px solid #2a2a2a; color: #fff; font: 500 15px var(--font-body); }
+.mp-grid button[aria-pressed="true"] { background: #fad311; color: #111; border-color: #fad311; }
+.wk-date button.wk-pick { width: auto; height: auto; color: #e6e6e6; white-space: nowrap; padding: 4px 6px; }
+.wk-date .wk-pick, .cal-head .wk-pick { white-space: nowrap; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.wk-pick::after { content: '▾'; font-size: 12px; opacity: .7; }
 .lcard b { font: 600 16px/1.35 var(--font-head); color: #fff; padding-right: 22px; letter-spacing: 0; }
 .lcard .pv { font: 400 12px/1.5 var(--font-body); color: #a3a3a3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; letter-spacing: 1px; }
 .lcard time { font: 400 12px var(--font-body); color: #8c8c8c; margin-top: 6px; letter-spacing: 1px; }
@@ -1625,7 +1636,7 @@ const V = {
       const start = new Date(day); start.setDate(day.getDate() - ((day.getDay() - ws + 7) % 7));
       const days = [...Array(7)].map((_, k) => { const d = new Date(start); d.setDate(start.getDate() + k); return d; });
       const dayEntries = all.filter(e => sameDay(new Date(e.at), day));
-      content = `<div class="wk-date"><button data-act="jrWeek" data-d="-7" aria-label="Previous week">${I.chevL}</button><span>${longOrd(day)}</span><button data-act="jrWeek" data-d="7" aria-label="Next week">${I.chevR}</button></div>
+      content = `<div class="wk-date"><button data-act="jrWeek" data-d="-7" aria-label="Previous week">${I.chevL}</button><button class="wk-pick" data-act="jrPick" aria-label="Choose month and year">${longOrd(day)}</button><button data-act="jrWeek" data-d="7" aria-label="Next week">${I.chevR}</button></div>
         <div class="week">${days.map(d => `<span class="wd">${'SMTWTFS'[d.getDay()]}</span>`).join('')}${days.map(d => { const es = all.filter(e => sameDay(new Date(e.at), d)); return `<button class="${es.length ? 'has' : ''}" style="--c:${es.length ? moodBy(es[0].mood).color : 'transparent'}" aria-pressed="${sameDay(d, day)}" data-act="jrDay" data-d="${d.toISOString()}" aria-label="${d.toDateString()}${es.length ? ', ' + es.length + ' entries' : ''}">${d.getDate()}</button>`; }).join('')}</div>
         <p style="margin:22px 0 14px;font:400 16px var(--font-body);letter-spacing:1px">Your journals</p>
         ${dayEntries.length ? `<div class="entries" style="gap:24px">${dayEntries.map(e => moodCard(e)).join('')}</div>` : `<p class="small" style="font-size:14px">Nothing written on this day.</p>`}`;
@@ -1683,7 +1694,7 @@ const V = {
     ${top({})}
     <div class="body">
       <div class="title-block"><h1 class="h1" style="margin-top:0">Mood Calendar</h1><p class="lead" style="margin:0 auto">See how your days have felt.</p></div>
-      <div class="cal-head"><h2 class="h3">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><div class="cal-nav"><button class="round" data-month="-1" aria-label="Previous month">${I.chevL}</button><button class="round" data-month="1" aria-label="Next month">${I.chevR}</button></div></div>
+      <div class="cal-head"><h2 class="h3"><button class="wk-pick" data-act="calPick" aria-label="Choose month and year">${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</button></h2><div class="cal-nav"><button class="round" data-month="-1" aria-label="Previous month">${I.chevL}</button><button class="round" data-month="1" aria-label="Next month">${I.chevR}</button></div></div>
       <div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(k => `<span class="wd">${'SMTWTFS'[(k + ws) % 7]}</span>`).join('')}${cells.join('')}</div>
       ${!any ? `<p class="lead center" style="margin:18px auto 0;font-size:14px">No check-ins this month yet.</p>` : ''}
       ${sel ? `<div class="cal-card-wrap">${selEntries.length ? `<div class="entries" style="gap:14px">${selEntries.map(e => moodCard(e, true)).join('')}</div>` : '<p class="small" style="font-size:14px">No check-in on this day.</p>'}</div>`
@@ -1949,8 +1960,10 @@ function cleanHtml(html) { const t = document.createElement('template'); t.inner
 const richOf = e => e.html ? cleanHtml(e.html) : esc(e.thought).replace(/\n/g, '<br>');
 const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 const longOrd = d => `${d.toLocaleDateString('en-GB', { month: 'long' })} ${ordinal(d.getDate())}, ${d.getFullYear()}`;
-function listCard(e) { const d = new Date(e.at); const today = sameDay(d, new Date()); return `<button class="lcard" data-entry="${e.id}" aria-haspopup="menu"><b>${esc(titleOf(e.thought))}</b>${e.fav ? `<span class="fav" aria-label="Favourite">${I.heart}</span>` : ''}<span class="pv">${esc((e.thought || '').split(/(?<=[?.!])\s/).slice(1).join(' ') || e.thought)}</span><time>${today || (new Date() - d) < 2 * 864e5 ? fmtTime(d) : d.toLocaleDateString(undefined, { weekday: 'long' }) + ', ' + fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</time></button>`; }
-function moodCard(e, shift = false) { const m = moodBy(e.mood), d = new Date(e.at); const after = e.after ? SHIFT[e.after - 1] : null; return `<button class="lcard mood" style="--c:${m.color}" data-entry="${e.id}" aria-haspopup="menu"><b>${esc(titleOf(e.thought))}</b><span class="pv">“${esc(e.thought)}”</span>${shift && after ? `<span class="shiftmini"><img src="${face(e.mood)}" alt="">→<img src="${face(after.mood)}" alt=""></span>` : ''}<time>${fmtTime(d)}</time></button>`; }
+const photosOf = e => [...(e.html || '').matchAll(/<img[^>]*class="ph"[^>]*src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"|<img[^>]*src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"[^>]*class="ph"/g)].map(m => m[1] || m[2]);
+const thumbOf = e => { const ph = photosOf(e); return ph.length ? `<img class="lthumb" src="${ph[0]}" alt="Photo from this entry">${ph.length > 1 ? `<span class="phn">+${ph.length - 1}</span>` : ''}` : ''; };
+function listCard(e) { const d = new Date(e.at); const today = sameDay(d, new Date()); const th = thumbOf(e); return `<button class="lcard${th ? ' has-ph' : ''}" data-entry="${e.id}" aria-haspopup="menu">${th}<b>${esc(titleOf(e.thought))}</b>${e.fav ? `<span class="fav" aria-label="Favourite">${I.heart}</span>` : ''}<span class="pv">${esc((e.thought || '').split(/(?<=[?.!])\s/).slice(1).join(' ') || e.thought)}</span><time>${today || (new Date() - d) < 2 * 864e5 ? fmtTime(d) : d.toLocaleDateString(undefined, { weekday: 'long' }) + ', ' + fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</time></button>`; }
+function moodCard(e, shift = false) { const m = moodBy(e.mood), d = new Date(e.at); const after = e.after ? SHIFT[e.after - 1] : null; const th = thumbOf(e); return `<button class="lcard mood${th ? ' has-ph' : ''}" style="--c:${m.color}" data-entry="${e.id}" aria-haspopup="menu">${th}<b>${esc(titleOf(e.thought))}</b><span class="pv">“${esc(e.thought)}”</span>${shift && after ? `<span class="shiftmini"><img src="${face(e.mood)}" alt="">→<img src="${face(after.mood)}" alt=""></span>` : ''}<time>${fmtTime(d)}</time></button>`; }
 
 const CHEV = '<svg class="chev\" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -2102,6 +2115,15 @@ function entryMenu(card) {
 
 /* ---------- interactions ---------- */
 function sheet(html) { const d = document.createElement('div'); d.className = 'scrim'; d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; d.addEventListener('click', ev => { if (ev.target === d) d.remove(); }); $app.appendChild(d); const f = d.querySelector('button'); if (f) f.focus(); return d; }
+
+// month + year chooser, used by My Journal's calendar and the Mood Calendar
+function monthPicker(y, mo, onPick) {
+  const names = [...Array(12)].map((_, k) => new Date(2000, k, 1).toLocaleDateString(undefined, { month: 'short' }));
+  const d = sheet(''), box = d.querySelector('.sheet');
+  const draw = () => { box.innerHTML = `<div class="mp-head"><button class="round" data-yr="-1" aria-label="Previous year">${I.chevL}</button><b>${y}</b><button class="round" data-yr="1" aria-label="Next year">${I.chevR}</button></div><div class="mp-grid">${names.map((n, k) => `<button data-mo="${k}" aria-pressed="${k === mo}">${n}</button>`).join('')}</div>`;
+    box.querySelectorAll('[data-yr]').forEach(b => { b.onclick = () => { y += +b.dataset.yr; draw(); }; });
+    box.querySelectorAll('[data-mo]').forEach(b => { b.onclick = () => { d.remove(); onPick(y, +b.dataset.mo); }; }); };
+  draw(); return d; }
 
 function premiumNudge() { if (S.st.plan) return toast('More guided prompts are on the way');
   const d = sheet(`<button class="x up-x" data-x aria-label="Close">${I.close}</button><span class="up-badge">Premium</span><h3 class="up-h">Want to go a little deeper?</h3><p class="up-p">Premium adds more guided journaling: follow-up questions that help you keep unpacking a thought, at your own pace.</p><button class="btn" data-go>Subscribe to Premium</button>`);
@@ -2299,7 +2321,8 @@ function act(a, el) {
     case 'edBack': if (CI && CI.editId) { CI = null; return back(); } return go('home', {}, { reset: true, anim: 'dissolve' });
     case 'edSave': {
       if (!CI.mood) { toast('Pick how you’re feeling first'); return; }
-      if (!CI.thought.trim()) { toast('Write a few words first'); return; }
+      if (!CI.thought.trim() && /class="ph"/.test(CI.html || '')) CI.thought = 'Photo'; // a photo alone is a valid entry
+      if (!CI.thought.trim()) { toast('Write a few words, or add a photo first'); return; }
       if (CI.editId) { const e = S.entries.find(x => x.id === CI.editId); if (e) { e.thought = CI.thought.trim(); e.html = cleanHtml(CI.html || ''); e.mood = CI.mood; if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav !== undefined) e.fav = CI.fav; save(); } CI = null; toast('Changes saved'); return back(); }
       return nextStep('editor'); }
     case 'promptNext': CI.sentence = (CI.sentence || '').trim() || titleOf(CI.thought); return nextStep('prompt');
@@ -2308,6 +2331,8 @@ function act(a, el) {
     case 'jrView': current.params = { view: el.dataset.v }; return render();
     case 'jrSearch': current.params = { ...current.params, search: !current.params.search, q: '' }; render(); { const n = $app.querySelector('#jrQ'); if (n) n.focus(); } return;
     case 'jrMore': return toast('Long-press an entry for Edit, Favourite, Archive, Lock and Delete');
+    case 'jrPick': { const cur = current.params.sel ? new Date(current.params.sel) : new Date(); return monthPicker(cur.getFullYear(), cur.getMonth(), (y, mo) => { const dd = Math.min(cur.getDate(), new Date(y, mo + 1, 0).getDate()); current.params = { ...current.params, sel: new Date(y, mo, dd, 12).toISOString() }; render(); }); }
+    case 'calPick': { const now = new Date(); const p = current.params; return monthPicker(p.y ?? now.getFullYear(), p.mo ?? now.getMonth(), (y, mo) => { current.params = { y, mo }; render(); }); }
     case 'jrDay': current.params = { ...current.params, sel: el.dataset.d }; return render();
     case 'jrWeek': { const d = current.params.sel ? new Date(current.params.sel) : new Date(); d.setDate(d.getDate() + +el.dataset.d); current.params = { ...current.params, sel: d.toISOString() }; return render(); }
     case 'edLock': CI.locked = !CI.locked; el.classList.toggle('on', CI.locked); el.setAttribute('aria-pressed', CI.locked); return toast(CI.locked ? 'This entry will go to Hidden journals' : 'Entry won’t be hidden');

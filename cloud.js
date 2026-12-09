@@ -116,7 +116,7 @@
   const keyOf = (e) => hash({ at: e.at, mood: e.mood, hidden: !!e.hidden, archived: !!e.archived, fav: !!e.fav, ...plainOf(e) });
   const toRow = async (e, uid) => ({
     user_id: uid, id: String(e.id), at: e.at, mood: e.mood, hidden: !!e.hidden, archived: !!e.archived, fav: !!e.fav,
-    enc: await sealJson(plainOf(e)),
+    enc: await sealJson({ ...plainOf(e), html: await offloadMedia(e, uid) }),
     thought: '', html: null, sentence: null, answers: null, friend: null, light: null, after_shift: null, // plain columns stay empty
   });
   const fromRow = (r, p) => {
@@ -160,6 +160,67 @@
     S.st = S.st || {}; S.st.photo = d; last.photo = d;
   }
 
+
+  /* ---------- entry photos ----------
+   * Photos live inline in an entry while you write. Before an entry is uploaded the image bytes are
+   * pulled out, encrypted with the data key and stored in the private 'entry-media' bucket (listed in
+   * the entry_media table); the entry itself keeps only a media:<id> reference. */
+  const IMG_RE = /src="(data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)"/g;
+  const REF_RE = /src="media:([a-f0-9]{32})"/g;
+  const mediaSeen = new Set(), mediaCache = new Map();
+  const hex = (u8) => Array.from(u8, (x) => x.toString(16).padStart(2, '0')).join('');
+  const shaId = async (str) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(str)))).slice(0, 32);
+  async function offloadMedia(e, uid) {
+    const html = e.html || '';
+    if (!html || html.indexOf('data:image/') < 0) return html || null;
+    const found = [...new Set([...html.matchAll(IMG_RE)].map((m) => m[1]))];
+    let out = html; const rows = [];
+    for (const d of found) {
+      const id = await shaId(d), path = uid + '/' + id + '.bin';
+      if (!mediaSeen.has(id)) {
+        const src = await dataToBlob(d);
+        const bytes = await seal(new Uint8Array(await src.arrayBuffer()));
+        const { error } = await sb.storage.from('entry-media').upload(path, new Blob([bytes], { type: 'application/octet-stream' }), { upsert: true, contentType: 'application/octet-stream' });
+        if (error) throw error;
+        mediaSeen.add(id);
+      }
+      mediaCache.set(id, d);
+      rows.push({ user_id: uid, id, entry_id: String(e.id), path, mime: (d.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg', size: Math.round(d.length * 0.75) });
+      out = out.split('src="' + d + '"').join('src="media:' + id + '"');
+    }
+    if (rows.length) { const { error } = await sb.from('entry_media').upsert(rows, { onConflict: 'user_id,id,entry_id' }); if (error) throw error; }
+    return out;
+  }
+  async function inflateMedia(html) {
+    if (!html || html.indexOf('media:') < 0) return html || null;
+    let out = html;
+    for (const id of [...new Set([...html.matchAll(REF_RE)].map((m) => m[1]))]) {
+      let d = mediaCache.get(id);
+      if (!d) {
+        try {
+          const { data, error } = await sb.storage.from('entry-media').download(C.user.id + '/' + id + '.bin');
+          if (error || !data) throw error || new Error('missing');
+          d = await blobToData(new Blob([await open(new Uint8Array(await data.arrayBuffer()))], { type: 'image/jpeg' }));
+          mediaCache.set(id, d); mediaSeen.add(id);
+        } catch (err) { d = ''; }
+      }
+      out = out.split('src="media:' + id + '"').join(d ? 'src="' + d + '"' : 'src=""');
+    }
+    return out;
+  }
+  async function dropMedia(entryIds, uid) {
+    try {
+      const { data } = await sb.from('entry_media').select('id').eq('user_id', uid).in('entry_id', entryIds);
+      await sb.from('entry_media').delete().eq('user_id', uid).in('entry_id', entryIds);
+      const ids = [...new Set((data || []).map((r) => r.id))];
+      if (!ids.length) return;
+      const { data: still } = await sb.from('entry_media').select('id').eq('user_id', uid).in('id', ids);
+      const keep = new Set((still || []).map((r) => r.id));
+      const rm = ids.filter((i) => !keep.has(i)).map((i) => uid + '/' + i + '.bin');
+      if (rm.length) { await sb.storage.from('entry-media').remove(rm); rm.forEach((p) => mediaSeen.delete(p.split('/')[1].replace('.bin', ''))); }
+    } catch (err) { /* best effort */ }
+  }
+
   /* ---------- push (local -> cloud) ---------- */
   let timer = 0, pushing = null, dirty = false;
   C.schedulePush = () => { if (!C.user || !H) return; dirty = true; clearTimeout(timer); timer = setTimeout(() => { C.push(); }, 900); };
@@ -185,7 +246,7 @@
           chunk.forEach((e) => last.entries.set(String(e.id), keyOf(e)));
         }
         const gone = [...last.entries.keys()].filter((id) => !now.has(id));
-        if (gone.length) { const { error } = await sb.from('entries').delete().eq('user_id', uid).in('id', gone); if (error) throw error; gone.forEach((id) => last.entries.delete(id)); }
+        if (gone.length) { const { error } = await sb.from('entries').delete().eq('user_id', uid).in('id', gone); if (error) throw error; gone.forEach((id) => last.entries.delete(id)); await dropMedia(gone, uid); }
         await pushPhoto(S);
         C.lastSync = new Date().toISOString(); C.error = null;
         if (H.synced) H.synced(C.lastSync);
@@ -214,7 +275,7 @@
       const S = H.get();
       const cloud = [], ids = new Set((e.data || []).map((r) => r.id)); let legacy = 0;
       for (const r of e.data || []) {
-        if (r.enc) { if (!dek) continue; try { const x = fromRow(r, await openJson(r.enc)); cloud.push(x); last.entries.set(x.id, keyOf(x)); } catch (err) { /* not readable with this key */ } }
+        if (r.enc) { if (!dek) continue; try { const pj = await openJson(r.enc); pj.html = await inflateMedia(pj.html); const x = fromRow(r, pj); cloud.push(x); last.entries.set(x.id, keyOf(x)); } catch (err) { /* not readable with this key */ } }
         else { cloud.push(fromRow(r, null)); legacy++; } // old plain row: left out of last.entries so the next push encrypts it
       }
       const localOnly = (S.entries || []).filter((x) => !x.sample && !ids.has(x.id) && !last.entries.has(x.id)); // never uploaded yet
