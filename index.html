@@ -1101,6 +1101,7 @@ const nav = tab => `<nav class="nav" aria-label="Main">${[['home', 'Home', I.nav
 /* ---------- check-in state ---------- */
 let CI = null;
 function startCheckIn(mood, fromHome = false) {
+  if (window.track) track('checkin_started', { mood: mood || null, from_home: !!fromHome });
   const keep = CI && !CI.saved && CI.thought.trim() ? CI : null; // reopen an unsaved draft
   CI = keep || { mood: null, thought: '', answers: {}, friend: '', light: '', after: null };
   if (keep) Object.assign(CI, { answers: {}, sentence: '', after: null, q1Shown: false, chatDone: false }); // a reopened draft starts its reflection fresh
@@ -2253,6 +2254,7 @@ function bind(p) {
 }
 
 function act(a, el) {
+  if (window.track && a !== 'noop' && a !== 'splashNext') track('interaction', { action: a, screen: current && current.name });
   switch (a) {
     case 'back': return back();
     case 'splashNext': if (current.name !== 'splash') return; return CL.ready.then(() => { if (current.name !== 'splash') return; if (CL.user && (CL.locked || CL.recovery)) return afterAuth(() => {}); go(S.onboarded ? 'home' : 'makespace', {}, { reset: true }); });
@@ -2303,13 +2305,13 @@ function act(a, el) {
       m.addEventListener('keydown', ev => { if (ev.key === 'Escape') shut(); });
       return; }
     case 'noop': return;
-    case 'toOnb': if (current.name === 'onboarding') return; return go('onboarding', { i: 0 });
+    case 'toOnb': if (current.name === 'onboarding') return; if (window.track) track('onboarding_started'); return go('onboarding', { i: 0 });
     case 'onbNext': return go('onboarding', { i: (current.params.i || 0) + 1 });
-    case 'onbSkip': dropSamples(); return go('privacy');
+    case 'onbSkip': dropSamples(); if (window.track) track('onboarding_intro_done', { step: current.params.i || 0 }); return go('privacy');
     case 'toIntent': CI = { ob: true, mood: null, thought: '', answers: {}, friend: '', light: '', after: null }; return go('intentions', {}, { anim: 'fade-slow' });
     case 'privacyNote': return toast(CL.user ? 'Your entries are encrypted on your device before they sync. Only you hold the key.' : 'Your entries stay on this device. Nobody else can read them.');
     case 'intentNext': return nextStep('intentions');
-    case 'obSkip': { const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; dropSamples(); return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
+    case 'obSkip': { if (window.track) track('onboarding_skipped', { at: current.name }); const order = ['intentions', 'mood', 'write', 'perspective', 'friend', 'loading', 'complete']; if (order.includes(current.name)) { CI = null; dropSamples(); return go('remind'); } if (current.name === 'remind') return go('name'); return go('signup'); }
     case 'remindNext': S.reminderOn = S.reminder !== 'none'; save(); return go('name');
     case 'toSignup': return go('signup', {}, { replace: current.name === 'login' });
     case 'toLogin': return go('login', {}, { replace: current.name === 'signup' });
@@ -2421,7 +2423,7 @@ function act(a, el) {
     case 'toName': return go('name', {}, { anim: 'fade-slow' });
     case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('signup'); }
     case 'toRemind': return go('remind');
-    case 'finishOnb': S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => go('home', {}, { reset: true }));
+    case 'finishOnb': if (window.track) track('onboarding_completed', { via: current.name }); S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => go('home', {}, { reset: true }));
     case 'moodNext': return nextStep('mood');
     case 'tabText': { const t = takeVoice(); current.params = {}; render(); if (t) toast('Added what you said'); return; }
     case 'tabVoice': current.params = { voice: true }; return render();
