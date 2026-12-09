@@ -125,15 +125,11 @@ S[7]=`${tp(7)}<h2 class="in" style="--d:.2s;position:absolute;left:84px;right:84
 <p class="sub in" style="--d:.6s;position:absolute;left:84px;right:84px;top:380px">Watch your days turn into a pattern you can see.</p>
 <div class="halo" style="left:140px;top:560px;width:800px;height:800px"></div>
 ${ph('reflections',140,500,350,.8,0)}${ph('calendar',590,560,350,1.1,1.2)}`;
-S[8]=`${tp(8)}<div class="halo" style="left:140px;top:500px;width:800px;height:800px"></div>
-<div class="abs in" style="--d:.1s;left:84px;top:190px;font:700 22px Manrope;letter-spacing:4px;color:var(--mute)">REMINDER</div>
-<h2 class="in" style="--d:.2s;position:absolute;left:84px;right:84px;top:235px;font-size:64px">Reminders, <span class="it" style="font-size:74px">your way.</span></h2>
-<div class="rc" style="left:56px;top:430px;--d:0.6s"><div class="ph rph"><img src="img/r_on.png"></div>
-<div class="rl"><b>1</b><div>Remind me<small>A gentle nudge to write</small></div></div></div>
-<div class="rc" style="left:398px;top:500px;--d:1.5s"><div class="ph rph"><img src="img/r_smart.png"></div>
-<div class="rl"><b>2</b><div>Smart reminder<small>Picks a good time</small></div></div></div>
-<div class="rc" style="left:740px;top:570px;--d:2.4s"><div class="ph rph"><img src="img/r_setup.png"></div>
-<div class="rl"><b>3</b><div>Reminder setup<small>Time, days and style</small></div></div></div>`;
+S[8]=`${tp(8)}<div class="halo" style="left:190px;top:300px;width:700px;height:700px"></div>
+<h2 class="in" style="--d:.2s;position:absolute;left:84px;right:84px;top:150px;text-align:center;font-size:58px">Reminders, <span class="it" style="font-size:68px">your way.</span></h2>
+<div class="phw" style="left:320px;top:270px;width:440px;--d:.5s"><div class="ph" style="animation:none"><div style="width:420px;height:909px;border-radius:46px;background:#000"></div></div></div>
+<div id="caps" style="position:absolute;left:0;right:0;top:1235px;height:80px">
+ ${['Remind me: turn it on','Tap the bell to preview','Smart reminder: switch it on','Reminder setup: time, days, style'].map((t,i)=>`<div class="cap" style="position:absolute;left:0;right:0;display:flex;justify-content:center;opacity:0"><div class="chip" style="position:static;font-size:30px"><i style="width:34px;height:34px;display:grid;place-items:center;font:700 18px Poppins">${i+1}</i>${t}</div></div>`).join('')}</div>${sp(130,520,1.5,38)}${sp(930,760,2.2,34)}`;
 S[9]=`${tp(9)}<div class="icon abs pop" style="--d:.3s;left:482px;top:190px"></div>
 <div class="abs" style="left:84px;right:84px;top:360px;text-align:center"><h2 class="in" style="--d:.7s">Ready to <span class="it">unknot</span><br>your mind?</h2>
 <p class="sub in" style="--d:1.2s;margin-top:20px">Unknot is live. Free to try. Your thoughts stay yours.</p>
@@ -146,7 +142,7 @@ document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement
  if(n=='1b'){const W=[['overwhelmed','overwhelmed','#DCE3FF'],['unsure','unsure','#E1ECFF'],['stuck','sad','#E7DEFF'],['restless','angry','#FFE0D0'],['lighter.','happy','#FFF1B8']];const w=document.getElementById('word'),fi=document.getElementById('faceimg'),fc=document.getElementById('face');
   W.forEach((x,i)=>setTimeout(()=>{w.textContent=x[0];fi.src='/home/user/unknot/assets/face-'+x[1]+'.svg';fc.style.background=x[2];w.animate([{transform:'translateY(70px)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'});fc.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.3,1.4,.5,1)'});if(i==4){const b=document.getElementById('b1');b.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:700,fill:'forwards'});}},700+i*1150));}
  if(n=='1c'){const t='I said something at lunch, and now I cannot stop replaying it.';const el=document.getElementById('typed');let k=0;setTimeout(()=>{const iv=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(iv)},58)},1300);}
- if(n=='8'){const st=[...document.querySelectorAll('.stp')];[0,6.17,10.59,17.93].forEach((tm,i)=>setTimeout(()=>{st.forEach((e,j)=>e.classList.toggle('on',j==i))},(tm+0.4)*1000));}
+ if(n=='8'){const cs=[...document.querySelectorAll('.cap')];[0,1.56,3.5,6.21,10.58].forEach((tm,i)=>{const k=[0,0,1,2,3][i];setTimeout(()=>{cs.forEach((e,j)=>{if(j==k){e.style.opacity=1;e.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'})}else e.style.opacity=0})},(tm+.4)*1000)});}
  if(false){const f=(sel,dy,dur,ph)=>document.querySelectorAll(sel).forEach(e=>e.animate([{translate:'0 0'},{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:dur,iterations:Infinity,easing:'ease-in-out',delay:ph}));
  ['Character / Yellow','Yellow character / Smile','Yellow character / Eyes'].forEach(i=>f(`[id="${i}"]`,-22,4400,0));
  ['Purple character / Body','Purple character / Eyes','Purple character / Alternate eyes (hidden)'].forEach(i=>f(`[id="${i}"]`,-16,5200,-900));
