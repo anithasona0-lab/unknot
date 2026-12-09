@@ -656,6 +656,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .wk-date { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; font: 400 16px var(--font-body); color: #e6e6e6; letter-spacing: 1px; }
 .wk-date button { width: 28px; height: 28px; display: grid; place-items: center; color: #8c8c8c; }
 .wk-date svg { width: 16px; height: 16px; }
+.dstrip { display: flex; gap: 6px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 16px; border-bottom: 1px solid #3a3a3a; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.dstrip::-webkit-scrollbar { display: none; }
+.dstrip .ds { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 12px; border-radius: 14px; color: #fff; position: relative; scroll-snap-align: center; }
+.dstrip .ds .wd { font: 400 12px var(--font-body); color: #aaa; letter-spacing: 1px; }
+.dstrip .ds .dn { font: 400 16px var(--font-body); }
+.dstrip .ds[aria-pressed="true"] { background: #3d3d3d; }
+.dstrip .ds.today .dn { color: #fad311; }
+.dstrip .ds.has::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--c); transform: translateX(-50%); }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 12px; padding-bottom: 14px; border-bottom: 1px solid #3a3a3a; }
 .week .wd { font: 400 14px var(--font-body); color: #fff; padding-bottom: 12px; letter-spacing: 1px; }
 .week button { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto; font: 400 14px var(--font-body); color: #fff; position: relative; letter-spacing: 1px; }
@@ -1679,8 +1687,9 @@ const V = {
       const start = new Date(day); start.setDate(day.getDate() - ((day.getDay() - ws + 7) % 7));
       const days = [...Array(7)].map((_, k) => { const d = new Date(start); d.setDate(start.getDate() + k); return d; });
       const dayEntries = all.filter(e => sameDay(new Date(e.at), day));
-      content = `<div class="wk-date"><button data-act="jrWeek" data-d="-7" aria-label="Previous week">${I.chevL}</button><button class="wk-pick" data-act="jrPick" aria-label="Choose month and year">${longOrd(day)}</button><button data-act="jrWeek" data-d="7" aria-label="Next week">${I.chevR}</button></div>
-        <div class="week">${days.map(d => `<span class="wd">${'SMTWTFS'[d.getDay()]}</span>`).join('')}${days.map(d => { const es = all.filter(e => sameDay(new Date(e.at), d)); return `<button class="${es.length ? 'has' : ''}" style="--c:${es.length ? moodBy(es[0].mood).color : 'transparent'}" aria-pressed="${sameDay(d, day)}" data-act="jrDay" data-d="${d.toISOString()}" aria-label="${d.toDateString()}${es.length ? ', ' + es.length + ' entries' : ''}">${d.getDate()}</button>`; }).join('')}</div>
+      const strip = [...Array(121)].map((_, k) => { const d = new Date(day); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 60 + k); return d; });
+      content = `<div class="wk-date"><button class="wk-pick" data-act="jrPick" aria-label="Choose month and year">${longOrd(day)}</button></div>
+        <div class="dstrip" role="listbox" aria-label="Pick a day">${strip.map(d => { const es = all.filter(e => sameDay(new Date(e.at), d)); const on = sameDay(d, day); return `<button class="ds${es.length ? ' has' : ''}${sameDay(d, now) ? ' today' : ''}" style="--c:${es.length ? moodBy(es[0].mood).color : 'transparent'}" aria-pressed="${on}" data-act="jrDay" data-d="${d.toISOString()}" aria-label="${d.toDateString()}${es.length ? ', ' + es.length + ' entries' : ''}"><span class="wd">${'SMTWTFS'[d.getDay()]}</span><span class="dn">${d.getDate()}</span></button>`; }).join('')}</div>
         <p style="margin:22px 0 14px;font:400 16px var(--font-body);letter-spacing:1px">Your journals</p>
         ${dayEntries.length ? `<div class="entries" style="gap:24px">${dayEntries.map(e => moodCard(e)).join('')}</div>` : `<p class="small" style="font-size:14px">Nothing written on this day.</p>`}`;
     } else {
@@ -2264,6 +2273,7 @@ function takeVoice() { const t = voiceCtl ? voiceCtl.text() : ''; if (voiceCtl) 
   if (t && CI) { if (current.name === 'friend') CI.friend = ((CI.friend || '') + ' ' + t).trim(); else { CI.thought = ((CI.thought || '') + '\n' + t).trim(); CI.html = CI.html ? cleanHtml(CI.html + '<div>' + esc(t) + '</div>') : ''; } }
   return t; }
 function bind(p) {
+  { const ds = document.querySelector('.dstrip'), on = ds && ds.querySelector('[aria-pressed="true"]'); if (on) ds.scrollLeft = on.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
   const on = (sel, fn) => $app.querySelectorAll(sel).forEach(el => el.addEventListener('click', ev => fn(el, ev)));
   on('[data-tab]', el => go(el.dataset.tab, {}, { reset: true }));
   on('[data-start]', el => startCheckIn(el.dataset.start || null));
