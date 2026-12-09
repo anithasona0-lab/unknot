@@ -1177,7 +1177,7 @@ function startCheckIn(mood, fromHome = false) {
   if (window.track) track('checkin_started', { mood: mood || null, from_home: !!fromHome });
   const keep = CI && !CI.saved && CI.thought.trim() ? CI : null; // reopen an unsaved draft
   CI = keep || { mood: null, thought: '', answers: {}, friend: '', light: '', after: null };
-  if (keep) Object.assign(CI, { answers: {}, sentence: '', after: null, q1Shown: false, chatDone: false }); // a reopened draft starts its reflection fresh
+  if (keep) Object.assign(CI, { answers: {}, sentence: '', after: null, q1Shown: false, chatDone: false, nudges: [], ack1: '', ack2: '' }); // a reopened draft starts its reflection fresh
   if (mood) CI.mood = mood; CI.moodFromHome = !!(fromHome && mood);
   go('editor', {}, { anim: 'dissolve' });
 }
@@ -1605,6 +1605,9 @@ const V = {
   chat: ({ typing }) => { const a = CI.answers || {}; const q1 = ['Why does this feel true?', 'Think about what happened, or what you noticed, that made this thought show up.'], q2 = ['Could there be another side to this?', 'Think of a way this thought might not be entirely true, or what someone who cares about you might say.'];
     const msg = (q) => `<div class="bot"><span class="who">unknot</span><div class="bubble"><b>${q[0]}</b><span>${q[1]}</span></div></div>`;
     const me = t => `<div class="me"><span class="who">You</span><div class="bubble">${esc(t)}</div></div>`;
+    const say = t => `<div class="bot"><span class="who">unknot</span><div class="bubble"><span>${esc(t)}</span></div></div>`;
+    const nud = n => (CI.nudges || []).filter(x => x.stage === n).map(x => me(x.me) + say(x.bot)).join('');
+    const k = topicOf(CI.thought); if (k && TOPIC_Q2[k]) q2[1] = TOPIC_Q2[k];
     const dots = '<div class="bot"><span class="who">unknot</span><div class="typing-dots" role="status" aria-label="unknot is typing"><i></i><i></i><i></i></div></div>';
     const busy = typing || !CI.q1Shown || (a.notFit && !CI.chatDone);
     const cstate = busy ? 'thinking' : 'speaking';
@@ -1612,7 +1615,7 @@ const V = {
     <div class="top"><button class="round backbtn" data-act="back" aria-label="Back">${I.back}</button><span style="flex:1"></span>${CI.chatDone ? `<button class="round fwd" data-act="chatNext" aria-label="Next">${I.next || I.back}</button>` : ''}</div>
     <div class="body" id="chatBody">
       <h1 class="h2" style="margin-top:24px;color:#f5f2ed">Sitting with this thought</h1>
-      <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? msg(q2) : ''}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? msg(['That sounds like a lot to carry.', 'Whatever you’re feeling makes sense, and you don’t have to hold it all alone. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.']) : ''}${typing || !CI.q1Shown ? dots : ''}</div>
+      <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${nud(1)}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? say(CI.ack1 || '') + msg(q2) : ''}${nud(2)}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? say(CI.ack2 || '') + msg(/lovely/.test(CI.ack2 || '') ? ['That’s worth holding on to.', 'It’s good to notice the lighter side of things too. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.'] : ['That sounds like a lot to carry.', 'Whatever you’re feeling makes sense, and you don’t have to hold it all alone. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.']) : ''}${typing || !CI.q1Shown ? dots : ''}</div>
     </div>
     <svg class="chat-peek" data-state="${cstate}" viewBox="-6 31 130 74" width="130" height="74" overflow="visible" fill="none" aria-hidden="true"><g class="pk-a"><path d="M16 85C16.2857 76.0749 19.1698 68.1351 25.8082 61.9052C32.0567 55.9384 40.4565 52.7364 49.1078 53.017C57.5657 53.3433 65.5513 56.9869 71.3213 63.1538C76.9656 69.1923 79.8126 76.7905 80 84.9978L16 85Z" fill="#E9B850"/><path d="M53.0017 63C56.5061 63.5886 55.8139 67.3382 53.6445 68.926C49.9265 68.3562 50.5249 64.5585 53.0017 63Z" fill="#111111"/><path d="M62.0417 62C62.1933 62.0251 62.3443 62.0566 62.4948 62.088C65.3554 62.7038 64.7717 66.4324 62.6228 67.8129C58.9186 67.4966 59.5266 63.1919 62.0417 62Z" fill="#111111"/></g><g class="pk-b"><path d="M83.2424 85C93.3173 85 101.5 88.1422 101.5 79.5C101.5 70.8578 93.3173 62 83.2424 62C73.1674 62 65 69.0059 65 77.6481C65 86.2904 73.1674 85 83.2424 85Z" fill="#FE763C"/><path d="M79 71C80.2162 73.5037 81.4323 73.5037 82.6485 71M86.2969 71C87.5131 73.5037 88.7293 73.5037 89.9454 71" stroke-width="2" stroke-linecap="round" stroke="black"/></g></svg>
     <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit && !CI.chatDone ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" class="send-check" aria-label="Send">${I.check}</button></form>
@@ -2135,6 +2138,39 @@ function dictate(inp, btn) {
   dictCtl = { stop: () => { try { rec.stop(); } catch (e) {} } };
   try { rec.start(); } catch (e) { dictCtl = null; btn.classList.remove('rec'); }
 }
+/* guided chat: replies use the person's own words (on-device keyword rules) and random typing gets a gentle nudge */
+const EMO = [
+  [/\b(tired|exhausted|drained|burnt out|burnout|worn out|sleepless)\b/i, 'That kind of tiredness is real. Thank you for naming it.'],
+  [/\b(alone|lonely|left out|ignored|nobody)\b/i, 'Feeling alone can be so heavy. I’m glad you said it out loud.'],
+  [/\b(scared|afraid|anxious|anxiety|worried|worry|nervous|panic|fear)\b/i, 'Worry can make everything feel louder. You don’t have to solve it all right now.'],
+  [/\b(angry|furious|mad|annoyed|unfair|hate|rude|betray\w*)\b/i, 'It makes sense to feel that way when something feels unfair.'],
+  [/\b(sad|cry|crying|hurt|hurts|miss|missing|grief|lost)\b/i, 'That sounds painful. I’m here with you in it.'],
+  [/\b(proud|happy|glad|excited|grateful|good|great|love)\b/i, 'That’s lovely to hear. Let’s hold on to it for a moment.'],
+];
+const TOPIC_ACK = { study: 'Studies can carry a lot of pressure.', work: 'Work can take over our heads sometimes.', people: 'The people close to us can mean so much, and hurt so much.', self: 'It sounds like you’re being really hard on yourself.', body: 'Your body might be telling you something.', future: 'Not knowing what’s ahead is uncomfortable.' };
+const TOPIC_Q2 = {
+  study: 'Think of a time you handled something like this well, or what a kind teacher would say to you.',
+  work: 'Think about what you’ve already handled at work, or what a good colleague would say to you.',
+  people: 'Think about what the other person might have meant, or what someone who cares about you would say.',
+  self: 'What would you say to a friend who made the same mistake?',
+  body: 'What would help you feel looked after today, even in a small way?',
+  future: 'What do you know for sure right now, even if it’s small?',
+};
+const topicOf = t => (TOPICS.find(x => x.re.test(t || '')) || {}).k;
+function replyKind(v) {
+  const t = (v || '').trim(), letters = t.replace(/[^\p{L}]/gu, ''), words = t.toLowerCase().split(/\s+/).filter(Boolean);
+  if (letters.length < 3) return 'short';
+  if (/[ഀ-ൿ]/.test(letters)) return 'ok'; // Malayalam script
+  const vow = (letters.match(/[aeiou]/gi) || []).length;
+  if (vow / letters.length < 0.22 || /(.)\1{3,}/.test(letters) || (words.length > 1 && new Set(words).size === 1) || /^(bla|blah|la|na|ha|hm+|um+)+$/i.test(letters) || /\b(bla+h?|blah|asdf\w*|qwer\w*|zxcv\w*|hjkl\w*|lorem|ipsum)\b/i.test(t) || (words.length === 1 && letters.length > 5 && !/[aeiou]{1}/i.test(letters.slice(1, 3)) && vow < 2)) return 'noise';
+  return 'ok';
+}
+const NUDGES = ['Hmm, I couldn’t quite make that out. Could you say a little about what happened, in your own words?', 'I want to understand you properly. Try a few real words about how it felt?', 'That one went over my head. What’s the thing that keeps coming back?'];
+const ACK_PLAIN = ['Thank you for putting that into words.', 'That makes sense. I hear you.', 'I’m glad you said that out loud.'];
+function ackFor(v) {
+  const t = (v || '').trim(), e = EMO.find(([re]) => re.test(t)), k = topicOf(t);
+  return (e ? e[1] : k ? TOPIC_ACK[k] : ACK_PLAIN[t.length % ACK_PLAIN.length]);
+}
 function dotMenu(items) {
   const scr = $app.querySelector('.screen'); if (!scr) return;
   const old = scr.querySelector('.menu'); if (old) { old.remove(); scr.querySelectorAll('.jr-dim').forEach(n => n.remove()); return; }
@@ -2337,8 +2373,10 @@ function bind(p) {
     inp.addEventListener('focus', () => { if (ch && ch.dataset.state === 'idle') setChar('typing'); });
     inp.addEventListener('blur', () => { if (ch && ch.dataset.state === 'typing') idle(); });
     cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (CI.chatDone) { inp.blur(); return premiumNudge(); } if (!v || current.params.typing || !CI.q1Shown || (CI.answers && CI.answers.notFit)) return; CI.answers = CI.answers || {};
-      if (!CI.answers.feelTrue) { CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
-      else { CI.answers.notFit = v; current.params = {}; render(); } }); }
+      const kind = replyKind(v);
+      if (kind !== 'ok') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1; CI.nudges.push({ stage: st, me: v, bot: kind === 'short' ? 'Could you tell me a little more? A few words is enough.' : NUDGES[CI.nudges.length % NUDGES.length] }); inp.value = ''; return render(); }
+      if (!CI.answers.feelTrue) { CI.ack1 = ackFor(v); CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
+      else { CI.ack2 = ackFor(v); CI.answers.notFit = v; current.params = {}; render(); } }); }
   if (current.name === 'rloading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'rloading') go('chat', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
   // my journal: search box, long-press / right-click actions
   const jq = $app.querySelector('#jrQ'); if (jq) { jq.addEventListener('input', () => { const pos = jq.selectionStart; current.params = { ...current.params, q: jq.value }; render(); const n = $app.querySelector('#jrQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }
