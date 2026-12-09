@@ -792,6 +792,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .cp-foot .btn:not(.ghost) { height: 54px; box-shadow: 0 4px 11px rgba(0,0,0,.1); }
 .tabs.sm button { height: 33px; font-size: 12px; line-height: 14px; }
 .fr-in { margin-top: 14px; min-height: 260px; font: 400 16px/24.4px var(--font-body); letter-spacing: .64px; color: #bbb7b9; }
+.fr-hint { display: block; width: 100%; text-align: left; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); font: 400 13px/1.5 var(--font-body); letter-spacing: .5px; color: #aaa; }
+.fr-hint span { display: block; font-weight: 600; color: #ccc; margin-bottom: 2px; }
 .fr-in::placeholder { color: #bbb7b9; font-weight: 400; }
 
 /* bottom nav */
@@ -994,6 +996,15 @@ const MOODS = [
 ];
 const moodBy = id => MOODS.find(m => m.id === id) || MOODS[2];
 // wording for the friend step follows the mood picked (and so the kind of thing written)
+const FRIEND_PH = {
+  excited: 'Tell them like they’re right in front of you, grinning…',
+  happy: 'Say it the way you’d say it over a cup of tea…',
+  unsure: 'Hey, you don’t have to have the answer today…',
+  sad: 'Hey, I’m here. You don’t have to be okay right now…',
+  overwhelmed: 'Breathe. You don’t have to carry all of it at once…',
+  angry: 'You’re allowed to be upset. Here’s what I’d want you to hear…',
+};
+const FRIEND_PH_DEFAULT = 'Write it the way you’d say it to someone you care about…';
 const FRIEND_COPY = {
   excited: { ask: 'How would you share this joy<br>with a friend who was there?', h: 'What would you tell a friend?', ph: 'I would tell them how amazing it felt when…' },
   happy: { ask: 'How would you tell a friend<br>about this good feeling?', h: 'What would you tell a friend?', ph: 'I would tell them what made me smile today…' },
@@ -1559,7 +1570,7 @@ const V = {
       <h1 class="h1">${friendCopy().h}</h1>
       <div class="tabs-wrap"><div class="tabs sm" role="tablist"><button role="tab" aria-selected="${!voice}" data-act="tabText">Text</button><button role="tab" aria-selected="${!!voice}" data-act="tabVoice">Voice</button></div></div>
       ${voice ? voiceUI()
-      : `<label for="friendIn" style="position:absolute;left:-9999px">What you would say</label><textarea id="friendIn" class="write fr-in" placeholder="${friendCopy().ph}">${esc(CI.friend)}</textarea>`}
+      : `<label for="friendIn" style="position:absolute;left:-9999px">What you would say</label><textarea id="friendIn" class="write fr-in" placeholder="${esc(FRIEND_PH[CI.mood] || FRIEND_PH_DEFAULT)}">${esc(CI.friend)}</textarea><button type="button" class="fr-hint" data-act="friendHint"><span>Need a way in?</span> ${friendCopy().ph}</button>`}
     </div>
     <div class="foot"><button class="btn" data-act="friendNext" ${CI.friend.trim() ? '' : 'disabled'}>Continue</button></div>
   </div>`; },
@@ -2649,6 +2660,7 @@ function act(a, el) {
     case 'moodNext': return nextStep('mood');
     case 'tabText': { const t = takeVoice(); current.params = {}; render(); if (t) toast('Added what you said'); return; }
     case 'tabVoice': current.params = { voice: true }; return render();
+    case 'friendHint': { const t = $app.querySelector('#friendIn'); if (!t) return; const h = friendCopy().ph.replace('…', ' '); t.value = t.value ? t.value.replace(/\s*$/, ' ') + h : h; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event('input')); return; }
     case 'usePrompt': { const ed = $app.querySelector('#thought'); if (!ed) return; const q = moodPrompt(); ed.textContent = q + ' '; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ed.dispatchEvent(new Event('input')); return; }
     case 'nextPrompt': { CI.phIdx = (CI.phIdx || 0) + 1; const ed = $app.querySelector('#thought'); if (ed) ed.setAttribute('data-ph', moodPrompt()); return; }
     case 'vLang': setVLang(el.dataset.v); return render();
