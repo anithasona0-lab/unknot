@@ -642,7 +642,7 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; } .pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #777; } .pin-dots i.on { background: #fff; border-color: #fff; }
 .pin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .pin-keys button { height: 54px; border-radius: 14px; background: rgba(255,255,255,.07); font: 600 22px var(--font-head); } .pin-keys .pin-x { background: none; font: 500 14px var(--font-body); color: #aaa; }
 .pin-forgot { display: block; margin: 14px auto 0; color: #a6c1fb; font: 500 13px var(--font-body); }
-.ed-lite .ed-write[contenteditable]:empty { min-height: 56px; }
+.ed-lite .ed-write[contenteditable]:empty, .ed .ed-write[contenteditable]:empty { min-height: 56px; }
 .ph-tools { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .ph-tools[hidden] { display: none; }
 .ph-tools button { padding: 9px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #2d2b2c; color: #e6e6e6; font: 500 13px var(--font-body); letter-spacing: .5px; }
@@ -2555,7 +2555,10 @@ function entryMenu(card) {
     if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
 
   // the real visible height, frozen while a field is focused so the keyboard doesn't resize the whole stage
-  const setAh = () => { if (editing()) return; const h = Math.round(Math.min(window.innerHeight, vv.height + vv.offsetTop) || window.innerHeight); document.documentElement.style.setProperty('--ah', h + 'px'); document.documentElement.classList.toggle('short', h < 720); };
+  const setAh = () => { if (editing()) return; const root = document.documentElement, h = Math.round(window.innerHeight);
+    // installed on the Home Screen the browser's own 100dvh is exact (innerHeight / visualViewport can report a smaller number there), so only browsers get the measured height
+    if (isStandalone()) root.style.removeProperty('--ah'); else root.style.setProperty('--ah', h + 'px');
+    root.classList.toggle('short', h < 720); };
   setAh(); window.addEventListener('resize', setAh); vv.addEventListener('resize', setAh); window.addEventListener('orientationchange', () => setTimeout(setAh, 350)); window.addEventListener('pageshow', setAh);
   vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); window.addEventListener('resize', kb);
   document.addEventListener('focusin', () => { kb(); setTimeout(kb, 120); setTimeout(kb, 400); }); document.addEventListener('focusout', () => { setTimeout(kb, 60); setTimeout(kb, 350); });
