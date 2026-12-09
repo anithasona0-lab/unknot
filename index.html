@@ -964,7 +964,34 @@ const FRIEND_COPY = {
   overwhelmed: { ask: 'What would you say to a friend<br>who felt this overwhelmed?', h: 'What would you tell a friend?', ph: 'I would tell them that it’s okay to take one step at a time…' },
   angry: { ask: 'What would you say to a friend<br>who felt this angry?', h: 'What would you tell a friend?', ph: 'I would tell them that their anger makes sense, and…' },
 };
-const friendCopy = () => FRIEND_COPY[CI && CI.mood] || FRIEND_COPY.unsure;
+// topic detection runs on-device only; the text is never sent anywhere
+const TOPICS = [
+  { k: 'study', re: /\b(exam|exams|test|tests|study|studying|marks|grade|grades|assignment|class|college|school|university|results?)\b/i,
+    hard: { ask: 'What would you say to a friend<br>worried about their studies?', ph: 'I would tell them that one exam doesn’t decide…' },
+    good: { ask: 'How would you celebrate with a friend<br>who did well in their studies?', ph: 'I would tell them how proud I am that they…' } },
+  { k: 'work', re: /\b(work|job|boss|manager|deadline|project|presentation|meeting|office|client|interview|career|colleague|colleagues)\b/i,
+    hard: { ask: 'What would you say to a friend<br>stressed about work?', ph: 'I would tell them that work doesn’t define…' },
+    good: { ask: 'How would you cheer on a friend<br>with a win at work?', ph: 'I would tell them that they earned this because…' } },
+  { k: 'self', re: /\b(failure|failed|fail|stupid|worthless|useless|not enough|ashamed|embarrassed|mistake|mistakes|blame|guilty|regret|why did i)\b/i,
+    hard: { ask: 'What would you say to a friend<br>who was this hard on themselves?', ph: 'I would tell them that one mistake doesn’t mean…' },
+    good: { ask: 'What would you tell a friend<br>who finally felt proud of themselves?', ph: 'I would tell them they deserve to feel proud because…' } },
+  { k: 'people', re: /\b(friend|friends|family|mom|mum|dad|mother|father|brother|sister|partner|boyfriend|girlfriend|husband|wife|relationship|breakup|argument|fight|lonely|alone)\b/i,
+    hard: { ask: 'What would you say to a friend<br>hurt by someone close to them?', ph: 'I would tell them that how others act says…' },
+    good: { ask: 'How would you tell a friend<br>how much good people matter?', ph: 'I would tell them how good it is to have someone who…' } },
+  { k: 'body', re: /\b(tired|exhausted|sleep|sleepy|insomnia|sick|ill|pain|headache|health|anxious|anxiety|panic|burnt out|burnout)\b/i,
+    hard: { ask: 'What would you say to a friend<br>who felt this worn out?', ph: 'I would tell them it’s okay to rest, because…' },
+    good: { ask: 'How would you tell a friend<br>to keep caring for themselves?', ph: 'I would tell them to keep doing what helps them…' } },
+  { k: 'future', re: /\b(what if|future|worried|worry|scared|afraid|fear|nervous|uncertain|plans?)\b/i,
+    hard: { ask: 'What would you say to a friend<br>worried about what’s coming?', ph: 'I would tell them that not knowing yet doesn’t mean…' },
+    good: { ask: 'How would you encourage a friend<br>excited about what’s ahead?', ph: 'I would tell them that I’m excited for them because…' } },
+];
+const friendCopy = () => {
+  const base = FRIEND_COPY[CI && CI.mood] || FRIEND_COPY.unsure, text = (CI && CI.thought) || '';
+  const t = TOPICS.find(x => x.re.test(text));
+  if (!t) return base;
+  const v = moodBy(CI.mood).light ? t.good : t.hard;
+  return { ...base, ask: v.ask, ph: v.ph };
+};
 const face = id => `${A}face-${id}.svg`;
 const SHIFT = [ // heavier -> lighter (mood after sharing, Figma "Mood Change Selector")
   { label: 'Much heavier', mood: 'sad', line: 'That is okay. Some days, writing stirs things up.' },
