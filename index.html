@@ -640,6 +640,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; } .pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #777; } .pin-dots i.on { background: #fff; border-color: #fff; }
 .pin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .pin-keys button { height: 54px; border-radius: 14px; background: rgba(255,255,255,.07); font: 600 22px var(--font-head); } .pin-keys .pin-x { background: none; font: 500 14px var(--font-body); color: #aaa; }
 .pin-forgot { display: block; margin: 14px auto 0; color: #a6c1fb; font: 500 13px var(--font-body); }
+.ed-lite .ed-write[contenteditable]:empty { min-height: 56px; }
 .ph-tools { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .ph-tools[hidden] { display: none; }
 .ph-tools button { padding: 9px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #2d2b2c; color: #e6e6e6; font: 500 13px var(--font-body); letter-spacing: .5px; }
@@ -1353,7 +1354,7 @@ const REMINDERS = [
   { id: 'none', b: 'Not now', s: "We won't check in. You're always welcome here, whenever you're ready." },
 ];
 
-const VOICE_START = () => `<div class="voice voice-ready" id="voiceReady"><div class="vlang" role="radiogroup" aria-label="Speaking language">${VLANGS.map(([k, l]) => `<button role="radio" aria-checked="${vLang() === k}" data-act="vLang" data-v="${k}">${l}</button>`).join('')}</div><button class="voice-go" data-act="vStart" aria-label="Start recording"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="small" style="margin-top:18px">Tap the microphone when you’re ready to speak.</p></div>`;
+const VOICE_START = () => `<div class="voice voice-ready" id="voiceReady"><button class="voice-go" data-act="vStart" aria-label="Start recording"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="small" style="margin-top:18px">Tap the microphone when you’re ready to speak. English or Malayalam, I’ll follow along.</p></div>`;
 const voiceUI = () => current.params.armed ? VOICE_UI : VOICE_START();
 const VOICE_UI = `<div class="voice" id="voice">
         <p class="voice-text" id="vText"><span class="vph">Getting the microphone ready…</span></p>
@@ -2199,13 +2200,13 @@ function startMotion() {
     const paint = () => { const t = all(); txt.innerHTML = (t || prev) && t ? `${prev ? `<span class="vprev">${esc(prev)}</span> ` : ''}${esc(join(base, sess))} <b>${esc(interim)}</b>` : prev ? `<span class="vprev">${esc(prev)}</span> <span class="vph">${ph}</span>` : `<span class="vph">${ph}</span>`; txt.scrollTop = txt.scrollHeight; };
     const text = () => all();
     const stopRec = () => { dead = true; try { rec && rec.stop(); } catch (e) {} };
-    const begin = () => { if (dead || paused || !rec) return; try { rec.start(); } catch (e) { if (!/already started/i.test(e.message || '')) note.textContent = 'Couldn’t start the microphone (' + (e.name || e.message) + '). Tap the text area to try again.'; } };
+    const begin = () => { if (dead || paused || !rec) return; try { rec.lang = recLang(); rec.start(); } catch (e) { if (!/already started/i.test(e.message || '')) note.textContent = 'Couldn’t start the microphone (' + (e.name || e.message) + '). Tap the text area to try again.'; } };
     voiceCtl = { kill: stopRec, text,
       toggle: () => { paused = !paused; vbox.classList.toggle('paused', paused); st.textContent = paused ? 'Paused' : 'Recording'; if (!rec) return; if (paused) { try { rec.stop(); } catch (e) {} } else begin(); } };
     if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser (in-app browsers and some iPhone browsers can’t do it). Open the site in Chrome or Safari, or tap Text and use your keyboard’s microphone key.'; st.textContent = 'Unavailable'; }
     else { rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1; rec.lang = recLang();
       rec.onstart = () => { started = true; ph = 'Go ahead, speak now.'; if (!all()) paint(); st.textContent = paused ? 'Paused' : 'Listening'; };
-      rec.onresult = e => { let f = '', i2 = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } sess = f.trim(); interim = i2.trim(); note.textContent = ''; paint(); };
+      rec.onresult = e => { vAutoLearn(e.results); let f = '', i2 = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } sess = f.trim(); interim = i2.trim(); note.textContent = ''; paint(); };
       rec.onaudiostart = () => { st.textContent = paused ? 'Paused' : 'Listening'; note.textContent = ''; };
       rec.onspeechstart = () => { st.textContent = 'Hearing you'; };
       rec.onspeechend = () => { if (!paused) st.textContent = 'Listening'; };
@@ -2228,7 +2229,15 @@ function startMotion() {
 const VLANGS = [['en', 'English'], ['ml', 'മലയാളം'], ['mg', 'Manglish']];
 const vLang = () => { try { return localStorage.getItem('unknot_vlang') || 'en'; } catch (e) { return 'en'; } };
 const setVLang = v => { try { localStorage.setItem('unknot_vlang', v); } catch (e) {} };
-const recLang = () => vLang() === 'en' ? (navigator.language || 'en-US') : 'ml-IN';
+// no language buttons: start with the phone's language, and switch to Malayalam (or back) when the recogniser's own signals say so
+const vAuto = { lang: null, low: 0 };
+const recLang = () => vAuto.lang || (vAuto.lang = /^ml/i.test(navigator.language || '') ? 'ml-IN' : (/^en/i.test(navigator.language || '') ? navigator.language : 'en-IN'));
+function vAutoLearn(results) {
+  for (let i = 0; i < results.length; i++) { const r = results[i]; if (!r.isFinal) continue; const t = r[0].transcript || '', c = r[0].confidence;
+    if (/[ഀ-ൿ]/.test(t)) { vAuto.lang = 'ml-IN'; vAuto.low = 0; }
+    else if (/^ml/i.test(vAuto.lang || '')) { if (c > 0.75 && /[a-z]{3}/i.test(t)) { vAuto.lang = /^en/i.test(navigator.language || '') ? navigator.language : 'en-IN'; vAuto.low = 0; } }
+    else { vAuto.low = c < 0.6 ? vAuto.low + 1 : 0; if (vAuto.low >= 2) { vAuto.lang = 'ml-IN'; vAuto.low = 0; } } }
+}
 const ML = { 'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ee', 'ഉ': 'u', 'ഊ': 'oo', 'ഋ': 'ru', 'എ': 'e', 'ഏ': 'ae', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'o', 'ഔ': 'au',
   'ക': 'ka', 'ഖ': 'kha', 'ഗ': 'ga', 'ഘ': 'gha', 'ങ': 'nga', 'ച': 'cha', 'ഛ': 'chha', 'ജ': 'ja', 'ഝ': 'jha', 'ഞ': 'nja', 'ട': 'ta', 'ഠ': 'tta', 'ഡ': 'da', 'ഢ': 'dda', 'ണ': 'na',
   'ത': 'tha', 'ഥ': 'thha', 'ദ': 'dha', 'ധ': 'dhha', 'ന': 'na', 'പ': 'pa', 'ഫ': 'pha', 'ബ': 'ba', 'ഭ': 'bha', 'മ': 'ma', 'യ': 'ya', 'ര': 'ra', 'ല': 'la', 'വ': 'va', 'ശ': 'sha', 'ഷ': 'sha', 'സ': 'sa', 'ഹ': 'ha', 'ള': 'la', 'ഴ': 'zha', 'റ': 'ra' };
@@ -2240,7 +2249,7 @@ function manglish(t) { let o = ''; const c = [...(t || '')];
       if (MLSIGN[nx]) { o += base + MLSIGN[nx]; i++; } else if (nx === '്') { o += base; i++; } else o += base + 'a'; }
     else if (ML[ch]) o += ML[ch]; else if (MLEND[ch]) o += MLEND[ch]; else o += ch; }
   return o.replace(/njnj/g, 'nj').replace(/ngk/g, 'nk').replace(/ngg/g, 'ng').replace(/ththa/g, 'tha'); }
-const speechText = t => vLang() === 'mg' ? manglish(t) : t;
+const speechText = t => t;
 /* ---------- phone reminders: Web Push. The server (Supabase) sends the notification at the chosen time. ---------- */
 const PUSH_URL = (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url ? window.UNKNOT_CLOUD.url : '') + '/functions/v1/push';
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2359,7 +2368,7 @@ function dictate(inp, btn) {
   const rec = new SR(); rec.continuous = false; rec.interimResults = true; rec.lang = recLang();
   const base = inp.value.trim();
   btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); inp.placeholder = 'Listening…';
-  rec.onresult = e => { let f = '', i2 = ''; for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } inp.value = [base, f.trim(), i2.trim()].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  rec.onresult = e => { vAutoLearn(e.results); let f = '', i2 = ''; for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } inp.value = [base, f.trim(), i2.trim()].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); };
   rec.onend = () => { btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; dictCtl = null; };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Microphone access is off. Allow it in your browser’s site settings.'); else if (e.error === 'no-speech') toast('I couldn’t hear anything. Try again.'); else if (e.error !== 'aborted') toast('Voice typing stopped. Try again, or use the keyboard.'); };
   dictCtl = { stop: () => { try { rec.stop(); } catch (e) {} } };
@@ -2541,6 +2550,7 @@ function takeVoice() { const t = voiceCtl ? voiceCtl.text() : ''; if (voiceCtl) 
   if (t && CI) { if (current.name === 'friend') CI.friend = ((CI.friend || '') + ' ' + t).trim(); else { CI.thought = ((CI.thought || '') + '\n' + t).trim(); CI.html = CI.html ? cleanHtml(CI.html + '<div>' + esc(t) + '</div>') : ''; } }
   return t; }
 function bind(p) {
+  { const eb = $app.querySelector('.ed-lite .body'); if (eb) eb.addEventListener('click', ev => { const ed = eb.querySelector('.ed-write'); if (ed && ev.target === eb) { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }); }
   applyTheme();
   refreshPerms();
   bindReflectCard();
