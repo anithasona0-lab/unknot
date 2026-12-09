@@ -1993,7 +1993,7 @@ const stTop = t => `<div class="st-top"><button class="round backbtn" data-act="
 const stRow = (act, title, sub, right = CHEV, cls = '') => `<button class="st-row ${cls}" ${act}><span class="st-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
 const stTog = (key, title, sub) => `<div class="st-row"><span class="st-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><button class="switch" role="switch" aria-checked="${!!S.st[key]}" data-st="${key}" aria-label="${title}"></button></div>`;
 const stSeg = (key, opts, cls = '') => `<div class="seg ${cls}" role="radiogroup">${opts.map(([v, l]) => `<button role="radio" aria-checked="${S.st[key] === v}" aria-pressed="${S.st[key] === v}" data-seg="${key}" data-val="${v}">${l}</button>`).join('')}</div>`;
-const photoSrc = () => S.st.photo || `${A}profile.jpg`;
+const photoSrc = () => S.st.photo || `${A}avatar-default.svg`;
 const fmtLong = iso => longDate(new Date(iso));
 const FAQ = [
   ['Getting started', 'Tap + on Home, choose how you feel, and write. Unknot then asks one gentle question at a time, shaped by your mood.'],
