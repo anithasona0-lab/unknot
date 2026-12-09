@@ -612,6 +612,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .wl-tips { display: flex; flex-direction: column; gap: 12px; margin: 28px auto 0; text-align: left; max-width: 320px; }
 .wl-tips div { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #141414; border: 1px solid #1e1e1e; font: 400 14px/1.4 var(--font-body); color: #e6e6e6; }
 .wl-tips b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fad311; color: #111; display: grid; place-items: center; font: 600 14px var(--font-head); }
+.perm-list { display: grid; gap: 8px; margin: 0 0 16px; } .perm-list div { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); } .perm-list b { display: block; font: 600 14px var(--font-body); } .perm-list span { font: 400 13px var(--font-body); color: #aaa; }
 .ph-tools { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .ph-tools[hidden] { display: none; }
 .ph-tools button { padding: 9px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #2d2b2c; color: #e6e6e6; font: 500 13px var(--font-body); letter-spacing: .5px; }
@@ -2029,7 +2030,7 @@ const V = {
       <div class="st-sec">Notifications</div>
       <div class="st-card">${stTog('notifPrivacy', 'Notification privacy', 'Hide hidden content on lock screen')}</div>
       <div class="st-sec">Manage permissions</div>
-      <div class="st-card">${stRow('data-act="stInfo" data-msg="Change this in your phone’s settings"', 'Camera', '', '<span class="rv">Allowed</span>')}${stRow('data-act="stInfo" data-msg="Change this in your phone’s settings"', 'Microphone', '', '<span class="rv">Not Allowed</span>')}</div>
+      <div class="st-card">${['microphone', 'camera', 'notifications'].map(n => stRow(`data-act="permTap" data-perm="${n}"`, PERM_INFO[n].name, '', '<span class="rv" data-pv="' + n + '">…</span>')).join('')}</div>
     </div>
   </div>`; },
 
@@ -2177,7 +2178,7 @@ function startMotion() {
         if (!dead && !paused) setTimeout(begin, android ? 600 : 150); };
       rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dead = true; st.textContent = 'Mic blocked'; note.textContent = 'Microphone access is off. In Chrome tap the lock icon in the address bar → Permissions → Microphone → Allow, then reload.'; } else if (e.error === 'no-speech') { note.textContent = 'I can’t hear anything yet. Try speaking a little closer.'; } else if (e.error === 'audio-capture') { dead = true; st.textContent = 'No mic'; note.textContent = 'No microphone was found, or another app is using it.'; } else if (e.error === 'network') { dead = true; st.textContent = 'Offline'; note.textContent = 'The speech service can’t be reached. Check your connection and try again.'; } else if (e.error !== 'aborted') { note.textContent = 'Voice typing stopped (' + e.error + '). Tap Text and use your keyboard’s mic key instead.'; } };
       txt.addEventListener('click', () => { if (!started || dead) { dead = false; begin(); } });
-      begin();
+      ensureMic().then(ok => { if (ok) begin(); else { dead = true; st.textContent = 'Mic off'; note.textContent = 'Allow the microphone to speak your thoughts, or tap Text to type.'; } });
       setTimeout(() => { if (!started && !dead && !note.textContent) note.textContent = 'The microphone hasn’t started. Tap here to start it, and allow microphone access if asked.'; }, 3000); } }
   const vt = $app.querySelector('#vt');
   if (vt) { let sec = 0; motionTimers.push(setInterval(() => { if ($app.querySelector('#voice.paused')) return; sec++; vt.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }, 1000)); }
@@ -2205,6 +2206,48 @@ function manglish(t) { let o = ''; const c = [...(t || '')];
     else if (ML[ch]) o += ML[ch]; else if (MLEND[ch]) o += MLEND[ch]; else o += ch; }
   return o.replace(/njnj/g, 'nj').replace(/ngk/g, 'nk').replace(/ngg/g, 'ng').replace(/ththa/g, 'tha'); }
 const speechText = t => vLang() === 'mg' ? manglish(t) : t;
+/* ---------- permissions: ask inside the app first, explain only if the browser has blocked it ---------- */
+const PERM_INFO = {
+  microphone: { name: 'Microphone', why: 'to turn your voice into text' },
+  camera: { name: 'Camera', why: 'to add photos to an entry' },
+  notifications: { name: 'Notifications', why: 'to send your gentle reminders' },
+};
+async function permState(n) {
+  try { if (navigator.permissions && navigator.permissions.query && n !== 'notifications') { const r = await navigator.permissions.query({ name: n }); return r.state === 'prompt' ? 'ask' : r.state; } } catch (e) {}
+  if (n === 'notifications') return 'Notification' in window ? (Notification.permission === 'default' ? 'ask' : Notification.permission) : 'unsupported';
+  return 'ask';
+}
+async function askPerm(n) {
+  try {
+    if (n === 'notifications') { if (!('Notification' in window)) return 'unsupported'; const r = await Notification.requestPermission(); return r === 'default' ? 'ask' : r; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'unsupported';
+    const st = await navigator.mediaDevices.getUserMedia(n === 'camera' ? { video: true } : { audio: true }); st.getTracks().forEach(t => t.stop()); return 'granted';
+  } catch (e) { return /NotAllowed|Permission|Security/i.test(e.name || '') ? 'denied' : (/NotFound|Overconstrained/i.test(e.name || '') ? 'missing' : 'ask'); }
+}
+const BROWSER_STEPS = () => /iPhone|iPad/i.test(navigator.userAgent) ? 'On iPhone: Settings › Safari (or your browser) › Camera / Microphone, or tap the “aA” icon in the address bar › Website Settings.' : /Android/i.test(navigator.userAgent) ? 'Tap the lock icon in the address bar › Permissions › allow it, then come back.' : 'Click the lock icon in the address bar, switch it to Allow, then reload.';
+function permBlocked(n, after) {
+  const info = PERM_INFO[n], d = sheet(`<h2 class="h3" style="margin:0 0 8px">${info.name} is off</h2><p class="small" style="font-size:14px;line-height:1.5;margin:0 0 14px">Unknot needs it ${info.why}. Your browser has it blocked for this site. ${BROWSER_STEPS()}</p><button class="btn" data-x="retry">Try again</button><button class="btn ghost" data-x="close" style="margin-top:8px">Not now</button>`);
+  d.querySelector('[data-x=close]').onclick = () => d.remove();
+  d.querySelector('[data-x=retry]').onclick = async () => { const r = await askPerm(n); d.remove(); if (r === 'granted') { toast(info.name + ' is on'); after && after(); } else toast('Still blocked. Change it in the browser’s site settings.'); };
+}
+// resolves true when the microphone can be used; asks in-app first, shows how to unblock if refused
+async function ensureMic() {
+  if (await permState('microphone') === 'granted') return true;
+  const r = await askPerm('microphone');
+  if (r === 'granted' || r === 'unsupported') return true; // unsupported: let the speech engine try on its own
+  if (r === 'denied') permBlocked('microphone');
+  else if (r === 'missing') toast('No microphone was found on this device.');
+  return r === 'ask';
+}
+// shown once, the first time someone reaches Home
+function permIntro() {
+  if (S.st.permAsked) return; S.st.permAsked = true; save();
+  const d = sheet(`<h2 class="h3" style="margin:0 0 6px">A quick heads-up</h2><p class="small" style="font-size:14px;line-height:1.5;margin:0 0 14px">Unknot can use these when you choose to. Nothing is recorded or uploaded without you asking.</p>
+    <div class="perm-list"><div><b>Microphone</b><span>speak your thoughts instead of typing</span></div><div><b>Camera &amp; photos</b><span>add a picture to an entry</span></div><div><b>Notifications</b><span>gentle reminders to write</span></div></div>
+    <button class="btn" data-x="ok">Allow access</button><button class="btn ghost" data-x="no" style="margin-top:8px">Maybe later</button>`);
+  d.querySelector('[data-x=no]').onclick = () => d.remove();
+  d.querySelector('[data-x=ok]').onclick = async () => { d.remove(); await askPerm('microphone'); await askPerm('camera'); };
+}
 /* tap the mic next to a text box: speak once, the words land in the box (one start per tap, no restart loop) */
 let dictCtl = null;
 function dictate(inp, btn) {
@@ -2219,7 +2262,7 @@ function dictate(inp, btn) {
   rec.onend = () => { btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; dictCtl = null; };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Microphone access is off. Allow it in your browser’s site settings.'); else if (e.error === 'no-speech') toast('I couldn’t hear anything. Try again.'); else if (e.error !== 'aborted') toast('Voice typing stopped. Try again, or use the keyboard.'); };
   dictCtl = { stop: () => { try { rec.stop(); } catch (e) {} } };
-  try { rec.start(); } catch (e) { dictCtl = null; btn.classList.remove('rec'); }
+  ensureMic().then(ok => { if (!ok) { dictCtl = null; btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; return; } try { rec.start(); } catch (e) { dictCtl = null; btn.classList.remove('rec'); } });
 }
 /* guided chat: replies use the person's own words (on-device keyword rules) and random typing gets a gentle nudge */
 const EMO = [
@@ -2278,6 +2321,7 @@ function keepCaretVisible() {
   else if (r.top < bb.top + pad) body.scrollTop -= bb.top + pad - r.top;
 }
 document.addEventListener('input', () => requestAnimationFrame(keepCaretVisible));
+function refreshPerms() { $app.querySelectorAll('[data-pv]').forEach(async el => { const st = await permState(el.dataset.pv); el.textContent = { granted: 'Allowed', denied: 'Not allowed', ask: 'Ask', unsupported: 'Unavailable' }[st] || 'Ask'; }); }
 function dotMenu(items) {
   const scr = $app.querySelector('.screen'); if (!scr) return;
   const old = scr.querySelector('.menu'); if (old) { old.remove(); scr.querySelectorAll('.jr-dim').forEach(n => n.remove()); return; }
@@ -2360,6 +2404,7 @@ function takeVoice() { const t = voiceCtl ? voiceCtl.text() : ''; if (voiceCtl) 
   if (t && CI) { if (current.name === 'friend') CI.friend = ((CI.friend || '') + ' ' + t).trim(); else { CI.thought = ((CI.thought || '') + '\n' + t).trim(); CI.html = CI.html ? cleanHtml(CI.html + '<div>' + esc(t) + '</div>') : ''; } }
   return t; }
 function bind(p) {
+  refreshPerms();
   bindReflectCard();
   { const ds = document.querySelector('.dstrip'), on = ds && ds.querySelector('[aria-pressed="true"]'); if (on) ds.scrollLeft = on.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
   const on = (sel, fn) => $app.querySelectorAll(sel).forEach(el => el.addEventListener('click', ev => fn(el, ev)));
@@ -2666,6 +2711,7 @@ function act(a, el) {
         toast(AUTH.mode === 'signup' ? 'You’re in. Welcome to Unknot' : 'Password updated'); HOME.mood = null; AUTH.pass = null; save(); afterAuth(() => go('home', {}, { reset: true })); });
       return; }
     case 'stGo': return go(el.dataset.to);
+    case 'permTap': { const n = el.dataset.perm; return permState(n).then(async st => { if (st === 'granted') toast(PERM_INFO[n].name + ' is already allowed'); else if (st === 'unsupported') toast('This browser doesn’t support it'); else if (st === 'denied') permBlocked(n, refreshPerms); else { await askPerm(n); } refreshPerms(); }); }
     case 'stInfo': return toast(el.dataset.msg);
     case 'stPass': return toast('Passcodes are set on your phone, in the app');
     case 'stSaved': toast('Saved'); return back();
@@ -2728,7 +2774,7 @@ function act(a, el) {
     case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('signup'); }
     case 'toRemind': return go('remind');
     case 'finishOnb': { const first = !S.onboarded; if (window.track) track('onboarding_completed', { via: current.name }); S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => first ? go('welcome', {}, { reset: true, anim: 'fade-slow' }) : go('home', {}, { reset: true })); }
-    case 'welcomeDone': return go('home', {}, { reset: true, anim: 'dissolve' });
+    case 'welcomeDone': go('home', {}, { reset: true, anim: 'dissolve' }); return setTimeout(permIntro, 700);
     case 'moodNext': return nextStep('mood');
     case 'tabText': { const t = takeVoice(); current.params = {}; render(); if (t) toast('Added what you said'); return; }
     case 'tabVoice': current.params = { voice: true }; return render();
