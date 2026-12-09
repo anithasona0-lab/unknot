@@ -22,6 +22,13 @@ h2 .it{font-size:80px;letter-spacing:0}
 @keyframes tg{to{background:#2bd16b}}
 @keyframes tk{to{transform:translateX(40px)}}
 @keyframes drop{0%{opacity:0;transform:translateY(-140px)}60%{opacity:1;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes letter{to{opacity:1;transform:none}}
+.wm{display:flex;font:700 200px/1 Poppins;letter-spacing:-5px}
+.wm span{display:inline-block;opacity:0;transform:rotate(-90deg) scale(0);animation:letter .45s cubic-bezier(0,0,.42,2) forwards;animation-delay:calc(var(--o,0s) + .25s + var(--i)*.26s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.stp{display:flex;gap:22px;align-items:center;opacity:.35;transition:opacity .5s}.stp.on{opacity:1}.stp b{width:62px;height:62px;border-radius:50%;background:#EDE7FF;display:grid;place-items:center;font:700 28px Poppins;flex:none;transition:background .5s}.stp.on b{background:var(--y)}.stp div{font:700 30px/1.25 Poppins}.stp small{display:block;font:600 24px/1.4 Manrope;color:var(--mute);margin-top:2px}
 @keyframes halo{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .in{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
 .pop{opacity:0;animation:pop .7s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:var(--d,0s)}
@@ -58,6 +65,28 @@ S[1]=`${tp(1)}
 <div class="card pop bub" style="--d:2.7s;left:90px;top:766px;transform:rotate(3deg)">Why did I say that?</div>
 <div class="card pop bub" style="--d:3.3s;right:60px;top:785px;transform:rotate(-3deg)">Did I say the wrong thing?</div>
 ${mas(2938,'left:150px;bottom:30px',1,780)}${sp(110,560,2.2,40)}${sp(960,820,2.8,34)}`;
+
+S['1a']=`${tp(1)}
+<h2 class="in" style="--d:.3s;position:absolute;left:84px;right:84px;top:150px">Overthinking<br>feels like <span class="it">a knot.</span></h2>
+<svg viewBox="0 0 900 460" style="position:absolute;left:90px;top:470px;width:900px;height:460px;overflow:visible"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="840" y2="0"><stop offset="0" stop-color="#7B5CF0"/><stop offset="1" stop-color="#FFC93C"/></linearGradient></defs>
+<path d="M60 230 C 160 20, 330 20, 300 190 C 270 360, 80 330, 180 180 C 280 30, 480 60, 430 230 C 380 400, 230 330, 330 200 C 430 70, 620 90, 600 250 C 580 400, 420 380, 520 240 C 620 100, 800 130, 840 230" pathLength="1" fill="none" stroke="url(#lg)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s .8s ease-in-out forwards"><animate attributeName="d" dur="2.4s" begin="4s" fill="freeze" calcMode="spline" keySplines=".5 0 .2 1" keyTimes="0;1" values="M60 230 C 160 20, 330 20, 300 190 C 270 360, 80 330, 180 180 C 280 30, 480 60, 430 230 C 380 400, 230 330, 330 200 C 430 70, 620 90, 600 250 C 580 400, 420 380, 520 240 C 620 100, 800 130, 840 230;M60 230 C 97 230, 133 230, 170 230 C 207 230, 243 230, 280 230 C 317 230, 353 230, 390 230 C 427 230, 463 230, 500 230 C 537 230, 573 230, 610 230 C 647 230, 683 230, 720 230 C 757 230, 803 230, 840 230"/></path></svg>
+<p class="sub in" style="--d:1.2s;position:absolute;left:84px;right:84px;top:960px;text-align:center;animation:up .9s 1.2s forwards,fadeout .5s 5s forwards">Round and round it goes.</p>
+<p class="sub" style="position:absolute;left:84px;right:84px;top:960px;text-align:center;opacity:0;animation:up .9s 6.4s forwards">Let's gently undo it.</p>
+<div style="position:absolute;left:0;right:0;top:1060px;display:flex;justify-content:center"><div class="wm" style="font-size:150px;--o:6.4s">${[...'Unknot.'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div></div>${sp(120,560,2.4,40)}${sp(930,900,6.8,40)}`;
+S['1b']=`${tp(1)}
+<div class="in" style="--d:.2s;position:absolute;left:84px;top:170px;font:700 90px/1.2 Poppins;letter-spacing:-2px">Feeling</div>
+<div style="position:absolute;left:84px;right:84px;top:285px;height:140px;overflow:hidden"><div id="word" class="it" style="font-size:112px;line-height:140px;white-space:nowrap"></div></div>
+<div id="face" style="position:absolute;left:390px;top:520px;width:300px;height:300px;border-radius:50%;display:grid;place-items:center;background:#DCE3FF;transition:background .5s"><img id="faceimg" src="/home/user/unknot/assets/face-overwhelmed.svg" style="width:230px;height:230px;clip-path:circle(50%)"></div>
+<p class="sub" id="b1" style="position:absolute;left:84px;right:84px;top:880px;text-align:center;opacity:0">That is what Unknot is for.</p>
+<div class="pop" style="--d:5.8s;position:absolute;left:0;right:0;top:1000px;display:flex;justify-content:center"><div class="chip" style="position:static;font-size:36px;padding:22px 44px;background:var(--y)">Unknot it. Gently.</div></div>
+${mas(2882,'left:50px;bottom:20px',6,340)}${mas(2907,'right:40px;bottom:20px',6.3,400)}${sp(120,560,2,40)}${sp(930,640,2.6,34)}`;
+S['1c']=`${tp(1)}
+<h2 class="in" style="--d:.3s;position:absolute;left:84px;right:84px;top:150px">Start by writing<br>it <span class="it">down.</span></h2>
+<p class="sub in" style="--d:.8s;position:absolute;left:84px;right:84px;top:400px">No pressure. Just you and the page.</p>
+<div class="card pop" style="--d:1s;position:absolute;left:84px;right:84px;top:520px;height:360px;padding:36px 40px"><div style="font:700 22px Manrope;letter-spacing:3px;color:var(--mute)">TODAY, IN YOUR WORDS</div><div style="font:600 42px/1.45 Manrope;margin-top:18px;min-height:190px"><span id="typed"></span><span style="display:inline-block;width:3px;height:44px;background:var(--ink);vertical-align:-8px;margin-left:3px;animation:blink 1s steps(1) infinite"></span></div></div>
+<div style="position:absolute;left:84px;right:84px;top:915px;display:flex;gap:16px">${[['unsure','Unsure'],['overwhelmed','Overwhelmed'],['sad','Sad']].map(([f,l],i)=>`<div class="card pop" style="--d:${5+i*.25}s;flex:1;padding:14px 18px;display:flex;gap:14px;align-items:center;border-radius:28px;${i==0?'background:#FFF1B8':''}"><img src="/home/user/unknot/assets/face-${f}.svg" style="width:56px;clip-path:circle(50%)"><b style="font:700 24px Manrope">${l}</b></div>`).join('')}</div>
+<div class="pop" style="--d:6.4s;position:absolute;left:84px;top:1040px;width:600px;background:#16181d;color:#fff;border-radius:34px;padding:28px 34px"><div style="font:600 20px Manrope;color:#aaa;letter-spacing:2px">UNKNOT ASKS</div><div style="font:700 36px/1.3 Poppins;margin-top:6px">Why does this feel true?</div></div>
+${mas(2856,'right:30px;bottom:20px',6.6,330)}`;
 S[2]=`${tp(2)}${ph('mood',390,150,300,.4)}
 <div class="abs" style="left:84px;right:84px;top:820px;text-align:center"><div class="in" style="--d:1s;font:700 22px Manrope;letter-spacing:4px;color:var(--mute)">THE IDEA</div>
 <h2 class="in" style="--d:1.2s;font-size:56px;margin-top:14px">What is Unknot?</h2>
@@ -89,22 +118,27 @@ S[7]=`${tp(7)}<h2 class="in" style="--d:.2s;position:absolute;left:84px;right:84
 <p class="sub in" style="--d:.6s;position:absolute;left:84px;right:84px;top:380px">Watch your days turn into a pattern you can see.</p>
 <div class="halo" style="left:140px;top:560px;width:800px;height:800px"></div>
 ${ph('reflections',140,500,350,.8,0)}${ph('calendar',590,560,350,1.1,1.2)}`;
-S[8]=`${tp(8)}<div class="halo" style="left:480px;top:260px;width:700px;height:700px"></div>
-<div class="abs in" style="--d:.2s;left:84px;top:200px;font:700 22px Manrope;letter-spacing:4px;color:var(--mute)">SMART REMINDER</div>
-<h2 class="in" style="--d:.4s;position:absolute;left:84px;top:250px;font-size:54px;line-height:1.3">A nudge at<br>the <span class="it" style="font-size:62px">right time.</span></h2>
-<p class="sub in" style="--d:.9s;position:absolute;left:84px;top:600px;width:370px;font-size:30px">Smart reminder picks a good time for you.</p>
-<div class="chip pop" style="--d:2s;left:84px;top:800px"><i></i>Gentle by design</div><div class="chip pop" style="--d:2.4s;left:84px;top:890px"><i style="background:#8f7cf0"></i>Private by default</div>
-<div class="phw" style="left:510px;top:170px;width:430px;--d:.6s"><div class="ph" style="position:relative"><img src="img/remind.png">
-<div style="position:absolute;left:19px;top:554px;width:372px;height:108px;border:5px solid var(--y);border-radius:30px;opacity:0;animation:pop .6s 2.2s forwards"></div></div></div>
-${mas(2953,'left:70px;bottom:30px',1.4,330)}${sp(470,230,2.4,40)}`;
+S[8]=`${tp(8)}<div class="halo" style="left:470px;top:230px;width:720px;height:720px"></div>
+<h2 class="in" style="--d:.3s;position:absolute;left:84px;top:200px;font-size:56px;line-height:1.3;width:420px">Reminders,<br><span class="it" style="font-size:66px">your way.</span></h2>
+<div id="steps" style="position:absolute;left:84px;top:520px;width:400px;display:flex;flex-direction:column;gap:38px">
+<div class="stp"><b>1</b><div>Wake the bell<small>Turn on Remind me</small></div></div>
+<div class="stp"><b>2</b><div>Tap to preview<small>See your nudge</small></div></div>
+<div class="stp"><b>3</b><div>Smart reminder<small>Learns when you write</small></div></div>
+<div class="stp"><b>4</b><div>Reminder setup<small>Time, days and style</small></div></div></div>
+<div class="phw" style="left:520px;top:150px;width:430px;--d:.6s"><div class="ph" style="animation:none"><div style="width:410px;height:887px;border-radius:46px;background:#000"></div></div></div>`;
 S[9]=`${tp(9)}<div class="icon abs pop" style="--d:.3s;left:482px;top:190px"></div>
 <div class="abs" style="left:84px;right:84px;top:360px;text-align:center"><h2 class="in" style="--d:.7s">Ready to <span class="it">unknot</span><br>your mind?</h2>
 <p class="sub in" style="--d:1.2s;margin-top:20px">Unknot is live. Free to try. Your thoughts stay yours.</p>
 <div class="pop" style="--d:1.7s;display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:26px 54px;font:700 38px Manrope;margin-top:40px;box-shadow:0 20px 40px -14px rgba(31,34,48,.45)">unknot-olive.vercel.app</div></div>
 ${mas(2907,'left:40px;bottom:30px',2,460)}${mas(2882,'right:40px;bottom:30px',2.3,420)}${sp(520,1180,2.6,44)}`;
-const n=+(new URLSearchParams(location.search).get('s')||1);
+const n=(new URLSearchParams(location.search).get('s')||'1');
 document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement('section');d.className='s on';d.id='slide';d.innerHTML=S[n].replace('@@SVG@@',document.getElementById('hug').innerHTML);document.body.appendChild(d);
  if(n==1){const el=document.getElementById('cnt'),t0=Date.now();const iv=setInterval(()=>{const p=Math.min(1,Math.max(0,(Date.now()-t0-1500)/3200));el.textContent=Math.max(1,Math.round(47*p));if(p>=1)clearInterval(iv)},60);}
+
+ if(n=='1b'){const W=[['overwhelmed','overwhelmed','#DCE3FF'],['unsure','unsure','#E1ECFF'],['stuck','sad','#E7DEFF'],['restless','angry','#FFE0D0'],['lighter.','happy','#FFF1B8']];const w=document.getElementById('word'),fi=document.getElementById('faceimg'),fc=document.getElementById('face');
+  W.forEach((x,i)=>setTimeout(()=>{w.textContent=x[0];fi.src='/home/user/unknot/assets/face-'+x[1]+'.svg';fc.style.background=x[2];w.animate([{transform:'translateY(70px)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'});fc.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.3,1.4,.5,1)'});if(i==4){const b=document.getElementById('b1');b.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:700,fill:'forwards'});}},700+i*1150));}
+ if(n=='1c'){const t='I said something at lunch, and now I cannot stop replaying it.';const el=document.getElementById('typed');let k=0;setTimeout(()=>{const iv=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(iv)},58)},1300);}
+ if(n=='8'){const st=[...document.querySelectorAll('.stp')];[0,6.17,10.59,17.93].forEach((tm,i)=>setTimeout(()=>{st.forEach((e,j)=>e.classList.toggle('on',j==i))},(tm+0.4)*1000));}
  if(false){const f=(sel,dy,dur,ph)=>document.querySelectorAll(sel).forEach(e=>e.animate([{translate:'0 0'},{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:dur,iterations:Infinity,easing:'ease-in-out',delay:ph}));
  ['Character / Yellow','Yellow character / Smile','Yellow character / Eyes'].forEach(i=>f(`[id="${i}"]`,-22,4400,0));
  ['Purple character / Body','Purple character / Eyes','Purple character / Alternate eyes (hidden)'].forEach(i=>f(`[id="${i}"]`,-16,5200,-900));
