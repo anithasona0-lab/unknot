@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="description" content="Unknot is a journaling app for people who overthink. It asks one gentle question at a time, adapting to how you feel.">
 <meta name="theme-color" content="#020202">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unknot">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fad311'/%3E%3Ccircle cx='24' cy='28' r='4' fill='%23020202'/%3E%3Ccircle cx='40' cy='28' r='4' fill='%23020202'/%3E%3Cpath d='M22 40q10 8 20 0' stroke='%23020202' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Unknot</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1174,7 +1180,7 @@ const KEY = 'unknot.v1';
 const CL = window.Cloud || { on: false, user: null, ready: Promise.resolve(), schedulePush() {}, bind() {}, init() {} };
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return null; }
 function persistQuiet() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); CL.schedulePush(); return true; } catch (e) { try { toast('This browser’s storage is full. Remove a photo or an old entry and try again.'); } catch (x) {} return false; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); CL.schedulePush(); pushSync(); return true; } catch (e) { try { toast('This browser’s storage is full. Remove a photo or an old entry and try again.'); } catch (x) {} return false; } }
 
 function daysAgo(n, h = 21, m = 10) { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, m, 0, 0); return d.toISOString(); }
 function samples() {
@@ -2233,6 +2239,33 @@ function manglish(t) { let o = ''; const c = [...(t || '')];
     else if (ML[ch]) o += ML[ch]; else if (MLEND[ch]) o += MLEND[ch]; else o += ch; }
   return o.replace(/njnj/g, 'nj').replace(/ngk/g, 'nk').replace(/ngg/g, 'ng').replace(/ththa/g, 'tha'); }
 const speechText = t => vLang() === 'mg' ? manglish(t) : t;
+/* ---------- phone reminders: Web Push. The server (Supabase) sends the notification at the chosen time. ---------- */
+const PUSH_URL = (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url ? window.UNKNOT_CLOUD.url : '') + '/functions/v1/push';
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushPost(body) { const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: (window.UNKNOT_CLOUD || {}).anonKey || '' }, body: JSON.stringify(body) }); return r.json().catch(() => ({})); }
+async function pushSub() { if (!pushSupported()) return null; try { const reg = await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription(); } catch (e) { return null; } }
+function pushPayload() { const r = S.rem || REM_DEFAULT(); return { tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || 'UTC', name: S.name || '', rem: { ...r, on: !!(r.on && S.reminderOn !== false) } }; }
+// subscribe this device (after notification permission is granted) and send the reminder settings
+async function pushEnable() {
+  if (!pushSupported()) return 'unsupported';
+  const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+  if (!sub) { const k = await fetch(PUSH_URL).then(r => r.json()); if (!k.key) return 'error'; sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) }); }
+  const r = await pushPost({ action: 'subscribe', sub: sub.toJSON(), ...pushPayload() }); pushSync.last = JSON.stringify(pushPayload()); return r.ok ? 'ok' : 'error';
+}
+// keep the server copy of the reminder (time, days, style) in step with the app
+let pushTimer = null;
+function pushSync() { clearTimeout(pushTimer); pushTimer = setTimeout(async () => { const sub = await pushSub(); if (!sub) return; const p = JSON.stringify(pushPayload()); if (p === pushSync.last) return; pushSync.last = p; pushPost({ action: 'subscribe', sub: sub.toJSON(), ...pushPayload() }).catch(() => {}); }, 1200); }
+async function pushTest() { const sub = await pushSub(); if (!sub) return false; await pushSync.flush(); const r = await pushPost({ action: 'test', endpoint: sub.endpoint }); return !!r.ok; }
+pushSync.flush = async () => { const sub = await pushSub(); if (!sub) return; const p = JSON.stringify(pushPayload()); if (p !== pushSync.last) { pushSync.last = p; await pushPost({ action: 'subscribe', sub: sub.toJSON(), ...pushPayload() }); } };
+// iPhone only allows notifications for apps added to the Home Screen
+function iosInstallHelp() {
+  const d = sheet(`<h2 class="h3" style="margin:0 0 8px">Add Unknot to your Home Screen</h2><p class="small" style="font-size:14px;line-height:1.6;margin:0 0 14px">iPhone only sends reminders to apps on your Home Screen.<br>1. Tap the Share button in Safari<br>2. Choose “Add to Home Screen”<br>3. Open Unknot from there, then switch reminders on</p><button class="btn" data-x="ok">Got it</button>`);
+  d.querySelector('[data-x=ok]').onclick = () => d.remove();
+}
 /* ---------- Vault: hidden journals behind a PIN (a lock on this device, not encryption) ---------- */
 let vaultOpen = false;
 async function pinHash(p) { const salt = S.st.pinSalt || (S.st.pinSalt = Math.random().toString(36).slice(2) + Date.now().toString(36)); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -2408,7 +2441,13 @@ function keepCaretVisible() {
 }
 document.addEventListener('input', () => requestAnimationFrame(keepCaretVisible));
 // when reminders are switched on, ask for notification access inside the app
-async function needNotif() { const st = await permState('notifications'); if (st === 'granted' || st === 'unsupported') return; if (st === 'denied') return permBlocked('notifications'); const r = await askPerm('notifications'); toast(r === 'granted' ? 'Notifications are on' : 'Notifications are off. You can change this in Settings.'); }
+async function needNotif() {
+  if (isIOS && !isStandalone()) return iosInstallHelp();
+  let st = await permState('notifications'); if (st === 'unsupported') return toast('This browser can’t send notifications.');
+  if (st === 'denied') return permBlocked('notifications');
+  if (st !== 'granted') { st = await askPerm('notifications'); if (st !== 'granted') return toast('Notifications are off. You can change this in Settings.'); }
+  const r = await pushEnable(); toast(r === 'ok' ? 'Reminders will arrive on this phone' : 'Couldn’t set up reminders. Check your connection and try again.');
+}
 // Light / Dark / System. Light re-colours the whole UI; pictures and mood colours are flipped back so they keep their look.
 const sysDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
@@ -2807,7 +2846,7 @@ function act(a, el) {
         toast(AUTH.mode === 'signup' ? 'You’re in. Welcome to Unknot' : 'Password updated'); HOME.mood = null; AUTH.pass = null; save(); afterAuth(() => go('home', {}, { reset: true })); });
       return; }
     case 'stGo': return go(el.dataset.to);
-    case 'permTap': { const n = el.dataset.perm; return permState(n).then(async st => { if (st === 'granted') toast(PERM_INFO[n].name + ' is already allowed'); else if (st === 'unsupported') toast('This browser doesn’t support it'); else if (st === 'denied') permBlocked(n, refreshPerms); else { await askPerm(n); } refreshPerms(); }); }
+    case 'permTap': { const n = el.dataset.perm; return permState(n).then(async st => { if (st === 'granted') toast(PERM_INFO[n].name + ' is already allowed'); else if (st === 'unsupported') toast('This browser doesn’t support it'); else if (st === 'denied') permBlocked(n, refreshPerms); else { if (n === 'notifications') await needNotif(); else await askPerm(n); } refreshPerms(); }); }
     case 'stInfo': return toast(el.dataset.msg);
     case 'stPass': return toast('Passcodes are set on your phone, in the app');
     case 'stSaved': toast('Saved'); return back();
@@ -2853,7 +2892,7 @@ function act(a, el) {
       d.querySelector('[data-x=no]').onclick = () => d.remove(); d.querySelector('[data-x=ok]').onclick = () => { d.remove(); act('clearSamples'); }; return; }
     case 'toReminders': S.rem = S.rem || REM_DEFAULT(); return go('reminders');
     case 'remToggle': S.rem.on = !S.rem.on; save(); render(); if (S.rem.on) needNotif(); return;
-    case 'ringBell': { const art = el && el.closest('.rm-art-btn');
+    case 'ringBell': { pushTest().then(ok => { if (ok) toast('A test reminder is on its way to this phone'); }).catch(() => {}); const art = el && el.closest('.rm-art-btn');
       if (art) { art.classList.remove('ring'); void art.offsetWidth; art.classList.add('ring'); }
       clearTimeout(bind.n); clearTimeout(bind.nb);
       bind.nb = setTimeout(() => { if (current.name !== 'reminders') return; current.params = { notif: true }; render();
