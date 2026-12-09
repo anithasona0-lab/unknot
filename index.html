@@ -606,6 +606,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 .jr-search { margin-top: 14px; display: flex; align-items: center; gap: 8px; border-radius: 14px; background: #121212; border: 1px solid #222; padding: 0 12px; }
 .jr-search input { flex: 1; background: none; border: 0; outline: none; color: #fff; font: 500 15px var(--font-body); padding: 12px 0; letter-spacing: 1px; }
 .lcard { position: relative; width: 100%; text-align: left; padding: 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #1e1e1e; display: flex; flex-direction: column; gap: 4px; transition: opacity .2s, background .2s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.wl-tips { display: flex; flex-direction: column; gap: 12px; margin: 28px auto 0; text-align: left; max-width: 320px; }
+.wl-tips div { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #141414; border: 1px solid #1e1e1e; font: 400 14px/1.4 var(--font-body); color: #e6e6e6; }
+.wl-tips b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fad311; color: #111; display: grid; place-items: center; font: 600 14px var(--font-head); }
 .ph-tools { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .ph-tools[hidden] { display: none; }
 .ph-tools button { padding: 9px 14px; border-radius: 999px; background: #1a1a1a; border: 1px solid #2d2b2c; color: #e6e6e6; font: 500 13px var(--font-body); letter-spacing: .5px; }
@@ -1648,6 +1651,16 @@ const V = {
     </div>
   </div>`,
 
+  welcome: ({ ready }) => ready ? `<div class="screen cp">
+    <div class="body center" style="display:flex;flex-direction:column;justify-content:center;gap:0">
+      <img src="${A}companion.svg" alt="" width="120" style="margin:0 auto 18px">
+      <h1 class="h2">You’re all set${S.name ? ', ' + esc(S.name) : ''}.</h1>
+      <p class="lead" style="margin:10px auto 0;max-width:30ch">Your first thought is saved. This is your space now. Here’s how to use it:</p>
+      <div class="wl-tips"><div><b>1</b><span>Tap how you feel on Home to start a check-in</span></div><div><b>2</b><span>Open My Journal to see everything you’ve written</span></div><div><b>3</b><span>Set a gentle reminder so it becomes a habit</span></div></div>
+    </div>
+    <div class="foot"><button class="btn" data-act="welcomeDone">Take me to Home</button></div>
+  </div>` : `<div class="screen"><div class="body center" style="display:flex;flex-direction:column;justify-content:center;position:relative"><h1 class="h3" style="font-size:22px">Setting up your space…</h1><p class="lead" style="margin:8px auto 0;font-size:14px">Just a moment.</p><div class="spinner" role="status" aria-label="Loading"></div></div></div>`,
+
   complete: () => { const light = CI && moodBy(CI.mood).light; return `<div class="screen cp fit"><div class="fitbox">
     <img class="cp-art" src="${A}complete.svg" width="377" height="436" alt="">
     <h1 class="cp-h">${light ? 'Saved for a<br><span>good day.</span>' : 'You just did the<br><span>hardest part.</span>'}</h1>
@@ -2377,6 +2390,7 @@ function bind(p) {
       if (kind !== 'ok') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1; CI.nudges.push({ stage: st, me: v, bot: kind === 'short' ? 'Could you tell me a little more? A few words is enough.' : NUDGES[CI.nudges.length % NUDGES.length] }); inp.value = ''; return render(); }
       if (!CI.answers.feelTrue) { CI.ack1 = ackFor(v); CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
       else { CI.ack2 = ackFor(v); CI.answers.notFit = v; current.params = {}; render(); } }); }
+  if (current.name === 'welcome' && !current.params.ready) { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'welcome') { current.params = { ready: true }; render(); } }, reduceMotion() ? 900 : 1800); }
   if (current.name === 'rloading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'rloading') go('chat', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
   // my journal: search box, long-press / right-click actions
   const jq = $app.querySelector('#jrQ'); if (jq) { jq.addEventListener('input', () => { const pos = jq.selectionStart; current.params = { ...current.params, q: jq.value }; render(); const n = $app.querySelector('#jrQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }
@@ -2615,7 +2629,8 @@ function act(a, el) {
     case 'toName': return go('name', {}, { anim: 'fade-slow' });
     case 'saveName': { const v = $app.querySelector('#nameInput').value.trim(); if (!v) return; S.name = v; save(); return go('signup'); }
     case 'toRemind': return go('remind');
-    case 'finishOnb': if (window.track) track('onboarding_completed', { via: current.name }); S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => go('home', {}, { reset: true }));
+    case 'finishOnb': { const first = !S.onboarded; if (window.track) track('onboarding_completed', { via: current.name }); S.rem = S.rem || REM_DEFAULT(); S.onboarded = true; S.reminderOn = S.reminder !== 'none'; save(); return afterAuth(() => first ? go('welcome', {}, { reset: true, anim: 'fade-slow' }) : go('home', {}, { reset: true })); }
+    case 'welcomeDone': return go('home', {}, { reset: true, anim: 'dissolve' });
     case 'moodNext': return nextStep('mood');
     case 'tabText': { const t = takeVoice(); current.params = {}; render(); if (t) toast('Added what you said'); return; }
     case 'tabVoice': current.params = { voice: true }; return render();
