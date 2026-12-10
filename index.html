@@ -69,7 +69,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   .stage { position: fixed; inset: 0; height: 100vh; height: 100dvh; height: var(--ah, 100dvh); min-height: 0; padding: 0; place-items: stretch; overflow: hidden; }
   .device { width: 100%; max-width: 520px; margin: 0 auto; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
   .statusbar { display: none; }
-  #app { --sab: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--sab); }
+  #app { --sab: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
   #app.kb-open { --sab: 0px; padding-top: 0; }
 }
 
@@ -82,7 +82,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
 @media (prefers-reduced-motion: reduce) { .screen, .fade { animation: none !important; } }
 .body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 24px; scrollbar-width: none; }
 .body::-webkit-scrollbar { display: none; }
-.foot { flex: none; padding: 12px 24px 32px; display: flex; flex-direction: column; gap: 12px; }
+.foot { flex: none; padding: 12px 24px calc(32px + var(--sab, 0px)); display: flex; flex-direction: column; gap: 12px; }
 
 /* short phones (iPhone Safari with toolbars): tighten spacing so main screens fit without scrolling */
 .screen.ed-lite { overflow: hidden; }
@@ -754,7 +754,7 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .composer .send-check { background: #fff; color: #050505; }
 .composer .send-check svg { width: 20px; height: 20px; }
 .chat-peek { position: absolute; left: 20px; bottom: 72px; width: 130px; height: 74px; overflow: visible; z-index: 1; pointer-events: none; }
-.composer { position: relative; z-index: 2; flex: none; margin: 8px 24px 26px; height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
+.composer { position: relative; z-index: 2; flex: none; margin: 8px 24px calc(26px + var(--sab, 0px)); height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
 .composer input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 500 16px var(--font-body); letter-spacing: 1px; }
 .composer input::placeholder { color: #fff; }
 .composer button { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border-radius: 50%; }
