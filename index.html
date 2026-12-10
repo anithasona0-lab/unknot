@@ -75,6 +75,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   html.standalone .stage { height: auto; bottom: 0; }
   html.standalone .nav { bottom: calc(10px + var(--sab, 0px) * .5); }
   html.standalone .screen:has(> .nav) .body { padding-bottom: calc(150px + var(--sab, 0px) * .5); }
+  html.standalone .screen:has(> .nav) .body.home-body { padding-bottom: calc(78px + var(--sab, 0px) * .5); } /* keep the blobs right above the nav */
 }
 
 #app { position: absolute; left: 0; right: 0; top: var(--vvt, 0px); bottom: var(--kb, 0px); display: flex; flex-direction: column; }
@@ -497,6 +498,8 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .today .fab { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, #2c2c2c, #151515); border: 1px solid #333; }
 .home-body { display: flex; flex-direction: column; }
 .home-body > * { flex-shrink: 0; }
+.screen:has(> .nav) .body.home-body { overflow: hidden; overscroll-behavior: none; touch-action: none; } /* Home never scrolls or rubber-bands */
+.home-body .mood-row { touch-action: pan-x; overscroll-behavior-x: contain; }
 .screen:has(> .nav) .body.home-body { padding-bottom: 85px; }
 .home-comp { position: relative; align-self: center; margin-top: auto; padding-top: 16px; width: 248px; max-width: 70%; height: auto; z-index: 4; pointer-events: none; }
 .screen:has(> .nav) .body { padding-bottom: calc(176px + var(--sab, 0px)); }
