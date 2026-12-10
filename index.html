@@ -672,7 +672,10 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .lcard .fav svg { width: 16px; height: 16px; }
 .lcard.mood { background: #0f0f0f; border: 0; border-left: 2px solid var(--c); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); padding: 18px 18px 16px 20px; }
 .lcard.mood b { display: flex; align-items: center; gap: 10px; }
-.lcard.mood b::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); flex: none; }
+.lcard.mood.has-ph { padding-right: 18px; min-height: 0; }
+.lcard.mood .mthumb { position: relative; align-self: flex-start; margin-top: 10px; }
+.lcard.mood .mthumb .lthumb { position: static; display: block; width: 72px; height: 72px; }
+.lcard.mood .mthumb .phn { right: 6px; bottom: 6px; }
 .lcard.mood .pv { font-size: 14px; color: #e6e6e6; -webkit-line-clamp: 2; margin-top: 6px; }
 .lcard.mood time { align-self: flex-end; }
 .lcard .shiftmini { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; color: #8c8c8c; }
@@ -1867,7 +1870,7 @@ const V = {
     <h1 class="es-h" style="top:81px">Thought Echo</h1>
     <div class="es-art eco-art" role="img" aria-label="A sleepy character under a rainbow" style="top:246px;width:214px;height:166px">${ECHO_SVG}</div>
     <h2 class="es-t" style="top:392px">No echoes yet</h2>
-    <p class="es-b" style="top:433px;width:304px;letter-spacing:.16px;color:#e6e6e6">Keep writing, and when a thought feels familiar, you’ll see what you wrote before.</p>
+    <p class="es-b" style="top:433px;width:304px;letter-spacing:.16px;color:#e6e6e6">${(() => { const n = sorted().filter(e => !moodBy(e.mood).light).length; return n < 2 ? `Write 2 thoughts to start (you have ${n}). When one feels familiar, you’ll see what you wrote before.` : `You have ${n} thoughts. When a new one shares words with an earlier one, it’ll show up here.`; })()}</p>
     <button class="btn es-btn" data-start="" style="font-weight:500">Write a thought</button>
   </div></div>`;
     return `<div class="screen">
@@ -1877,7 +1880,7 @@ const V = {
       ${ec ? `<div class="small" style="color:#c49be6;margin-top:22px">You've thought this before.</div>
       <div class="echo-now">${esc(titleOf(ec.now.thought))}</div>
       <img class="echo-art" src="${A}rainbow.svg" width="181" height="141" alt="">
-      <div class="echo-past"><div class="small" style="color:#e48ee2;font-size:14px">You wrote · ${new Date(ec.past.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</div><p class="quote">“${esc(ec.past.friend || (ec.past.answers && ec.past.answers.notFit) || '')}”</p></div>
+      <div class="echo-past"><div class="small" style="color:#e48ee2;font-size:14px">You wrote · ${new Date(ec.past.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</div><p class="quote">“${esc(ec.past.friend || (ec.past.answers && ec.past.answers.notFit) || ec.past.thought || '')}”</p></div>
       <p class="small center" style="margin-top:18px;font-size:13px">Your own words from a similar day.</p>`
       : ''}
     </div>
@@ -2114,7 +2117,7 @@ const longOrd = d => `${d.toLocaleDateString('en-GB', { month: 'long' })} ${ordi
 const photosOf = e => [...(e.html || '').matchAll(/<img[^>]*class="ph"[^>]*src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"|<img[^>]*src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"[^>]*class="ph"/g)].map(m => m[1] || m[2]);
 const thumbOf = e => { const ph = photosOf(e); return ph.length ? `<img class="lthumb" src="${ph[0]}" alt="Photo from this entry">${ph.length > 1 ? `<span class="phn">+${ph.length - 1}</span>` : ''}` : ''; };
 function listCard(e) { const d = new Date(e.at); const today = sameDay(d, new Date()); const th = thumbOf(e); return `<button class="lcard${th ? ' has-ph' : ''}" data-entry="${e.id}" aria-haspopup="menu">${th}<b>${esc(titleOf(e.thought))}</b>${e.fav ? `<span class="fav" aria-label="Favourite">${I.heart}</span>` : ''}<span class="pv">${esc((e.thought || '').split(/(?<=[?.!])\s/).slice(1).join(' ') || e.thought)}</span><time>${today || (new Date() - d) < 2 * 864e5 ? fmtTime(d) : d.toLocaleDateString(undefined, { weekday: 'long' }) + ', ' + fmtTime(d)}${e.sample ? ' · <span class="tag">Sample</span>' : ''}</time></button>`; }
-function moodCard(e, shift = false) { const m = moodBy(e.mood), d = new Date(e.at); const after = e.after ? SHIFT[e.after - 1] : null; const th = thumbOf(e); return `<button class="lcard mood${th ? ' has-ph' : ''}" style="--c:${m.color}" data-entry="${e.id}" aria-haspopup="menu">${th}<b>${esc(titleOf(e.thought))}</b><span class="pv">“${esc(e.thought)}”</span>${shift && after ? `<span class="shiftmini"><img src="${face(e.mood)}" alt="">→<img src="${face(after.mood)}" alt=""></span>` : ''}<time>${fmtTime(d)}</time></button>`; }
+function moodCard(e, shift = false) { const m = moodBy(e.mood), d = new Date(e.at); const after = e.after ? SHIFT[e.after - 1] : null; const th = thumbOf(e); return `<button class="lcard mood${th ? ' has-ph' : ''}" style="--c:${m.color}" data-entry="${e.id}" aria-haspopup="menu"><b>${esc(titleOf(e.thought))}</b><span class="pv">“${esc(e.thought)}”</span>${th ? `<span class="mthumb">${th}</span>` : ''}${shift && after ? `<span class="shiftmini"><img src="${face(e.mood)}" alt="">→<img src="${face(after.mood)}" alt=""></span>` : ''}<time>${fmtTime(d)}</time></button>`; }
 
 const CHEV = '<svg class="chev\" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -2171,7 +2174,7 @@ function entryCard(e) { const m = moodBy(e.mood); const d = new Date(e.at); retu
 const STOP = new Set('i me my myself we our you your he she they them it its this that these those a an the and or but if then so of to in on at for with about as by from up out is are was were be been being have has had do does did not no can cant can\'t could would should will just like feel feels felt keep really still all every everything again what why how when where who im i\'m it\'s dont don\'t'.split(' '));
 const words = t => new Set((t || '').toLowerCase().replace(/[^a-z\s']/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)));
 function findEcho() { const list = sorted().filter(e => !moodBy(e.mood).light); for (const now of list) { const a = words(now.thought); let best = null, score = 0;
-  for (const p of list) { if (p === now || !(p.friend || (p.answers && p.answers.notFit)) || new Date(p.at) >= new Date(now.at)) continue; const b = words(p.thought); let inter = 0; a.forEach(w => { if (b.has(w)) inter++; }); const s = inter / Math.min(a.size || 1, b.size || 1); if (inter >= 2 && s > score) { score = s; best = p; } }
+  for (const p of list) { if (p === now || new Date(p.at) >= new Date(now.at)) continue; const b = words(p.thought); let inter = 0; a.forEach(w => { if (b.has(w)) inter++; }); const s = inter / Math.min(a.size || 1, b.size || 1); if ((inter >= 2 || (inter >= 1 && s >= 0.5)) && s > score) { score = s; best = p; } }
   if (best) return { now, past: best }; } return null; }
 
 /* ---------- motion loops (timings from Figma prototype) ---------- */
