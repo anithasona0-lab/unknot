@@ -826,7 +826,7 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .cp-card.snap { transition: transform .28s ease, opacity .28s ease; }
 .cp-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cp-back { transform: scale(.92) rotate(-3deg); opacity: .45; filter: saturate(.8); }
-.cp-txt { position: absolute; left: 10%; right: 10%; top: 31%; height: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; text-align: center; color: #1e1240; }
+.cp-txt { position: absolute; left: 10%; right: 10%; top: 32%; height: 62%; padding-block: 2cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; text-align: center; color: #1e1240; }
 .cp-h { margin: 0; font: 700 26px/1.2 var(--font-head); font: 700 7.6cqw/1.2 var(--font-head); letter-spacing: .02em; text-wrap: balance; }
 .cp-h span { font-style: italic; font-weight: 600; }
 .cp-b { margin: 0; font: 500 15px/1.4 var(--font-body); font: 500 4.5cqw/1.4 var(--font-body); letter-spacing: .03em; text-wrap: pretty; }
@@ -2440,6 +2440,9 @@ const NUDGES_ML = ['എനിക്ക് അത് ശരിക്ക് മന
 function replyKind(v) {
   const t = (v || '').trim(), letters = t.replace(/[^\p{L}]/gu, ''), words = t.toLowerCase().split(/\s+/).filter(Boolean);
   if (letters.length < 3) return 'short';
+  if (/\b(sorry|oops|my bad|apolog\w*)\b[^.]*\b(mistake|typo|typed|typing|accident\w*|wrong|didn'?t mean|by error)\b|\b(typed|sent|wrote|pressed|hit)\b[^.]*\b(by mistake|accidentally|by accident|wrong)\b|\b(ignore|forget|disregard)\b[^.]*\b(that|this|it|previous|last|above)\b|\bdidn'?t mean (to|that)\b|\bwrong (message|text|button)\b/i.test(t)) return 'retract'; // "sorry, that was a typo": not an answer
+  if (/(?:ക്ഷമിക്ക|തെറ്റി|അബദ്ധ|sorry ketto|athu thett|thettayi|abadham)/i.test(t) && words.length <= 14) return 'retract';
+  if (words.length <= 4 && /^(ok|okay|k|yes|yeah|yep|yup|sure|fine|thanks|thank you|thx|cool|right|hmm+|i see|got it|alright|that makes sense|makes sense|that make sense|make sense|sounds good|good|nice|great)\W*$/i.test(t.replace(/\s+/g, ' ').trim())) return 'filler'; // acknowledging the bot, not answering it
   if (/[ഀ-ൿ]/.test(letters)) return 'ok'; // Malayalam script
   if (MLWORD.test(t)) return 'ok'; // Manglish
   if (words.length === 1 && !COMMON_ONE.has(words[0]) && !EMO.some(([re]) => re.test(t)) && !topicOf(t)) return 'noise'; // one unknown word: ask for a clearer answer
@@ -2715,7 +2718,7 @@ function bind(p) {
   const pin = $app.querySelector('#promptIn'); if (pin) { pin.addEventListener('input', () => { CI.sentence = pin.value; }); if (!matchMedia('(hover: none)').matches) setTimeout(() => pin.focus(), 60); }
   const cf = $app.querySelector('#chatForm');
   if (cf) { const inp = cf.querySelector('#chatIn'); const cb = $app.querySelector('#chatBody'); cb.scrollTop = cb.scrollHeight;
-    if (!inp.disabled && !matchMedia('(hover: none)').matches) setTimeout(() => inp.focus(), 60);
+    if (!inp.disabled && (!matchMedia('(hover: none)').matches || window.__keepFocus)) { if (window.__keepFocus) inp.focus({ preventScroll: true }); else setTimeout(() => inp.focus(), 60); } window.__keepFocus = false;
     const here = current, later = (ms, fn) => setTimeout(() => { if (current === here) fn(); }, reduceMotion() ? Math.min(ms, 600) : ms);
     if (!CI.q1Shown) later(1300, () => { CI.q1Shown = true; render(); });
     else if (CI.answers && CI.answers.notFit && !CI.chatDone) later(1500, () => { CI.chatDone = true; render(); setTimeout(() => { if (current === here && !CI.chatLeft) { CI.chatLeft = true; nextStep('chat'); } }, 5000); });
@@ -2726,10 +2729,14 @@ function bind(p) {
     inp.addEventListener('input', () => { clearTimeout(settle); if (CI.chatDone) { inp.value = ''; inp.blur(); return premiumNudge(); } if (inp.value.trim()) setChar('typing'); else idle(); });
     inp.addEventListener('focus', () => { if (ch && ch.dataset.state === 'idle') setChar('typing'); });
     inp.addEventListener('blur', () => { if (ch && ch.dataset.state === 'typing') idle(); });
+    // the keyboard closing used to move the tick out from under the finger, so the first tap did nothing: send on press, keep focus
+    const sendBtn = cf.querySelector('.send-check'); if (sendBtn) { sendBtn.type = 'button'; sendBtn.addEventListener('pointerdown', ev => { ev.preventDefault(); window.__keepFocus = true; cf.requestSubmit ? cf.requestSubmit() : cf.dispatchEvent(new Event('submit', { cancelable: true })); }); sendBtn.addEventListener('click', ev => ev.preventDefault()); }
     cf.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim(); if (CI.chatDone) { inp.blur(); return premiumNudge(); } if (!v || current.params.typing || !CI.q1Shown || (CI.answers && CI.answers.notFit)) return; CI.answers = CI.answers || {};
       const kind = replyKind(v);
-      if (kind !== 'ok') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1; CI.nudges.push({ stage: st, me: v, bot: kind === 'short' ? (isML(v) ? 'കുറച്ചുകൂടി പറയാമോ? ഏതാനും വാക്കുകൾ മതി.' : 'Could you tell me a little more? A few words is enough.') : (isML(v) ? NUDGES_ML : NUDGES)[CI.nudges.length % NUDGES.length] }); inp.value = ''; return render(); }
-      if (!CI.answers.feelTrue) { CI.ack1 = ackFor(v); CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; render(); }); }
+      if (kind === 'retract' || kind === 'filler') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1, ml = isML(v); const ask = st === 1 ? (ml ? 'ഈ ചിന്ത ശരിയാണെന്ന് തോന്നാൻ എന്താണ് സംഭവിച്ചത്?' : 'What happened, or what did you notice, that made this thought feel true?') : (ml ? 'ഇതിന് മറ്റൊരു വശം ഉണ്ടാകാമോ? നിങ്ങളെ സ്നേഹിക്കുന്ന ഒരാൾ എന്ത് പറയും?' : 'Could there be another side to this? Something that might not be entirely true, or what someone who cares about you might say.');
+        CI.nudges.push({ stage: st, me: v, bot: kind === 'retract' ? (ml ? 'സാരമില്ല, അത് കാര്യമാക്കേണ്ട. തയ്യാറാകുമ്പോൾ പറഞ്ഞാൽ മതി. ' : 'No worries, that happens. Take your time. ') + ask : (ml ? 'നന്ദി. ' : 'Thanks for listening. ') + ask }); inp.value = ''; window.__keepFocus = true; return render(); }
+      if (kind !== 'ok') { CI.nudges = CI.nudges || []; const st = CI.answers.feelTrue ? 2 : 1; CI.nudges.push({ stage: st, me: v, bot: kind === 'short' ? (isML(v) ? 'കുറച്ചുകൂടി പറയാമോ? ഏതാനും വാക്കുകൾ മതി.' : 'Could you tell me a little more? A few words is enough.') : (isML(v) ? NUDGES_ML : NUDGES)[CI.nudges.length % NUDGES.length] }); inp.value = ''; window.__keepFocus = true; return render(); }
+      if (!CI.answers.feelTrue) { CI.ack1 = ackFor(v); CI.answers.feelTrue = v; current.params = { typing: true }; render(); later(1500, () => { current.params = {}; window.__keepFocus = true; render(); }); }
       else { CI.ack2 = ackFor(v); CI.answers.notFit = v; current.params = {}; render(); } }); }
   if (current.name === 'welcome' && !current.params.ready) { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'welcome') { current.params = { ready: true }; render(); } }, reduceMotion() ? 900 : 1800); }
   if (current.name === 'rloading') { clearTimeout(bind.t); bind.t = setTimeout(() => { if (current.name === 'rloading') go('chat', {}, { replace: true, anim: 'fade-slow' }); }, reduceMotion() ? 1500 : 3600); }
