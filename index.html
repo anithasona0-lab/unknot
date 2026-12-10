@@ -2211,7 +2211,7 @@ function startMotion() {
     if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser (in-app browsers and some iPhone browsers can’t do it). Open the site in Chrome or Safari, or tap Text and use your keyboard’s microphone key.'; st.textContent = 'Unavailable'; }
     else { rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1; rec.lang = recLang();
       rec.onstart = () => { started = true; ph = 'Go ahead, speak now.'; if (!all()) paint(); st.textContent = paused ? 'Paused' : 'Listening'; };
-      rec.onresult = e => { vAutoLearn(e.results); let f = '', i2 = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } sess = f.trim(); interim = i2.trim(); note.textContent = ''; paint(); };
+      rec.onresult = e => { if (vAutoLearn(e.results)) { sess = ''; interim = ''; paint(); note.textContent = /^ml/i.test(recLang()) ? 'Switching to Malayalam. Please say that again.' : 'Switching to English. Please say that again.'; try { rec.stop(); } catch (x) {} return; } let f = '', i2 = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } sess = f.trim(); interim = i2.trim(); note.textContent = ''; paint(); };
       rec.onaudiostart = () => { permTry = 0; st.textContent = paused ? 'Paused' : 'Listening'; note.textContent = ''; };
       rec.onspeechstart = () => { st.textContent = 'Hearing you'; };
       rec.onspeechend = () => { if (!paused) st.textContent = 'Listening'; };
@@ -2234,17 +2234,18 @@ function startMotion() {
 
 /* three-dot menu: items = [{ label, icon, fn, danger }] */
 /* voice language: English, Malayalam script, or Manglish (Malayalam speech written in English letters) */
-const VLANGS = [['en', 'English'], ['ml', 'മലയാളം'], ['mg', 'Manglish']];
-const vLang = () => { try { return localStorage.getItem('unknot_vlang') || 'en'; } catch (e) { return 'en'; } };
-const setVLang = v => { try { localStorage.setItem('unknot_vlang', v); } catch (e) {} };
 // no language buttons: start with the phone's language, and switch to Malayalam (or back) when the recogniser's own signals say so
 const vAuto = { lang: null, low: 0 };
 const recLang = () => vAuto.lang || (vAuto.lang = /^ml/i.test(navigator.language || '') ? 'ml-IN' : (/^en/i.test(navigator.language || '') ? navigator.language : 'en-IN'));
-function vAutoLearn(results) {
+function vAutoLearn(results) { // returns true when it just switched language
+  const before = vAuto.lang;
   for (let i = 0; i < results.length; i++) { const r = results[i]; if (!r.isFinal) continue; const t = r[0].transcript || '', c = r[0].confidence;
     if (/[ഀ-ൿ]/.test(t)) { vAuto.lang = 'ml-IN'; vAuto.low = 0; }
     else if (/^ml/i.test(vAuto.lang || '')) { if (c > 0.75 && /[a-z]{3}/i.test(t)) { vAuto.lang = /^en/i.test(navigator.language || '') ? navigator.language : 'en-IN'; vAuto.low = 0; } }
-    else { vAuto.low = c < 0.6 ? vAuto.low + 1 : 0; if (vAuto.low >= 2) { vAuto.lang = 'ml-IN'; vAuto.low = 0; } } }
+    else { // English engine: Malayalam speech shows up as Manglish-looking words or as low-confidence mush
+      if (MLWORD.test(t)) { vAuto.lang = 'ml-IN'; vAuto.low = 0; }
+      else { vAuto.low = c < 0.7 ? vAuto.low + 1 : 0; if (vAuto.low >= 2) { vAuto.lang = 'ml-IN'; vAuto.low = 0; } } } }
+  return !!before && before !== vAuto.lang;
 }
 const ML = { 'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ee', 'ഉ': 'u', 'ഊ': 'oo', 'ഋ': 'ru', 'എ': 'e', 'ഏ': 'ae', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'o', 'ഔ': 'au',
   'ക': 'ka', 'ഖ': 'kha', 'ഗ': 'ga', 'ഘ': 'gha', 'ങ': 'nga', 'ച': 'cha', 'ഛ': 'chha', 'ജ': 'ja', 'ഝ': 'jha', 'ഞ': 'nja', 'ട': 'ta', 'ഠ': 'tta', 'ഡ': 'da', 'ഢ': 'dda', 'ണ': 'na',
@@ -2396,10 +2397,10 @@ function dictate(inp, btn) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast('Voice typing isn’t supported in this browser. Use your keyboard’s microphone key instead.');
   const rec = new SR(); rec.continuous = false; rec.interimResults = true; rec.lang = recLang();
-  const base = inp.value.trim();
+  const base = inp.value.trim(); let switched = false;
   btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); inp.placeholder = 'Listening…';
-  rec.onresult = e => { vAutoLearn(e.results); let f = '', i2 = ''; for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } inp.value = [base, f.trim(), i2.trim()].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); };
-  rec.onend = () => { btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; dictCtl = null; };
+  rec.onresult = e => { if (vAutoLearn(e.results)) { inp.value = base; switched = true; try { rec.stop(); } catch (x) {} return; } let f = '', i2 = ''; for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } inp.value = [base, f.trim(), i2.trim()].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  rec.onend = () => { btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; dictCtl = null; if (switched) { toast(/^ml/i.test(recLang()) ? 'Switched to Malayalam. Listening again…' : 'Switched to English. Listening again…'); setTimeout(() => dictate(inp, btn), 250); } };
   let dTry = 0;
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { if (!dTry++) { askPerm('microphone').then(r => { if (r === 'granted' || r === 'unsupported') setTimeout(() => { try { rec.start(); } catch (x) {} }, 500); else toast('Microphone access is off. ' + BROWSER_STEPS()); }); } else toast(isIOS ? 'Voice typing needs Dictation: Settings › General › Keyboard › Enable Dictation.' : 'Microphone access is off. Allow it in your browser’s site settings.'); } else if (e.error === 'no-speech') toast('I couldn’t hear anything. Try again.'); else if (e.error !== 'aborted') toast('Voice typing stopped. Try again, or use the keyboard.'); };
   dictCtl = { stop: () => { try { rec.stop(); } catch (e) {} } };
@@ -2988,7 +2989,6 @@ function act(a, el) {
     case 'rcNext': { const c = $app.querySelector('.cp-card'); if (c) rcSwipe(c, 1); return; }
     case 'usePrompt': { const ed = $app.querySelector('#thought'); if (!ed) return; const q = moodPrompt(); ed.textContent = q + ' '; ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ed.dispatchEvent(new Event('input')); return; }
     case 'nextPrompt': { CI.phIdx = (CI.phIdx || 0) + 1; const ed = $app.querySelector('#thought'); if (ed) ed.setAttribute('data-ph', moodPrompt()); return; }
-    case 'vLang': setVLang(el.dataset.v); return render();
     case 'vStart': current.params = { voice: true, armed: true }; return render();
     case 'micTap': return dictate($app.querySelector('#chatIn'), el);
     case 'writeNext': if (!CI.thought.trim()) return; return nextStep('write');
