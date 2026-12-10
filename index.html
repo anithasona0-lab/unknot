@@ -2240,16 +2240,16 @@ function startMotion() {
 /* voice language: English, Malayalam script, or Manglish (Malayalam speech written in English letters) */
 // no language buttons: start with the phone's language, and switch to Malayalam (or back) when the recogniser's own signals say so
 const vAuto = { lang: null, low: 0 };
-const recLang = () => vAuto.lang || (vAuto.lang = /^ml/i.test(navigator.language || '') ? 'ml-IN' : (/^en/i.test(navigator.language || '') ? navigator.language : 'en-IN'));
-function vAutoLearn(results) { // returns true when it just switched language
-  const before = vAuto.lang;
+const recLang = () => vAuto.lang || (vAuto.lang = /^ml/i.test(navigator.language || '') ? 'ml-IN' : 'en-IN');
+// conservative on purpose: the browser's engine hears one language at a time, so only move to Malayalam on clear evidence (Malayalam script or Manglish words),
+// and only move back after two clear English phrases in a row. Nothing already heard is thrown away, and the change applies at the next pause.
+function vAutoLearn(results) {
   for (let i = 0; i < results.length; i++) { const r = results[i]; if (!r.isFinal) continue; const t = r[0].transcript || '', c = r[0].confidence;
-    if (/[ഀ-ൿ]/.test(t)) { vAuto.lang = 'ml-IN'; vAuto.low = 0; }
-    else if (/^ml/i.test(vAuto.lang || '')) { if (c > 0.75 && /[a-z]{3}/i.test(t)) { vAuto.lang = /^en/i.test(navigator.language || '') ? navigator.language : 'en-IN'; vAuto.low = 0; } }
-    else { // English engine: Malayalam speech shows up as Manglish-looking words or as low-confidence mush
-      if (MLWORD.test(t)) { vAuto.lang = 'ml-IN'; vAuto.low = 0; }
-      else { vAuto.low = c < 0.7 ? vAuto.low + 1 : 0; if (vAuto.low >= 2) { vAuto.lang = 'ml-IN'; vAuto.low = 0; } } } }
-  return !!before && before !== vAuto.lang;
+    const ml = /[ഀ-ൿ]/.test(t) || MLWORD.test(t);
+    if (ml) { vAuto.lang = 'ml-IN'; vAuto.en = 0; }
+    else if (/^ml/i.test(vAuto.lang || '') && /[a-z]{3}/i.test(t) && c > 0.8) { vAuto.en = (vAuto.en || 0) + 1; if (vAuto.en >= 2) { vAuto.lang = 'en-IN'; vAuto.en = 0; } }
+    else vAuto.en = 0; }
+  return false;
 }
 const ML = { 'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ee', 'ഉ': 'u', 'ഊ': 'oo', 'ഋ': 'ru', 'എ': 'e', 'ഏ': 'ae', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'o', 'ഔ': 'au',
   'ക': 'ka', 'ഖ': 'kha', 'ഗ': 'ga', 'ഘ': 'gha', 'ങ': 'nga', 'ച': 'cha', 'ഛ': 'chha', 'ജ': 'ja', 'ഝ': 'jha', 'ഞ': 'nja', 'ട': 'ta', 'ഠ': 'tta', 'ഡ': 'da', 'ഢ': 'dda', 'ണ': 'na',
