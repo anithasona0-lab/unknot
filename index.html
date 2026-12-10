@@ -2547,7 +2547,8 @@ function entryMenu(card) {
   const kb = () => { if (!phone.matches) { $app.style.top = $app.style.height = $app.style.bottom = ''; $app.style.setProperty('--kbh', '0px'); $app.classList.remove('kb-open'); return; }
     if (!editing()) base = Math.max(window.innerHeight, vv.height);
     const open = editing() && (base - vv.height > 100);
-    $app.style.top = vv.offsetTop + 'px'; $app.style.bottom = 'auto'; $app.style.height = vv.height + 'px';
+    // only follow the visual viewport while the keyboard is up; otherwise the CSS layout (full screen) rules, because on an iOS Home Screen app vv.height can be smaller than the screen
+    if (open) { $app.style.top = vv.offsetTop + 'px'; $app.style.bottom = 'auto'; $app.style.height = vv.height + 'px'; } else { $app.style.top = $app.style.height = $app.style.bottom = ''; }
     $app.style.setProperty('--kbh', open ? Math.max(0, base - vv.height - vv.offsetTop) + 'px' : '0px');
     $app.classList.toggle('kb-open', open);
     const cb = document.getElementById('chatBody'); if (open && cb) cb.scrollTop = cb.scrollHeight;
