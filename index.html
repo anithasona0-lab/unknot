@@ -2222,7 +2222,7 @@ function startMotion() {
       let sl = null; ph = 'Go ahead, speak now.'; st.textContent = 'Listening'; paint();
       sl = srvListen({ onHearing: h => { if (paused) return; st.textContent = h ? 'Hearing you' : 'Listening'; if (h && !interim) { interim = '…'; paint(); } },
         onWorking: n => { if (n > 0) { interim = '…'; } else if (interim === '…') interim = ''; paint(); },
-        onText: t => { base = join(base, speechText(t)); interim = ''; note.textContent = ''; started = true; paint(); },
+        onText: t => { base = join(base, tidyVoice(t)); interim = ''; note.textContent = ''; started = true; paint(); },
         onError: m => { note.textContent = m; } });
       voiceCtl = { kill: () => { dead = true; sl.stop(false); }, text: () => join(base),
         finish: async () => { st.textContent = 'Finishing…'; sl.stop(true); await new Promise(r => setTimeout(r, 250)); for (let k = 0; k < 40 && !sl.idle(); k++) await new Promise(r => setTimeout(r, 150)); await sl.drain(); },
@@ -2264,7 +2264,20 @@ const TR_URL = (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url ? window.UNKNOT_C
 const trHeaders = () => ({ apikey: (window.UNKNOT_CLOUD || {}).anonKey || '' });
 let srvReady = false;
 if (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url) fetch(TR_URL, { headers: trHeaders() }).then(r => r.json()).then(j => { srvReady = !!(j && j.ready); }).catch(() => {});
-async function srvTranscribe(blob) { const r = await fetch(TR_URL, { method: 'POST', headers: { ...trHeaders(), 'Content-Type': blob.type || 'audio/webm' }, body: blob }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); return (j && j.text) || ''; }
+async function srvTranscribe(blob) { const r = await fetch(TR_URL + '?lang=' + (typeof vPref === 'function' ? vPref() : 'en'), { method: 'POST', headers: { ...trHeaders(), 'Content-Type': blob.type || 'audio/webm' }, body: blob }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); return (j && j.text) || ''; }
+// light clean-up applied to every transcribed sentence: capital letters, full stop, common apostrophes, filler words
+function tidyVoice(t) {
+  let x = (t || '').replace(/\s+/g, ' ').trim(); if (!x) return '';
+  x = manglish(x);
+  if (vPref() === 'en') {
+    x = x.replace(/\b(um+|uh+|erm+|er|hmm+|mm+)\b[,.]?\s*/gi, '').replace(/\b(\w+)( \1\b)+/gi, '$1');
+    const fix = { dont: "don't", cant: "can't", wont: "won't", didnt: "didn't", doesnt: "doesn't", isnt: "isn't", wasnt: "wasn't", arent: "aren't", couldnt: "couldn't", wouldnt: "wouldn't", shouldnt: "shouldn't", thats: "that's", whats: "what's", im: "I'm", ive: "I've", youre: "you're", theyre: "they're", cannot: 'cannot' };
+    x = x.replace(/\b(dont|cant|wont|didnt|doesnt|isnt|wasnt|arent|couldnt|wouldnt|shouldnt|thats|whats|im|ive|youre|theyre)\b/gi, m => fix[m.toLowerCase()]).replace(/\bi\b/g, 'I').replace(/\bi'(m|ll|ve|d)\b/gi, (m, r) => "I'" + r.toLowerCase());
+  }
+  x = x.replace(/(^|[.!?]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
+  if (!/[.!?…]$/.test(x)) x += '.';
+  return x;
+}
 // Listens with the mic, cuts the speech into sentences at each pause, and sends each sentence for transcription as you go.
 function srvListen({ onText, onHearing, onWorking, onError, once }) {
   let stream, ctx, an, rec, mime = '', stopped = false, paused = false, speaking = false, speechMs = 0, segStart = 0, lastVoice = 0, floor = 0.012, chunks = [], timer = null, queue = Promise.resolve(), pending = 0;
@@ -2443,7 +2456,7 @@ function dictate(inp, btn) {
     const base0 = inp.value.trim(); let got = false, sl = null;
     const end = () => { try { sl && sl.stop(false); } catch (e) {} btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; dictCtl = null; };
     btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); inp.placeholder = 'Listening…';
-    sl = srvListen({ once: true, onText: t => { got = true; inp.value = [base0, speechText(t)].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); end(); }, onError: m => { toast(m); end(); } });
+    sl = srvListen({ once: true, onText: t => { got = true; inp.value = [base0, tidyVoice(t)].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); end(); }, onError: m => { toast(m); end(); } });
     dictCtl = { stop: () => { if (got) return end(); sl.stop(true); setTimeout(end, 5000); } };
     return;
   }

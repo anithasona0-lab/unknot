@@ -1,7 +1,7 @@
 // Speech-to-text for the voice journal. Needs the secret ELEVENLABS_API_KEY (Supabase > Edge Functions > Secrets).
 // GET  -> { ready: boolean }  (the app uses this to decide between this and the browser's own engine)
 // (called with the public apikey header only)
-// POST -> body is one short audio clip; returns { text, lang }
+// POST ?lang=ml|en -> body is one short audio clip; returns { text, lang }. The language is fixed to what the person chose, so other languages are never guessed.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const cors = {
@@ -16,6 +16,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("ELEVENLABS_API_KEY");
   if (req.method === "GET") return json({ ready: !!key });
   if (!key) return json({ error: "no_key" }, 503);
+  const lang = new URL(req.url).searchParams.get("lang") === "ml" ? "ml" : "en";
   const buf = await req.arrayBuffer();
   if (buf.byteLength < 1500) return json({ text: "", lang: "" });
   if (buf.byteLength > 3_000_000) return json({ error: "too_large" }, 413);
@@ -24,6 +25,7 @@ Deno.serve(async (req) => {
   const fd = new FormData();
   fd.append("file", new Blob([buf], { type }), `clip.${ext}`);
   fd.append("model_id", "scribe_v1");
+  fd.append("language_code", lang);
   fd.append("tag_audio_events", "false");
   const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: fd });
   const j = await r.json().catch(() => ({}));
