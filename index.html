@@ -1283,7 +1283,7 @@ function startCheckIn(mood, fromHome = false) {
   go('editor', {}, { anim: 'dissolve' });
 }
 const OB_STEPS = ['intentions', 'mood', 'write', 'perspective', 'friend'];
-function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'prompt', 'rloading', 'chat', 'after', 'affirm']; }
+function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood ? moodBy(CI.mood) : null; return m && m.light ? ['editor', 'savor', 'after'] : ['editor', 'prompt', 'rloading', 'chat', 'after']; }
 const stepOf = n => CI && CI.ob ? { step: OB_STEPS.indexOf(n) + 1, total: 7 } : { step: flowSteps().indexOf(n), total: flowSteps().length - 1 };
 const AUTH = { email: '', pass: null, mode: 'reset', busy: false }; // kept in memory only, never stored
 const AUTH_MSG = { exists: 'That email already has an account. Try logging in.', weak: 'Choose a stronger password (at least 6 characters).', rate: 'Too many tries. Wait a minute and try again.', offline: 'No connection. Check your internet and try again.', bad_code: 'That code didn’t work. Check it or ask for a new one.', bad_credentials: 'Email or password is incorrect.', other: 'Something went wrong. Please try again.' };
@@ -1304,7 +1304,6 @@ function finishCheckIn() {
   if (CI.locked) e.hidden = true; if (CI.archived) e.archived = true; if (CI.fav) e.fav = true;
   S.entries.push(e); save(); CI.saved = e.id;
   if (window.track) track('entry_saved', { mood: e.mood, onboarding: !!CI.ob, voice: !!CI.voiced, has_formatting: !!e.html });
-  if (!CI.ob && !moodBy(CI.mood).light) { CI = null; go('home', {}, { reset: true }); return toast('Saved to your journal'); }
   go('loading', {}, { replace: true });
 }
 
@@ -2977,7 +2976,7 @@ function act(a, el) {
     case 'perspNext': return nextStep('perspective');
     case 'friendNext': if (!CI.friend.trim()) return; return nextStep('friend');
     case 'afterNext': return nextStep('after');
-    case 'doneCheckIn': if (CI && CI.ob) { CI = null; return go('remind'); } CI = null; return go('home', {}, { reset: true });
+    case 'doneCheckIn': if (CI && CI.ob) { CI = null; return go('remind'); } CI = null; go('home', {}, { reset: true }); return toast('Saved to your journal');
     case 'viewSaved': { const id = CI && CI.saved; CI = null; stack = [{ name: 'journal', params: {} }]; current = { name: 'entry', params: { id } }; return render(); }
     case 'toCal': return go('calendar', {});
     case 'toEcho': return go('echo');
