@@ -233,7 +233,7 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .ed-moods.picked button[aria-pressed="true"] img { transform: scale(1.2); }
 .ed-write { margin-top: 30px; min-height: 200px; font-size: 15px; line-height: 1.75; color: #f2f2f2; }
 .ed-moods + .ed-write { margin-top: 36px; }
-.ed-art { position: absolute; left: 0; right: 0; bottom: calc(-1 * (var(--kbh, 0px) + var(--sab, 0px)) - 44px); aspect-ratio: 420 / 358; pointer-events: none; z-index: 2; }
+.ed-art { position: absolute; left: 0; right: 0; bottom: calc(-1 * (var(--kbh, 0px) + var(--sab, 0px)) - 44px); aspect-ratio: 420 / 358; pointer-events: none; z-index: 0; }
 .ed-art img { width: 100%; height: 100%; display: block; }
 .ed-plus.on { background: #8b93b5; }
 .menu { position: absolute; top: 60px; right: 24px; width: max-content; min-width: 190px; max-width: calc(100% - 32px); border-radius: 12px; background: rgba(34,34,34,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(0,0,0,.2); padding: 10px; z-index: 15; animation: enter .15s ease both; }
@@ -2473,15 +2473,26 @@ function bindReflectCard() {
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
 }
 // keep the line being typed above the Continue button / keyboard (iOS does not scroll inner containers for you)
+let kcvBusy = false;
 function keepCaretVisible() {
+  if (kcvBusy) return;
   const a = document.activeElement, body = a && a.closest && a.closest('.body'); if (!body) return;
-  let r = null; if (a.isContentEditable) { const sel = getSelection(); if (sel.rangeCount) { const rg = sel.getRangeAt(0); r = rg.getClientRects()[0]; if (!r || !r.height) { const n = rg.startContainer, el = n.nodeType === 1 ? (n.childNodes[rg.startOffset] && n.childNodes[rg.startOffset].nodeType === 1 ? n.childNodes[rg.startOffset] : n) : n.parentElement; r = el && el !== a ? el.getBoundingClientRect() : null; } } } else r = a.getBoundingClientRect();
+  let r = null;
+  if (a.isContentEditable) { const sel = getSelection(); if (sel.rangeCount) { const rg = sel.getRangeAt(0); r = rg.getClientRects()[0];
+    if (!r || !r.height) { // empty line / end of text: measure a throwaway marker at the caret
+      kcvBusy = true; const m = document.createElement('span'); m.textContent = '\u200b'; const c = rg.cloneRange(); c.collapse(true);
+      try { c.insertNode(m); r = m.getBoundingClientRect(); const back = document.createRange(); back.setStartBefore(m); back.collapse(true); m.remove(); sel.removeAllRanges(); sel.addRange(back); } catch (e) { r = null; }
+      setTimeout(() => { kcvBusy = false; }, 60); } } }
+  else { const ir = a.getBoundingClientRect(); r = ir; }
   if (!r || (!r.height && !r.width)) return;
-  const bb = body.getBoundingClientRect(), pad = 24;
+  const sc = a.closest('.screen'), bb = body.getBoundingClientRect(), pad = sc && sc.classList.contains('typing') ? 140 : 24; // while typing, keep the caret above the format bar and the check button
   if (r.bottom > bb.bottom - pad) body.scrollTop += r.bottom - bb.bottom + pad;
   else if (r.top < bb.top + pad) body.scrollTop -= bb.top + pad - r.top;
 }
 document.addEventListener('input', () => requestAnimationFrame(keepCaretVisible));
+// tapping back into a long entry: once the keyboard is up, bring the caret into view (iOS places it after focus, so check a few times)
+document.addEventListener('selectionchange', () => { const a = document.activeElement; if (!kcvBusy && a && a.isContentEditable) requestAnimationFrame(keepCaretVisible); });
+document.addEventListener('focusin', () => { [250, 600, 1000].forEach(t => setTimeout(keepCaretVisible, t)); });
 // when reminders are switched on, ask for notification access inside the app
 async function needNotif() {
   if (isIOS && !isStandalone()) return iosInstallHelp();
