@@ -2261,7 +2261,7 @@ function startMotion() {
 const vAuto = { lang: null, low: 0 };
 /* ---------- server speech-to-text (used when the transcribe function has its key; otherwise the browser's own engine) ---------- */
 const TR_URL = (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url ? window.UNKNOT_CLOUD.url : '') + '/functions/v1/transcribe';
-const trHeaders = () => { const k = (window.UNKNOT_CLOUD || {}).anonKey || ''; return { apikey: k, Authorization: 'Bearer ' + k }; };
+const trHeaders = () => ({ apikey: (window.UNKNOT_CLOUD || {}).anonKey || '' });
 let srvReady = false;
 if (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url) fetch(TR_URL, { headers: trHeaders() }).then(r => r.json()).then(j => { srvReady = !!(j && j.ready); }).catch(() => {});
 async function srvTranscribe(blob) { const r = await fetch(TR_URL, { method: 'POST', headers: { ...trHeaders(), 'Content-Type': blob.type || 'audio/webm' }, body: blob }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); return (j && j.text) || ''; }

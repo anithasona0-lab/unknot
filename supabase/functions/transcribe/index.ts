@@ -1,5 +1,6 @@
 // Speech-to-text for the voice journal. Needs the secret ELEVENLABS_API_KEY (Supabase > Edge Functions > Secrets).
 // GET  -> { ready: boolean }  (the app uses this to decide between this and the browser's own engine)
+// (called with the public apikey header only)
 // POST -> body is one short audio clip; returns { text, lang }
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
