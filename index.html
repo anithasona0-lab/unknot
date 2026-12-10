@@ -769,6 +769,7 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .composer { position: relative; z-index: 2; flex: none; margin: 8px 24px calc(26px + var(--sab, 0px)); height: 56px; border-radius: 33px; border: 1px solid #2f2f2f; background: rgba(10,11,10,.2); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; }
 .composer input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 500 16px var(--font-body); letter-spacing: 1px; }
 .composer input::placeholder { color: #fff; }
+.composer .vl-pill { width: auto; min-width: 34px; padding: 0 8px; height: 28px; border-radius: 999px; background: #1a1a1a; border: 1px solid #2d2b2c; font: 600 11px var(--font-body); letter-spacing: 0; }
 .composer button { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border-radius: 50%; }
 .composer svg { width: 22px; height: 22px; }
 .af-wrap { position: relative; height: 470px; margin-top: 20px; }
@@ -1368,7 +1369,7 @@ const REMINDERS = [
 ];
 
 const VOICE_START = () => `<div class="voice voice-ready" id="voiceReady"><button class="voice-go" data-act="vStart" aria-label="Start recording"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="small" style="margin-top:18px">Tap the microphone when you’re ready to speak. English or Malayalam, I’ll follow along.</p></div>`;
-const voiceUI = () => current.params.armed ? VOICE_UI : VOICE_START();
+const voiceUI = () => current.params.armed ? VOICE_UI.replace('<p class="voice-text"', vChip() + '<p class="voice-text"') : VOICE_START().replace('<button class="voice-go"', vChip() + '<button class="voice-go"');
 const VOICE_UI = `<div class="voice" id="voice">
         <p class="voice-text" id="vText"><span class="vph">Getting the microphone ready…</span></p>
         <div class="voice-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1731,7 +1732,7 @@ const V = {
       <div class="chat" aria-live="polite">${CI.q1Shown ? msg(q1) : ''}${nud(1)}${a.feelTrue ? me(a.feelTrue) : ''}${a.feelTrue && (!typing || a.notFit) ? say(CI.ack1 || '') + msg(q2) : ''}${nud(2)}${a.notFit ? me(a.notFit) : ''}${CI.chatDone ? say(CI.ack2 || '') + msg(/lovely/.test(CI.ack2 || '') ? ['That’s worth holding on to.', 'It’s good to notice the lighter side of things too. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.'] : ['That sounds like a lot to carry.', 'Whatever you’re feeling makes sense, and you don’t have to hold it all alone. Putting it into words was a gentle, brave thing to do. Be kind to yourself tonight.']) : ''}${typing || !CI.q1Shown ? dots : ''}</div>
     </div>
     <svg class="chat-peek" data-state="${cstate}" viewBox="-6 31 130 74" width="130" height="74" overflow="visible" fill="none" aria-hidden="true"><g class="pk-a"><path d="M16 85C16.2857 76.0749 19.1698 68.1351 25.8082 61.9052C32.0567 55.9384 40.4565 52.7364 49.1078 53.017C57.5657 53.3433 65.5513 56.9869 71.3213 63.1538C76.9656 69.1923 79.8126 76.7905 80 84.9978L16 85Z" fill="#E9B850"/><path d="M53.0017 63C56.5061 63.5886 55.8139 67.3382 53.6445 68.926C49.9265 68.3562 50.5249 64.5585 53.0017 63Z" fill="#111111"/><path d="M62.0417 62C62.1933 62.0251 62.3443 62.0566 62.4948 62.088C65.3554 62.7038 64.7717 66.4324 62.6228 67.8129C58.9186 67.4966 59.5266 63.1919 62.0417 62Z" fill="#111111"/></g><g class="pk-b"><path d="M83.2424 85C93.3173 85 101.5 88.1422 101.5 79.5C101.5 70.8578 93.3173 62 83.2424 62C73.1674 62 65 69.0059 65 77.6481C65 86.2904 73.1674 85 83.2424 85Z" fill="#FE763C"/><path d="M79 71C80.2162 73.5037 81.4323 73.5037 82.6485 71M86.2969 71C87.5131 73.5037 88.7293 73.5037 89.9454 71" stroke-width="2" stroke-linecap="round" stroke="black"/></g></svg>
-    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit && !CI.chatDone ? 'disabled' : ''} enterkeyhint="send"><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" class="send-check" aria-label="Send">${I.check}</button></form>
+    <form class="composer" id="chatForm"><label for="chatIn" style="position:absolute;left:-9999px">Your reply</label><input id="chatIn" autocomplete="off" placeholder="Type here...." ${a.notFit && !CI.chatDone ? 'disabled' : ''} enterkeyhint="send"><button type="button" class="vl-pill" data-act="vLangChat" aria-label="Speaking language">${vPref() === 'ml' ? 'മല' : 'EN'}</button><button type="button" data-act="micTap" aria-label="Voice reply">${I.mic.replace('width="22" height="22"', '')}</button><button type="submit" class="send-check" aria-label="Send">${I.check}</button></form>
   </div>`; },
 
   affirm: () => `<div class="screen">
@@ -2247,17 +2248,11 @@ function startMotion() {
 /* voice language: English, Malayalam script, or Manglish (Malayalam speech written in English letters) */
 // no language buttons: start with the phone's language, and switch to Malayalam (or back) when the recogniser's own signals say so
 const vAuto = { lang: null, low: 0 };
-const recLang = () => vAuto.lang || (vAuto.lang = /^ml/i.test(navigator.language || '') ? 'ml-IN' : 'en-IN');
-// conservative on purpose: the browser's engine hears one language at a time, so only move to Malayalam on clear evidence (Malayalam script or Manglish words),
-// and only move back after two clear English phrases in a row. Nothing already heard is thrown away, and the change applies at the next pause.
-function vAutoLearn(results) {
-  for (let i = 0; i < results.length; i++) { const r = results[i]; if (!r.isFinal) continue; const t = r[0].transcript || '', c = r[0].confidence;
-    const ml = /[ഀ-ൿ]/.test(t) || MLWORD.test(t);
-    if (ml) { vAuto.lang = 'ml-IN'; vAuto.en = 0; }
-    else if (/^ml/i.test(vAuto.lang || '') && /[a-z]{3}/i.test(t) && c > 0.8) { vAuto.en = (vAuto.en || 0) + 1; if (vAuto.en >= 2) { vAuto.lang = 'en-IN'; vAuto.en = 0; } }
-    else vAuto.en = 0; }
-  return false;
-}
+const vPref = () => { try { const v = localStorage.getItem('unknot_vlang'); if (v === 'en' || v === 'ml') return v; } catch (e) {} return /^ml/i.test(navigator.language || '') ? 'ml' : 'en'; };
+const setVPref = v => { try { localStorage.setItem('unknot_vlang', v); } catch (e) {} };
+const recLang = () => vPref() === 'ml' ? 'ml-IN' : 'en-IN';
+const vAutoLearn = () => false; // the engine hears one language at a time, so the person picks it (chip on the voice screen and next to the chat mic)
+const vChip = () => `<div class="vlang" role="radiogroup" aria-label="Speaking language"><button role="radio" aria-checked="${vPref() === 'en'}" data-act="vLang" data-v="en">English</button><button role="radio" aria-checked="${vPref() === 'ml'}" data-act="vLang" data-v="ml">മലയാളം</button></div>`;
 const ML = { 'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ee', 'ഉ': 'u', 'ഊ': 'oo', 'ഋ': 'ru', 'എ': 'e', 'ഏ': 'ae', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'o', 'ഔ': 'au',
   'ക': 'ka', 'ഖ': 'kha', 'ഗ': 'ga', 'ഘ': 'gha', 'ങ': 'nga', 'ച': 'cha', 'ഛ': 'chha', 'ജ': 'ja', 'ഝ': 'jha', 'ഞ': 'nja', 'ട': 'ta', 'ഠ': 'tta', 'ഡ': 'da', 'ഢ': 'dda', 'ണ': 'na',
   'ത': 'tha', 'ഥ': 'thha', 'ദ': 'dha', 'ധ': 'dhha', 'ന': 'na', 'പ': 'pa', 'ഫ': 'pha', 'ബ': 'ba', 'ഭ': 'bha', 'മ': 'ma', 'യ': 'ya', 'ര': 'ra', 'ല': 'la', 'വ': 'va', 'ശ': 'sha', 'ഷ': 'sha', 'സ': 'sa', 'ഹ': 'ha', 'ള': 'la', 'ഴ': 'zha', 'റ': 'ra' };
@@ -2857,6 +2852,8 @@ function act(a, el) {
       return; }
     case 'vPause': { if (voiceCtl) voiceCtl.toggle(); const v = $app.querySelector('#voice'); el.setAttribute('aria-label', v && v.classList.contains('paused') ? 'Resume' : 'Pause'); return; }
     case 'vStop': { const t = takeVoice(); current.params = {}; render(); return toast(t ? 'Added what you said' : 'Nothing was picked up'); }
+    case 'vLang': { if (el.dataset.v === vPref()) return; setVPref(el.dataset.v); if (current.params.armed) { takeVoice(); current.params = { voice: true, armed: true }; } return render(); }
+    case 'vLangChat': { setVPref(vPref() === 'ml' ? 'en' : 'ml'); el.textContent = vPref() === 'ml' ? 'മല' : 'EN'; return toast(vPref() === 'ml' ? 'Speaking Malayalam' : 'Speaking English'); }
     case 'vDiscard': if (voiceCtl) { voiceCtl.kill(); voiceCtl = null; } current.params = {}; return render();
     case 'scrMenu': { const scr = $app.querySelector('.screen'); const old = scr.querySelector('.menu'); if (old) { old.remove(); scr.querySelectorAll('.jr-dim').forEach(n => n.remove()); return; }
       const dim = document.createElement('div'); dim.className = 'jr-dim'; scr.appendChild(dim); dim.onclick = () => { dim.remove(); scr.querySelectorAll('.menu').forEach(n => n.remove()); };
