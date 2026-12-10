@@ -71,6 +71,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   .statusbar { display: none; }
   #app { --sab: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
   #app.kb-open { --sab: 0px; padding-top: 0; }
+  /* installed to the Home Screen: pin the stage to all four screen edges instead of trusting a computed height (iOS can report it short, which lifted the nav) */
+  html.standalone .stage { height: auto; bottom: 0; }
+  html.standalone .nav { bottom: calc(10px + var(--sab, 0px) * .5); }
+  html.standalone .screen:has(> .nav) .body { padding-bottom: calc(150px + var(--sab, 0px) * .5); }
 }
 
 #app { position: absolute; left: 0; right: 0; top: var(--vvt, 0px); bottom: var(--kb, 0px); display: flex; flex-direction: column; }
@@ -2573,6 +2577,7 @@ function entryMenu(card) {
     if (window.scrollY || document.scrollingElement.scrollTop) window.scrollTo(0, 0); };
 
   // the real visible height, frozen while a field is focused so the keyboard doesn't resize the whole stage
+  document.documentElement.classList.toggle('standalone', isStandalone()); matchMedia('(display-mode: standalone)').addEventListener && matchMedia('(display-mode: standalone)').addEventListener('change', () => document.documentElement.classList.toggle('standalone', isStandalone()));
   const setAh = () => { if (editing()) return; const root = document.documentElement, h = Math.round(window.innerHeight);
     // installed on the Home Screen the browser's own 100dvh is exact (innerHeight / visualViewport can report a smaller number there), so only browsers get the measured height
     if (isStandalone()) root.style.removeProperty('--ah'); else root.style.setProperty('--ah', h + 'px');
