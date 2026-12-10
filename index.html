@@ -2218,7 +2218,16 @@ function startMotion() {
     const begin = () => { if (dead || paused || !rec) return; try { rec.lang = recLang(); rec.start(); } catch (e) { if (/already started/i.test(e.message || '')) { setTimeout(begin, 350); return; } note.textContent = 'Couldn’t start the microphone (' + (e.name || e.message) + '). Tap the text area to try again.'; } };
     voiceCtl = { kill: stopRec, text,
       toggle: () => { paused = !paused; vbox.classList.toggle('paused', paused); st.textContent = paused ? 'Paused' : 'Recording'; if (!rec) return; if (paused) { try { rec.stop(); } catch (e) {} } else begin(); } };
-    if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser (in-app browsers and some iPhone browsers can’t do it). Open the site in Chrome or Safari, or tap Text and use your keyboard’s microphone key.'; st.textContent = 'Unavailable'; }
+    if (srvReady && window.MediaRecorder) { // server speech-to-text: sentence by sentence, any language
+      let sl = null; ph = 'Go ahead, speak now.'; st.textContent = 'Listening'; paint();
+      sl = srvListen({ onHearing: h => { if (paused) return; st.textContent = h ? 'Hearing you' : 'Listening'; if (h && !interim) { interim = '…'; paint(); } },
+        onWorking: n => { if (n > 0) { interim = '…'; } else if (interim === '…') interim = ''; paint(); },
+        onText: t => { base = join(base, speechText(t)); interim = ''; note.textContent = ''; started = true; paint(); },
+        onError: m => { note.textContent = m; } });
+      voiceCtl = { kill: () => { dead = true; sl.stop(false); }, text: () => join(base),
+        finish: async () => { st.textContent = 'Finishing…'; sl.stop(true); await new Promise(r => setTimeout(r, 250)); for (let k = 0; k < 40 && !sl.idle(); k++) await new Promise(r => setTimeout(r, 150)); await sl.drain(); },
+        toggle: () => { paused = !paused; vbox.classList.toggle('paused', paused); st.textContent = paused ? 'Paused' : 'Listening'; if (paused) sl.pause(); else sl.resume(); } };
+    } else if (!SR) { note.textContent = 'Voice typing isn’t supported in this browser (in-app browsers and some iPhone browsers can’t do it). Open the site in Chrome or Safari, or tap Text and use your keyboard’s microphone key.'; st.textContent = 'Unavailable'; }
     else { rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1; rec.lang = recLang();
       rec.onstart = () => { started = true; active = true; netErr = 0; ph = 'Go ahead, speak now.'; if (!all()) paint(); st.textContent = paused ? 'Paused' : 'Listening'; };
       rec.onresult = e => { lastRes = Date.now(); if (vAutoLearn(e.results)) { sess = ''; interim = ''; paint(); note.textContent = /^ml/i.test(recLang()) ? 'Switching to Malayalam. Please say that again.' : 'Switching to English. Please say that again.'; try { rec.stop(); } catch (x) {} return; } let f = '', i2 = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) f += ' ' + speechText(r[0].transcript); else i2 += ' ' + speechText(r[0].transcript); } sess = f.trim(); interim = i2.trim(); note.textContent = ''; paint(); };
@@ -2250,6 +2259,34 @@ function startMotion() {
 /* voice language: English, Malayalam script, or Manglish (Malayalam speech written in English letters) */
 // no language buttons: start with the phone's language, and switch to Malayalam (or back) when the recogniser's own signals say so
 const vAuto = { lang: null, low: 0 };
+/* ---------- server speech-to-text (used when the transcribe function has its key; otherwise the browser's own engine) ---------- */
+const TR_URL = (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url ? window.UNKNOT_CLOUD.url : '') + '/functions/v1/transcribe';
+const trHeaders = () => { const k = (window.UNKNOT_CLOUD || {}).anonKey || ''; return { apikey: k, Authorization: 'Bearer ' + k }; };
+let srvReady = false;
+if (window.UNKNOT_CLOUD && window.UNKNOT_CLOUD.url) fetch(TR_URL, { headers: trHeaders() }).then(r => r.json()).then(j => { srvReady = !!(j && j.ready); }).catch(() => {});
+async function srvTranscribe(blob) { const r = await fetch(TR_URL, { method: 'POST', headers: { ...trHeaders(), 'Content-Type': blob.type || 'audio/webm' }, body: blob }); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); return (j && j.text) || ''; }
+// Listens with the mic, cuts the speech into sentences at each pause, and sends each sentence for transcription as you go.
+function srvListen({ onText, onHearing, onWorking, onError, once }) {
+  let stream, ctx, an, rec, mime = '', stopped = false, paused = false, speaking = false, speechMs = 0, segStart = 0, lastVoice = 0, floor = 0.012, chunks = [], timer = null, queue = Promise.resolve(), pending = 0;
+  const pick = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  const startRec = () => { chunks = []; rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; rec.start(); segStart = Date.now(); speechMs = 0; speaking = false; };
+  const cut = (send) => { const r = rec, had = speechMs; if (!r || r.state === 'inactive') return; r.onstop = () => { const blob = new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' }); if (!stopped && !paused && !once) startRec(); if (send && had > 350 && blob.size > 1500) { pending++; onWorking && onWorking(pending); queue = queue.then(() => srvTranscribe(blob)).then(t => { if (t) onText(t); }).catch(e => onError && onError('Couldn’t reach the speech service. Check your connection.')).finally(() => { pending--; onWorking && onWorking(pending); }); } }; try { r.stop(); } catch (e) {} };
+  const buf = () => an && new Uint8Array(an.fftSize);
+  const tick = () => { if (stopped || !an) return; const d = buf(); an.getByteTimeDomainData(d); let sum = 0; for (let i = 0; i < d.length; i++) { const v = (d[i] - 128) / 128; sum += v * v; } const rms = Math.sqrt(sum / d.length), now = Date.now();
+    if (!paused) { const thr = Math.max(0.02, floor * 3); if (rms > thr) { lastVoice = now; if (!speaking) { speaking = true; onHearing && onHearing(true); } speechMs += 50; } else { floor = floor * 0.98 + rms * 0.02; }
+      if (speaking && now - lastVoice > 750) { speaking = false; onHearing && onHearing(false); cut(true); }
+      else if (!speaking && now - segStart > 8000) cut(false);
+      else if (speaking && now - segStart > 14000) cut(true); }
+  };
+  (async () => { try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); mime = pick(); startRec(); timer = setInterval(tick, 50); }
+    catch (e) { onError && onError('Microphone access is off. ' + (typeof BROWSER_STEPS === 'function' ? BROWSER_STEPS() : '')); } })();
+  return {
+    pause() { paused = true; if (speaking) { speaking = false; onHearing && onHearing(false); cut(true); } },
+    resume() { paused = false; try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} if (stream && (!rec || rec.state === 'inactive')) startRec(); },
+    stop(sendLast) { if (sendLast && speaking) cut(true); speaking = false; stopped = true; clearInterval(timer); setTimeout(() => { try { rec && rec.state !== 'inactive' && rec.stop(); } catch (e) {} try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { ctx && ctx.close(); } catch (e) {} }, 50); },
+    idle: () => pending === 0 && !speaking,
+    drain: () => queue };
+}
 const vPref = () => { try { const v = localStorage.getItem('unknot_vlang'); if (v === 'en' || v === 'ml') return v; } catch (e) {} return /^ml/i.test(navigator.language || '') ? 'ml' : 'en'; };
 const setVPref = v => { try { localStorage.setItem('unknot_vlang', v); } catch (e) {} };
 const recLang = () => vPref() === 'ml' ? 'ml-IN' : 'en-IN';
@@ -2402,6 +2439,14 @@ let dictCtl = null;
 function dictate(inp, btn) {
   if (dictCtl) { dictCtl.stop(); return; }
   if (!inp || inp.disabled) return;
+  if (srvReady && window.MediaRecorder) { // server speech-to-text: speak one sentence, it lands in the box
+    const base0 = inp.value.trim(); let got = false, sl = null;
+    const end = () => { try { sl && sl.stop(false); } catch (e) {} btn.classList.remove('rec'); btn.removeAttribute('aria-pressed'); inp.placeholder = 'Type here....'; dictCtl = null; };
+    btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); inp.placeholder = 'Listening…';
+    sl = srvListen({ once: true, onText: t => { got = true; inp.value = [base0, speechText(t)].filter(Boolean).join(' '); inp.dispatchEvent(new Event('input', { bubbles: true })); end(); }, onError: m => { toast(m); end(); } });
+    dictCtl = { stop: () => { if (got) return end(); sl.stop(true); setTimeout(end, 5000); } };
+    return;
+  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast('Voice typing isn’t supported in this browser. Use your keyboard’s microphone key instead.');
   const rec = new SR(); rec.continuous = false; rec.interimResults = true; rec.lang = recLang();
@@ -2853,7 +2898,7 @@ function act(a, el) {
       d.querySelector('[data-x=del]').onclick = () => { if (CI && CI.editId) { S.entries = S.entries.filter(x => x.id !== CI.editId); save(); } CI = null; d.remove(); go('home', {}, { reset: true }); toast('Entry deleted'); };
       return; }
     case 'vPause': { if (voiceCtl) voiceCtl.toggle(); const v = $app.querySelector('#voice'); el.setAttribute('aria-label', v && v.classList.contains('paused') ? 'Resume' : 'Pause'); return; }
-    case 'vStop': { const t = takeVoice(); current.params = {}; render(); return toast(t ? 'Added what you said' : 'Nothing was picked up'); }
+    case 'vStop': { const fin = voiceCtl && voiceCtl.finish ? voiceCtl.finish() : Promise.resolve(); fin.then(() => { const t = takeVoice(); current.params = {}; render(); toast(t ? 'Added what you said' : 'Nothing was picked up'); }); return; }
     case 'vLang': { if (el.dataset.v === vPref()) return; setVPref(el.dataset.v); if (current.params.armed) { takeVoice(); current.params = { voice: true, armed: true }; } return render(); }
     case 'vLangChat': { setVPref(vPref() === 'ml' ? 'en' : 'ml'); el.textContent = vPref() === 'ml' ? 'ML' : 'EN'; return toast(vPref() === 'ml' ? 'Speaking Malayalam' : 'Speaking English'); }
     case 'vDiscard': if (voiceCtl) { voiceCtl.kill(); voiceCtl = null; } current.params = {}; return render();
