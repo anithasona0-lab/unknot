@@ -675,7 +675,9 @@ html.short .home-body .home-comp { margin-bottom: -40px; padding-top: 0; }
 .lcard .fav { position: absolute; right: 16px; top: 18px; color: #fa0986; }
 .lcard .fav svg { width: 16px; height: 16px; }
 .lcard.mood { background: #0f0f0f; border: 0; border-left: 2px solid var(--c); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); padding: 18px 18px 16px 20px; }
-.lcard.mood b { display: flex; align-items: center; gap: 10px; }
+.lcard.mood b { display: block; }
+.lcard.mood .pv { align-self: stretch; -webkit-box-pack: start; }
+.lcard, .lcard.mood b, .lcard.mood .pv, .lcard.mood time { text-align: left; }
 .lcard.mood.has-ph { padding-right: 18px; min-height: 0; }
 .lcard.mood .mthumb { position: relative; align-self: flex-start; margin-top: 10px; }
 .lcard.mood .mthumb .lthumb { position: static; display: block; width: 72px; height: 72px; }
