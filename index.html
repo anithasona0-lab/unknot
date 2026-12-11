@@ -1300,8 +1300,8 @@ function flowSteps() { if (CI && CI.ob) return OB_STEPS; const m = CI && CI.mood
 const stepOf = n => CI && CI.ob ? { step: OB_STEPS.indexOf(n) + 1, total: 7 } : { step: flowSteps().indexOf(n), total: flowSteps().length - 1 };
 const AUTH = { email: '', pass: null, mode: 'reset', busy: false }; // kept in memory only, never stored
 const AUTH_MSG = { exists: 'That email already has an account. Try logging in.', weak: 'Choose a stronger password (at least 6 characters).', rate: 'Too many tries. Wait a minute and try again.', offline: 'No connection. Check your internet and try again.', bad_code: 'That code didn’t work. Check it or ask for a new one.', bad_credentials: 'Email or password is incorrect.', other: 'Something went wrong. Please try again.' };
-// after signing in: first the recovery key (new key made) or the unlock screen (key missing on this device), then on to `next`
-function afterAuth(next) { if (CL.locked) return go('unlock', {}, { reset: true }); if (CL.recovery) return go('recovery', {}, { reset: true }); return next(); }
+// after signing in: the unlock screen only for old accounts whose key can't be opened automatically, then on to `next`
+function afterAuth(next) { if (CL.locked) return go('unlock', {}, { reset: true }); return next(); }
 function setBusy(el, on) { if (!el) return; el.disabled = !!on; el.setAttribute('aria-busy', on ? 'true' : 'false'); el.style.opacity = on ? '.7' : ''; }
 const REM_BELL_ON = '<svg class="rm-svg bell-on" viewBox="0 0 290 209" fill="none" aria-hidden="true"><g><g><g><g><g class="rb-bell"><g><path d="M206 69C213.732 69 220 62.732 220 55C220 47.268 213.732 41 206 41C198.268 41 192 47.268 192 55C192 62.732 198.268 69 206 69Z" fill="#FF1F8E"/><path d="M206.11 59.5562C208.557 59.5562 210.541 57.5768 210.541 55.135C210.541 52.6933 208.557 50.7139 206.11 50.7139C203.663 50.7139 201.68 52.6933 201.68 55.135C201.68 57.5768 203.663 59.5562 206.11 59.5562Z" fill="white"/><path d="M169 41C172.866 41 176 37.866 176 34C176 30.134 172.866 27 169 27C165.134 27 162 30.134 162 34C162 37.866 165.134 41 169 41Z" fill="#FFC93C"/><path d="M169.056 43.8809C191.611 43.8809 209.333 69.6039 209.333 103.365C209.333 117.834 210.945 125.873 220.611 138.734H176.792C178.172 140.449 179 142.627 179 145C179 150.523 174.523 155 169 155C163.477 155 159 150.523 159 145C159 142.627 159.828 140.449 161.208 138.734H117.5C127.167 125.873 128.777 117.834 128.777 103.365C128.777 69.6038 146.5 43.8809 169.056 43.8809Z" fill="#FFC93C"/><path d="M107.833 85.6816C101.389 96.3996 101.389 107.118 107.833 117.835M230.278 85.6816C236.722 96.3996 236.722 107.118 230.278 117.835" stroke-width="3.23077" stroke-linecap="round" stroke="white"/></g></g><path d="M49.9446 200.961V154.338C49.9446 133.438 66.0557 123.792 82.1668 127.007C98.2779 130.223 106.333 144.692 104.722 167.2V200.961H49.9446Z" fill="#2A44F0"/><path class="rb-eye" d="M77.3336 158.519C78.7573 158.519 79.9114 157.367 79.9114 155.946C79.9114 154.526 78.7573 153.374 77.3336 153.374C75.91 153.374 74.7559 154.526 74.7559 155.946C74.7559 157.367 75.91 158.519 77.3336 158.519Z" fill="white"/><path class="rb-eye" d="M93.4447 155.303C94.8684 155.303 96.0225 154.151 96.0225 152.731C96.0225 151.31 94.8684 150.158 93.4447 150.158C92.0211 150.158 90.8669 151.31 90.8669 152.731C90.8669 154.151 92.0211 155.303 93.4447 155.303Z" fill="white"/><path d="M101.501 163.984C112.241 160.769 119.223 154.874 122.445 146.3" stroke-width="11.3077" stroke-linecap="round" stroke="#2A44F0"/><path class="rb-sp1" d="M67.6667 49.8379L69.6806 55.0629L74.9167 57.0725L69.6806 59.0821L67.6667 64.3071L65.6529 59.0821L60.4167 57.0725L65.6529 55.0629L67.6667 49.8379Z" fill="white"/><path class="rb-sp2" d="M249.722 152.73L251.333 156.75L255.361 158.357L251.333 159.965L249.722 163.984L248.111 159.965L244.083 158.357L248.111 156.75L249.722 152.73Z" fill="#FF6A1F"/></g></g></g></g></svg>';
 const REM_BELL_OFF = '<svg class="rm-svg bell-off" viewBox="0 0 290 209" fill="none" aria-hidden="true"><g><g><g><g><path d="M169 41C172.866 41 176 37.866 176 34C176 30.134 172.866 27 169 27C165.134 27 162 30.134 162 34C162 37.866 165.134 41 169 41Z" fill="#FFC93C"/><path d="M117.611 138.261C127.278 125.4 128.889 117.361 128.889 102.892C128.889 69.1303 146.611 43.4072 169.167 43.4072C191.722 43.4072 209.444 69.1303 209.444 102.892C209.444 117.361 211.056 125.4 220.722 138.261H117.611Z" fill="#FFC93C"/><path d="M169 155C174.523 155 179 150.523 179 145C179 139.477 174.523 135 169 135C163.477 135 159 139.477 159 145C159 150.523 163.477 155 169 155Z" fill="#FFC93C"/><path d="M206 69C213.732 69 220 62.732 220 55C220 47.268 213.732 41 206 41C198.268 41 192 47.268 192 55C192 62.732 198.268 69 206 69Z" fill="#FF1F8E"/><path d="M206.222 59.0825C208.669 59.0825 210.653 57.1031 210.653 54.6614C210.653 52.2197 208.669 50.2402 206.222 50.2402C203.775 50.2402 201.792 52.2197 201.792 54.6614C201.792 57.1031 203.775 59.0825 206.222 59.0825Z" fill="white"/><path d="M49.9443 200.961V154.338C49.9443 133.438 66.0554 123.792 82.1666 127.007C98.2777 130.223 106.333 144.692 104.722 167.2V200.961H49.9443Z" fill="#2A44F0"/><path d="M73.3057 155.946C75.9908 158.625 78.676 158.625 81.3612 155.946M89.4168 152.73C92.102 155.41 94.7871 155.41 97.4723 152.73" stroke-width="2.4" stroke-linecap="round" stroke="white"/><path d="M101.5 163.984C112.241 160.769 119.222 154.874 122.444 146.3" stroke-width="14" stroke-linecap="round" stroke="#2A44F0"/><path class="rb-sp1" d="M67.6667 49.8389L69.6806 55.0639L74.9167 57.0735L69.6806 59.0831L67.6667 64.3081L65.6529 59.0831L60.4167 57.0735L65.6529 55.0639L67.6667 49.8389Z" fill="white"/><path class="rb-sp2" d="M249.722 152.73L251.333 156.75L255.361 158.357L251.333 159.965L249.722 163.984L248.111 159.965L244.083 158.357L248.111 156.75L249.722 152.73Z" fill="#FF6A1F"/><g class="rb-zs" opacity="0.8"><path class="rb-z2" d="M116.611 84.898H121.935V88H112.409V85.008L117.513 78.826H112.453V75.724H121.825V78.716L116.611 84.898Z" fill="white"/></g></g></g></g></g></svg>';
@@ -1526,22 +1526,11 @@ const V = {
     </div>
   </div>`,
 
-  recovery: () => `<div class="screen auth">
-    <div class="body" style="padding-top:70px">
-      <h1 class="h1">Save your recovery key</h1>
-      <p class="lead">Your entries are encrypted on this device before they sync, so no one else can read them, not even us.</p>
-      <div class="rk-box" id="rkBox" aria-label="Your recovery key">${esc(CL.recovery || '').replace(/^((?:[^-]+-){3}[^-]+)-/, '$1<br>')}</div>
-      <p class="rk-note">If you log in on a new device and your password doesn’t open your journal, this key will. We can’t recover it for you, so keep it somewhere safe, like a password manager.</p>
-      <button class="btn ghost" style="margin-top:28px" data-act="copyRk">Copy key</button>
-      <button class="btn" style="margin-top:12px" data-act="rkDone">I’ve saved it</button>
-    </div>
-  </div>`,
-
   unlock: () => `<div class="screen auth">
     <div class="body" style="padding-top:70px">
       <h1 class="h1">Unlock your journal</h1>
-      <p class="lead">Your entries are encrypted. Enter your recovery key to open them on this device.</p>
-      <div class="fgroup" style="margin-top:36px"><label class="flabel" for="rkIn">Recovery key</label><div class="frow"><input id="rkIn" class="rk-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></div></div>
+      <p class="lead">This journal was saved before we made sign-in automatic. Enter the old backup code you saved to open it on this device.</p>
+      <div class="fgroup" style="margin-top:36px"><label class="flabel" for="rkIn">Backup code</label><div class="frow"><input id="rkIn" class="rk-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></div></div>
       <button class="btn" style="margin-top:34px" data-act="unlockNow">Unlock</button>
       <div class="auth-foot" style="margin-top:22px">Not you?<button data-act="logout">Log out</button></div>
     </div>
@@ -2864,7 +2853,7 @@ function act(a, el) {
   if (window.track && a !== 'noop' && a !== 'splashNext') track('interaction', { action: a, screen: current && current.name });
   switch (a) {
     case 'back': return back();
-    case 'splashNext': if (current.name !== 'splash') return; return CL.ready.then(() => { if (current.name !== 'splash') return; if (CL.user && (CL.locked || CL.recovery)) return afterAuth(() => {}); go(S.onboarded ? 'home' : 'makespace', {}, { reset: true }); });
+    case 'splashNext': if (current.name !== 'splash') return; return CL.ready.then(() => { if (current.name !== 'splash') return; if (CL.user && CL.locked) return afterAuth(() => {}); go(S.onboarded ? 'home' : 'makespace', {}, { reset: true }); });
     case 'openEditor': return startCheckIn(HOME.mood, true);
     case 'edBack': if (CI && CI.editId) { CI = null; return back(); } return go('home', {}, { reset: true, anim: 'dissolve' });
     case 'edSave': {
@@ -3076,12 +3065,9 @@ function act(a, el) {
       return; }
     case 'toggleRem': S.reminderOn = !(S.reminderOn && S.reminder !== 'none'); if (S.reminderOn && S.reminder === 'none') S.reminder = 'learn'; save(); return render();
     case 'clearSamples': { const n = S.entries.filter(e => e.sample).length; if (!n) return toast('No sample entries left'); S.entries = S.entries.filter(e => !e.sample); save(); render(); return toast(`Removed ${n} sample entries`); }
-    case 'copyRk': { const k = CL.recovery || ''; const done = () => toast('Recovery key copied'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(k).then(done, () => toast('Press and hold the key to copy it')); else toast('Press and hold the key to copy it'); return; }
-    case 'rkDone': CL.recovery = null; return go('home', {}, { reset: true });
     case 'unlockNow': { const v = $app.querySelector('#rkIn').value.trim(); if (v.replace(/[^A-Za-z2-7]/g, '').length < 32) return toast('That key looks too short. It has 32 letters and numbers.');
       if (AUTH.busy) return; AUTH.busy = true; setBusy(el, true);
-      CL.unlock(v).then((r) => { AUTH.busy = false; setBusy(el, false); if (!r.ok) return toast(r.error === 'bad_key' ? 'That recovery key didn’t work. Check it and try again.' : (AUTH_MSG[r.error] || AUTH_MSG.other)); S.onboarded = true; save(); toast('Journal unlocked'); go('home', {}, { reset: true }); }); return; }
-    case 'newRecovery': { setBusy(el, true); CL.newRecoveryKey().then((r) => { setBusy(el, false); if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other); go('recovery'); }); return; }
+      CL.unlock(v).then((r) => { AUTH.busy = false; setBusy(el, false); if (!r.ok) return toast(r.error === 'bad_key' ? 'That backup code didn’t work. Check it and try again.' : (AUTH_MSG[r.error] || AUTH_MSG.other)); S.onboarded = true; save(); toast('Journal unlocked'); go('home', {}, { reset: true }); }); return; }
     case 'logout': { setBusy(el, true); CL.signOut().then(() => { HOME.mood = null; CI = null; S = fresh(); ensureSettings(); persistQuiet(); go('splash', {}, { reset: true }); }); return; }
     case 'askReset': { const signed = !!CL.user;
       const d = sheet(`<h2 class="h3">Start over?</h2><p class="small" style="font-size:14px;margin-top:6px">${signed ? 'This signs you out and clears this device. Your journal stays safe in your account.' : 'This clears your entries and name from this browser.'}</p><div class="row"><button class="btn" data-x="keep">Cancel</button><button class="btn danger" data-x="reset">Start over</button></div>${signed ? '<button class="btn danger" data-x="delacct" style="margin-top:10px">Delete account and cloud data</button>' : ''}`);

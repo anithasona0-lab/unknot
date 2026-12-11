@@ -17,7 +17,7 @@
     const off = async () => ({ ok: false, error: 'offline' });
     Object.assign(C, {
       init: () => C.ready, push: off, pull: off, backupNow: off, signUp: off, signIn: off, oauth: off,
-      sendResetCode: off, confirmReset: off, confirmSignup: off, resend: off, deleteAccount: off, unlock: off, newRecoveryKey: off,
+      sendResetCode: off, confirmReset: off, confirmSignup: off, resend: off, deleteAccount: off, unlock: off,
       signOut: async () => {}, signedIn: () => false,
     });
     return;
@@ -70,8 +70,7 @@
   const sealJson = async (o) => 'v1.' + b64(await seal(te.encode(JSON.stringify(o))));
   const openJson = async (s) => JSON.parse(td.decode(await open(unb64(s.slice(3)))));
 
-  // Make sure this device holds the data key. Sets C.locked when only the recovery key can open it,
-  // and C.recovery (shown to the person once) when a brand new key was created.
+  // Make sure this device holds the data key. Sets C.locked only for old accounts that no automatic copy of the key can open.
   const ensureKeys = async (password) => {
     const uid = C.user.id; C.locked = false; dek = null;
     const { data: row, error } = await sb.from('user_keys').select('*').eq('user_id', uid).maybeSingle();
@@ -109,17 +108,6 @@
       return await C.pull();
     } catch (err) { C.error = err; return { ok: false, error: nice(err) }; }
   };
-  // a fresh recovery key (the old one stops working). Needs the key on this device.
-  C.newRecoveryKey = async () => {
-    if (!C.user || !dek) return { ok: false };
-    try {
-      const raw = unb64(dekGet(C.user.id)), rk = newRecoveryKey();
-      const { error } = await sb.from('user_keys').update({ wrapped_rk: await wrap(raw, cleanRK(rk)) }).eq('user_id', C.user.id);
-      if (error) throw error;
-      C.recovery = rk; return { ok: true };
-    } catch (err) { C.error = err; return { ok: false, error: nice(err) }; }
-  };
-
   /* ---------- row mapping ---------- */
   const plainOf = (e) => ({ thought: e.thought || '', html: e.html || null, sentence: e.sentence || null, answers: e.answers || null, friend: e.friend || null, light: e.light || null, after: e.after || null });
   const keyOf = (e) => hash({ at: e.at, mood: e.mood, hidden: !!e.hidden, archived: !!e.archived, fav: !!e.fav, ...plainOf(e) });
