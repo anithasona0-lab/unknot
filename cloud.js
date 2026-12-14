@@ -384,7 +384,15 @@
       } catch (e) { C.error = e; }
       sb.auth.onAuthStateChange((evt, session) => {
         if (evt === 'SIGNED_OUT') { setUser(null); if (!manual && H && H.signedOut) H.signedOut(); }
-        else if (session) setUser(session.user);
+        else if (session) {
+          setUser(session.user);
+          // a brand-new account signing in for the first time = signup (covers email confirmation, Google and Apple)
+          try {
+            const u = session.user;
+            if (evt === 'SIGNED_IN' && u && u.created_at && Date.now() - new Date(u.created_at).getTime() < 15 * 60 * 1000 && window.trackOnce)
+              trackOnce('signup:' + u.id, 'signup_completed', { method: (u.app_metadata && u.app_metadata.provider) || 'email' });
+          } catch (e) {}
+        }
       });
       // pick up changes made on another device when the tab comes back
       document.addEventListener('visibilitychange', async () => {

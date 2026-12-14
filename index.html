@@ -2936,7 +2936,7 @@ function act(a, el) {
       CL.signUp({ email: em, password: pw, name: S.name }).then((r) => { AUTH.busy = false; setBusy(el, false);
         if (!r.ok) return toast(AUTH_MSG[r.error] || AUTH_MSG.other);
         if (r.needsConfirm) { AUTH.mode = 'signup'; save(); return go('verify'); }
-        if (window.track) track('signup_completed'); toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); });
+        if (window.trackOnce) trackOnce('signup:' + ((CL.user && CL.user.id) || AUTH.email), 'signup_completed', { method: 'email' }); toast(`Welcome to Unknot${S.name ? ', ' + S.name : ''}`); return act('finishOnb'); });
       return; }
     case 'doLogin': { const em = $app.querySelector('#liEmail').value.trim(), pw = $app.querySelector('#liPass').value; AUTH.email = em; AUTH.failedPw = pw;
       if (!/^\S+@\S+\.\S+$/.test(em)) { toast('Enter the email you signed up with'); return; }
