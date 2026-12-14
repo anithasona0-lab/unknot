@@ -300,7 +300,12 @@
 
   /* ---------- auth ---------- */
   let manual = false; // a log out the person asked for (not one forced by an expired session)
-  const setUser = (u) => { C.user = u || null; };
+  const setUser = (u) => {
+    const was = C.user && C.user.id;
+    C.user = u || null;
+    // analytics: opaque account id only (no email/name); on sign-out start a fresh anonymous id
+    try { if (C.user) window.trackIdentify && window.trackIdentify(C.user.id); else if (was) window.trackReset && window.trackReset(); } catch (e) {}
+  };
   const adopt = async (session, password) => {
     setUser(session && session.user);
     if (!C.user) return;

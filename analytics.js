@@ -11,6 +11,8 @@
   var skip = /^unknot-[a-z0-9]{8,10}-.+\.vercel\.app$/.test(host) || host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || navigator.webdriver === true;
   var id;
   try { id = localStorage.getItem('unknot_aid'); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem('unknot_aid', id); } } catch (e) { id = 'anon-' + Math.random().toString(16).slice(2); }
+  // Logged-in users: after sign-in we switch to the opaque account id (Supabase user id only, never email or name).
+  try { var uid0 = localStorage.getItem('unknot_uid'); if (uid0) id = uid0; } catch (e) {}
   var sid; try { sid = sessionStorage.getItem('unknot_sid'); if (!sid) { sid = id.slice(0, 8) + Date.now().toString(36); sessionStorage.setItem('unknot_sid', sid); } } catch (e) { sid = 'sess-' + Date.now(); }
   function track(event, props) {
     if (dnt || skip) return;
@@ -29,6 +31,21 @@
     try { var k = 'unknot_ev_' + key; if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) {}
     track(event, props);
   }
+  // Link this device's anonymous history to the account id (once per sign-in). Sign-out gives the device a fresh anonymous id.
+  function identify(uid) {
+    if (!uid || uid === id) return;
+    var prev = id;
+    id = uid;
+    try { localStorage.setItem('unknot_uid', uid); } catch (e) {}
+    track('$identify', { $anon_distinct_id: prev });
+  }
+  function reset() {
+    try { localStorage.removeItem('unknot_uid'); } catch (e) {}
+    var n = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+    try { localStorage.setItem('unknot_aid', n); } catch (e) {}
+    id = n;
+  }
+  window.trackIdentify = identify; window.trackReset = reset;
   window.track = track; window.trackPage = page; window.trackOnce = once;
   track('app_opened');
 })();
