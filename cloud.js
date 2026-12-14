@@ -375,17 +375,30 @@
   };
   C.backupNow = async () => { const r = await C.push(true); return r; };
 
+  /* ---------- country (2-letter code only, from the edge; no IP) so we know where our accounts are ---------- */
+  let geoDone = false;
+  async function fillCountry() {
+    if (geoDone || !C.user) return; geoDone = true;
+    try {
+      if (sessionStorage.getItem('unknot_geo') === C.user.id) return;
+      const r = await fetch('/api/geo', { cache: 'no-store' }); if (!r.ok) return;
+      const j = await r.json(); if (!j || !j.country) return;
+      const { error } = await sb.from('profiles').update({ country: j.country }).eq('id', C.user.id);
+      if (!error) sessionStorage.setItem('unknot_geo', C.user.id);
+    } catch (e) { /* best effort */ }
+  }
+
   /* ---------- start up ---------- */
   C.init = () => {
     C.ready = (async () => {
       try {
         const { data } = await sb.auth.getSession();
-        if (data && data.session) await adopt(data.session);
+        if (data && data.session) { await adopt(data.session); fillCountry(); }
       } catch (e) { C.error = e; }
       sb.auth.onAuthStateChange((evt, session) => {
         if (evt === 'SIGNED_OUT') { setUser(null); if (!manual && H && H.signedOut) H.signedOut(); }
         else if (session) {
-          setUser(session.user);
+          setUser(session.user); if (evt === 'SIGNED_IN') { geoDone = false; setTimeout(fillCountry, 1500); }
           // a brand-new account signing in for the first time = signup (covers email confirmation, Google and Apple)
           try {
             const u = session.user;

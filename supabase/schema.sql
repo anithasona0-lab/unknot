@@ -193,3 +193,6 @@ create policy "avatars: update own" on storage.objects for update to authenticat
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "avatars: delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- country of last sign-in (2-letter code from the edge; no IP stored), for aggregate analytics
+alter table public.profiles add column if not exists country text check (country is null or length(country) = 2);
