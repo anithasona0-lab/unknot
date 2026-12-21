@@ -2054,6 +2054,11 @@ const V = {
     <div class="body st-body">
       <div class="st-sec">FAQs</div>
       <div class="st-card">${FAQ.map(([q, a], k) => `<button class="st-row" data-act="stFaq" data-k="${k}" aria-expanded="${open === k}"><span class="st-t"><b>${q}</b></span>${CHEV}</button>${open === k ? `<p class="st-ans">${a}</p>` : ''}`).join('')}${stRow('data-act="stInfo" data-msg="These are the most asked questions for now"', 'See all FAQs', '')}</div>
+      <div class="st-sec">If you need urgent help</div>
+      <div class="st-card" style="padding:14px 16px"><p class="small" style="font-size:14px;line-height:1.6;margin:0">Unknot is a journaling tool. It is not therapy or medical advice, and it can’t respond in an emergency. If you feel unsafe or might hurt yourself, call your local emergency number (112 in India) or a helpline such as Tele-MANAS: 14416, free, 24×7. Reaching out to someone you trust helps too.</p></div>
+      ${stRow('data-act="openUrl" data-url="tel:14416"', 'Call Tele-MANAS 14416', 'India · free · 24×7').replace('class="st-row "','class="st-row " style="margin-top:8px"')}
+      <div class="st-sec">Legal</div>
+      <div class="st-card">${stRow('data-act="openUrl" data-url="/privacy"', 'Privacy Policy', '')}${stRow('data-act="openUrl" data-url="/terms"', 'Terms of Service', '')}${stRow('data-act="openUrl" data-url="/delete-account"', 'Delete your account', 'How to remove your data')}</div>
       <div class="st-sec">Contact & Support</div>
       <div class="st-card">${stRow('data-act="stInfo" data-msg="Support isn’t connected in this preview"', 'Email support', 'Replies within 48 hours')}${stRow('data-act="stInfo" data-msg="Support isn’t connected in this preview"', 'Live chat', '24 hours')}${stRow('data-act="stInfo" data-msg="Support isn’t connected in this preview"', 'Report a problem', 'Tell us about an issue you’re experiencing')}</div>
     </div>
@@ -2152,6 +2157,7 @@ const FAQ = [
   ['Getting started', 'Tap + on Home, choose how you feel, and write. Unknot then asks one gentle question at a time, shaped by your mood.'],
   ['Backup & restore', 'Turn on Auto backup in Backup & sync. Restore from backup brings your journals back on a new phone.'],
   ['Premium & billing', 'Premium adds unlimited journals, cloud backup, mood insights and more. Switch or manage your plan in Manage premium.'],
+  ['Is Unknot therapy?', 'No. Unknot uses gentle, CBT-inspired questions to help you look at a thought, but it is not therapy or medical advice. If you are struggling, please talk to a professional or call a helpline (Tele-MANAS 14416 in India).'],
   ['Privacy & security', 'Your journal is locked behind your passcode or Face ID. Hidden journals stay out of your timeline, search and reminders until you unlock them.'],
 ];
 
@@ -2975,6 +2981,7 @@ function act(a, el) {
       return; }
     case 'stGo': return go(el.dataset.to);
     case 'permTap': { const n = el.dataset.perm; return permState(n).then(async st => { if (st === 'granted') toast(PERM_INFO[n].name + ' is already allowed'); else if (st === 'unsupported') toast('This browser doesn’t support it'); else if (st === 'denied') permBlocked(n, refreshPerms); else { if (n === 'notifications') await needNotif(); else await askPerm(n); } refreshPerms(); }); }
+    case 'openUrl': { const u = el.dataset.url || ''; if (/^tel:/.test(u)) { location.href = u; return; } return void window.open(u, '_blank', 'noopener'); }
     case 'stInfo': return toast(el.dataset.msg);
     case 'stPass': return toast('Passcodes are set on your phone, in the app');
     case 'stSaved': toast('Saved'); return back();
